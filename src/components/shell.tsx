@@ -4,18 +4,6 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Logo } from "./ui";
 
-/** Her sayfanın en üstünde: bu ekranlardaki kişi, kurum ve ilanların örnek olduğunu söyler. */
-export function DemoBar() {
-  return (
-    <div className="bg-murekkep px-4 py-1.5 text-center text-xs text-white/85">
-      Demo sürüm · Kişi, kurum ve ilanlar örnek veridir ·{" "}
-      <Link href="/demo" className="font-semibold text-fosfor underline-offset-2 hover:underline">
-        Demo kontrolü
-      </Link>
-    </div>
-  );
-}
-
 function NavLink({ href, children }: { href: string; children: ReactNode }) {
   const path = usePathname();
   const on = path === href || (href !== "/aday" && href !== "/isveren" && path.startsWith(href));
@@ -43,7 +31,6 @@ export function AppShell({ side, children }: { side: "aday" | "isveren"; childre
         ];
   return (
     <>
-      <DemoBar />
       <header className="border-b border-cizgi bg-yuzey">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
           <Link href="/" aria-label="ProofCV ana sayfa">
@@ -70,7 +57,6 @@ export function AppShell({ side, children }: { side: "aday" | "isveren"; childre
 export function PublicShell({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <>
-      <DemoBar />
       <header className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-4">
         <Link href="/" aria-label="ProofCV ana sayfa">
           <Logo />

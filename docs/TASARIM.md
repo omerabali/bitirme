@@ -1,6 +1,6 @@
 # ProofCV tasarım rehberi
 
-Üç kişi ayrı ekranlar yapıyor ama ürün **tek bir site** gibi görünmeli. Bu kurallar herkes için geçerli. Bileşenlerin canlı örnekleri: `npm run dev` → **/demo/bilesenler**.
+Üç kişi ayrı ekranlar yapıyor ama ürün **tek bir site** gibi görünmeli. Bu kurallar herkes için geçerli. Hazır parçaların listesi aşağıda.
 
 ## Fikir
 CV bir belge, arayüz o belgenin üzerinde çalışılan sakin bir masa. Arka plan açık kâğıt (`kagit`), kartlar beyaz (`yuzey`), metin koyu mürekkep (`murekkep`). Ana renk petrol mavisi (`petrol`). **Sarı fosfor (`fosfor`) yalnızca “CV ile ilan buluştu” anlamında kullanılır**, süs olarak değil. Yeşil (`uyum`) karşılanan şart, turuncu (`eksik`) eksik bilgi.

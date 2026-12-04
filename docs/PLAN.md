@@ -20,7 +20,7 @@ Proje iki dönemlik. Bu dönemin sonunda (25 Aralık) projenin yaklaşık **%40�
 
 | Kişi | Ekranlar | Yazabileceği yerler |
 |---|---|---|
-| **Kişi 1 — Ömer** | Açılış sayfası, giriş, kayıt, kısa sorular (adım adım), plan/fiyatlar, demo kontrol; ortak tasarım dili ve entegrasyon | `src/app/page.tsx`, `src/app/giris`, `kayit`, `baslangic`, `plan`, `demo`, `src/features/genel/`, `src/mocks/genel.ts`, ortak dosyalar |
+| **Kişi 1 — Ömer** | Açılış sayfası, giriş, kayıt, kısa sorular (adım adım), plan/fiyatlar; ortak tasarım dili ve entegrasyon | `src/app/page.tsx`, `src/app/giris`, `kayit`, `baslangic`, `plan`, `src/features/genel/`, `src/mocks/genel.ts`, ortak dosyalar |
 | **Kişi 2 — Aday paneli** | Pano, İlanlar (arama + filtre), İlan detayı, CV Stüdyosu (CV önizleme + analiz + Ask/Fix AI), Başvurularım, Ayarlar | `src/app/aday/`, `src/features/aday/`, `src/mocks/aday.ts` |
 | **Kişi 3 — İşveren paneli** | Pano, İlanlarım, Yeni ilan (adım adım), Başvurular, Aday detayı, Şirket profili | `src/app/isveren/`, `src/features/isveren/`, `src/mocks/isveren.ts` |
 

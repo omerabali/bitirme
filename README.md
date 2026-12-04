@@ -22,9 +22,9 @@ npm start          # http://localhost:3000
 
 Diğer komutlar: `npm test` (ortak mantık testleri), `npm run lint`.
 
-## Demo akışı (7 Aralık)
+## Sunum akışı (7 Aralık)
 
-1. `/demo` sayfasından **Demo verisini sıfırla**.
+1. Sunumdan önce tarayıcıda F12 → Application → Local Storage → `proofcv-demo-v1` kaydını silip sayfayı yenile. Gizli pencere de aynı işi görür.
 2. Aynı tarayıcıda iki sekme aç: biri aday (`/`), biri işveren (`/isveren`). Veriler sekmeler arasında anında paylaşılır.
 3. Aday: **Başla → Devam et → Ebe, Ankara, Staj → Ücretsiz devam et → Eşleştirmeyi çalıştır**.
 4. İşveren: **Yeni ilan → Örnek ilanı doldur → Önizle → Yayımla**.
@@ -35,7 +35,7 @@ Diğer komutlar: `npm test` (ortak mantık testleri), `npm run lint`.
 
 | Kişi | Klasörler |
 |---|---|
-| Kişi 1 — Ömer | `src/app/page.tsx`, `giris`, `kayit`, `baslangic`, `plan`, `demo`, `src/features/genel/`, `src/mocks/genel.ts` + ortak dosyalar |
+| Kişi 1 — Ömer | `src/app/page.tsx`, `giris`, `kayit`, `baslangic`, `plan`, `src/features/genel/`, `src/mocks/genel.ts` + ortak dosyalar |
 | Kişi 2 — Aday paneli | `src/app/aday/`, `src/features/aday/`, `src/mocks/aday.ts` |
 | Kişi 3 — İşveren paneli | `src/app/isveren/`, `src/features/isveren/`, `src/mocks/isveren.ts` |
 
