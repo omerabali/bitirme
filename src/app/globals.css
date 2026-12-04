@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* ProofCV tasarım dili
+   Mürekkep ve kâğıt: CV bir belge, arayüz o belgenin üstünde çalışan bir masa.
+   Fosfor: eşleşen satırı işaretleyen kalem. Yalnızca "CV ile ilan buluştu" anlamında kullanılır. */
+@theme {
+  --color-murekkep: #13232e;
+  --color-soluk: #5a6b78;
+  --color-kagit: #f4f6f8;
+  --color-yuzey: #ffffff;
+  --color-cizgi: #d9e0e6;
+  --color-petrol: #1f4e5f;
+  --color-petrol-koyu: #163a47;
+  --color-fosfor: #ffe15a;
+  --color-uyum: #2e7d57;
+  --color-eksik: #b5531e;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-kagit);
+  color: var(--color-murekkep);
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-kagit);
+  color: var(--color-murekkep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-petrol);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Fosfor kalem: satırın alt yarısını işaretler; satır kırılınca her parça ayrı çizilir */
+.fosfor,
+.fosfor-anim {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: linear-gradient(var(--color-fosfor), var(--color-fosfor));
+  background-repeat: no-repeat;
+  background-position: 0 85%;
+  background-size: 100% 0.5em;
+}
+.fosfor-anim {
+  background-size: 0% 0.5em;
+  animation: fosfor 700ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+}
+@keyframes fosfor {
+  to {
+    background-size: 100% 0.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fosfor-anim {
+    animation: none;
+    background-size: 100% 0.5em;
+  }
+}

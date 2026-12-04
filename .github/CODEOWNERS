@@ -1,0 +1,10 @@
+# Her klasörün sahibi PR'larda otomatik inceleyici olarak atanır.
+# Kişi 2 (aday): yldz1kerem — Kişi 3 (işveren): murataydogan
+
+*                         @omerabali
+/src/app/aday/            @yldz1kerem
+/src/features/aday/       @yldz1kerem
+/src/mocks/aday.ts        @yldz1kerem
+/src/app/isveren/         @murataydogan
+/src/features/isveren/    @murataydogan
+/src/mocks/isveren.ts     @murataydogan
