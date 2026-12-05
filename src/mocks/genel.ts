@@ -10,7 +10,7 @@ export const FEATURES = [
   { icon: "pen", h: "Fix AI", p: "Yalnızca elindeki bilgiyle taslak yazar. Sen kabul eder, düzeltir veya atlarsın." },
   { icon: "list", h: "Gerekçeli öneriler", p: "İlanın neden listede olduğu ve hangi şartın açık olduğu görünür." },
   { icon: "layers", h: "Sürüm takibi", p: "Hangi CV sürümüyle başvurduğun kayıtlı kalır." },
-  { icon: "briefcase", h: "Her meslek için", p: "Ebelik, yazılım, eğitim, muhasebe. Pozisyonu sen yazarsın." },
+  { icon: "briefcase", h: "Her meslek için", p: "Yazılım, muhasebe, eğitim, tasarım, sağlık. Pozisyonu sen yazarsın." },
   { icon: "building", h: "İşverene ücretsiz ilan", p: "İlan yayımlamak ücretsiz. Başvurular panelde toplanır." },
 ] as const;
 
@@ -19,20 +19,20 @@ export const AUDIENCES = {
     label: "Aday",
     lead: "CV’ni güçlendir, ilanı gör, başvurunu takip et.",
     points: ["Kendi CV’n ve ilan listesi", "Eksik bilgide soru, uydurma yok", "İlana özel sürüm ve takip"],
-    preview: "Ebe · Ankara · Staj",
+    preview: "Muhasebe · Ankara · Staj",
   },
   isveren: {
     label: "İşveren",
     lead: "İlanını ücretsiz yayımla, başvuruları panelinden yönet.",
     points: ["Taslak, yayında ve kapalı durumlar", "Başvuru kaydı silinmeden kapanır", "Adayın gönderdiği sürüm durur"],
-    preview: "Ebelik Stajı (Doğumhane)",
+    preview: "Frontend Geliştirici Stajyer",
   },
 } as const;
 
 export const BEFORE_AFTER = {
-  before: "Hasta kabul ve kayıt işlemlerine destek oldum",
-  after: "Doğumhane kabulünde kimlik ve randevu kaydı aldım, vital bulguları forma işledim.",
-  why: "Soru: “Hasta kabulünde hangi işleri yaptın?” Cevabın dışında kurum, tarih veya sayı eklenmedi.",
+  before: "Muhasebe işlemlerine yardımcı oldum",
+  after: "Fatura ve fiş kayıtlarını muhasebe programına girdim, KDV beyannamesi hazırlığına destek oldum.",
+  why: "Soru: “Stajında hangi kayıt işlemlerini yaptın?” Cevabın dışında kurum, tarih veya sayı eklenmedi.",
 };
 
 export const FAQ = [

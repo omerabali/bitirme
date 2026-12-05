@@ -32,7 +32,7 @@ const companies: Company[] = [
   EMPLOYER_COMPANY,
   { id: "c-kadikoy", name: "Kadıköy Kadın Sağlığı Kliniği (örnek)", sector: "Sağlık", city: "İstanbul", demo: true },
   { id: "c-yenimahalle", name: "Yenimahalle Aile Sağlığı Merkezi (örnek)", sector: "Sağlık", city: "Ankara", demo: true },
-  { id: "c-bilkent", name: "Örnek Yazılım A.Ş.", sector: "Yazılım", city: "Ankara", demo: true },
+  { id: "c-bilkent", name: "Kuzey Yazılım (örnek)", sector: "Yazılım", city: "Ankara", demo: true },
   { id: "c-cankaya-kolej", name: "Çankaya Eğitim Kurumları (örnek)", sector: "Eğitim", city: "Ankara", demo: true },
   { id: "c-ostim-muhasebe", name: "Ostim Mali Müşavirlik (örnek)", sector: "Finans", city: "Ankara", demo: true },
   { id: "c-levent-tasarim", name: "Levent Kreatif Ajans (örnek)", sector: "Tasarım", city: "İstanbul", demo: true },
@@ -96,7 +96,7 @@ const jobs: Job[] = [
   job({
     id: "j-ankara-backend-staj",
     companyId: "c-bilkent",
-    companyName: "Örnek Yazılım A.Ş.",
+    companyName: "Kuzey Yazılım (örnek)",
     title: "Backend Geliştirici Stajyer",
     sector: "Yazılım",
     city: "Ankara",
@@ -149,7 +149,7 @@ const jobs: Job[] = [
   job({
     id: "j-ankara-frontend-staj",
     companyId: "c-bilkent",
-    companyName: "Örnek Yazılım A.Ş.",
+    companyName: "Kuzey Yazılım (örnek)",
     title: "Frontend Geliştirici Stajyer",
     sector: "Yazılım",
     city: "Ankara",
@@ -162,7 +162,7 @@ const jobs: Job[] = [
   job({
     id: "j-uzaktan-veri-staj",
     companyId: "c-bilkent",
-    companyName: "Örnek Yazılım A.Ş.",
+    companyName: "Kuzey Yazılım (örnek)",
     title: "Veri Analizi Stajyeri",
     sector: "Yazılım",
     city: "Ankara",
