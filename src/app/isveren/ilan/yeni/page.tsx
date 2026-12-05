@@ -1,13 +1,24 @@
 "use client";
-// SAHİBİ: Geliştirici B
-import { JobForm } from "@/components/JobForm";
-import { AppShell } from "@/components/shell";
 
-export default function YeniIlan() {
+import { PageHeader } from "@/components/kit";
+import { FadeIn } from "@/components/motion";
+import { ButtonLink } from "@/components/ui";
+import { JobWizard } from "@/features/isveren/JobWizard";
+
+export default function YeniIlanPage() {
   return (
-    <AppShell side="isveren">
-      <h1 className="mb-6 font-display text-3xl font-bold">Yeni ilan</h1>
-      <JobForm />
-    </AppShell>
+    <FadeIn className="space-y-6">
+      <PageHeader
+        eyebrow="3 adımlı ilan sihirbazı"
+        title="Yeni ilan oluştur"
+        description="Temel bilgileri girin, görev ve şartları ekleyin; önizleyip ücretsiz yayımlayın."
+        actions={
+          <ButtonLink href="/isveren/ilanlar" variant="ikincil">
+            İlanlarıma dön
+          </ButtonLink>
+        }
+      />
+      <JobWizard />
+    </FadeIn>
   );
 }

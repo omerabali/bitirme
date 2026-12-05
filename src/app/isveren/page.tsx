@@ -1,66 +1,155 @@
 "use client";
-// SAHİBİ: Geliştirici B · İşveren paneli: ilanlar ve durumları. Başvuru listesi 5. ayda platform içi başvuruyla gelir.
+
+import { ArrowRight, Briefcase, Clock, Eye, PlusCircle, Users } from "lucide-react";
 import Link from "next/link";
-import { AppShell } from "@/components/shell";
-import { Badge, Button, ButtonLink, Mono } from "@/components/ui";
-import { setJobStatus } from "@/lib/actions";
-import { JOB_STATUS, WORK_TYPE, fmtDate } from "@/lib/labels";
-import { update, useDemo } from "@/lib/store";
+import { Avatar, PageHeader, SectionCard, Skeleton, StatCard, hoverKart } from "@/components/kit";
+import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
+import { Badge, ButtonLink } from "@/components/ui";
+import { ApplicationBarChart, type BarDatum } from "@/features/isveren/ApplicationBarChart";
+import { useEmployerState } from "@/features/isveren/EmployerStateContext";
+import { fmtDate } from "@/lib/labels";
+import { useDemo } from "@/lib/store";
+import { EMPLOYER_STATS, STAGE_LABELS, type ApplicationStage } from "@/mocks/isveren";
 
-export default function IsverenPaneli() {
-  const { state: s, ready } = useDemo();
-  const company = s.companies.find((c) => c.id === s.employerCompanyId)!;
-  const mine = s.jobs.filter((j) => j.companyId === company.id);
-  return (
-    <AppShell side="isveren">
-      <div className="flex flex-wrap items-end gap-3">
-        <div>
-          <Mono>Şirket</Mono>
-          <h1 className="font-display text-3xl font-bold">{company.name}</h1>
-          <p className="text-soluk">
-            {company.sector} · {company.city} · İlan yayımlamak ücretsiz
-          </p>
+const STAGE_TONE: Record<ApplicationStage, "petrol" | "notr" | "uyum" | "fosfor"> = {
+  yeni: "fosfor",
+  incelemede: "petrol",
+  mulakat: "uyum",
+  sonuclandi: "notr",
+};
+
+export default function IsverenPanoPage() {
+  const { state, ready } = useDemo();
+  const { applicants, companyProfile } = useEmployerState();
+
+  const myJobs = state.jobs.filter((j) => j.companyId === state.employerCompanyId);
+  const activeJobsCount = myJobs.filter((j) => j.status === "yayinda").length;
+
+  // İlan bazında başvuru grafiği verisi: önce şirketin kendi ilanları, yoksa örnek ilan başlıkları
+  const chartMap = new Map<string, number>();
+  myJobs.forEach((j) => chartMap.set(j.title, 0));
+  applicants.forEach((a) => {
+    chartMap.set(a.jobTitle, (chartMap.get(a.jobTitle) ?? 0) + 1);
+  });
+  const chartItems: BarDatum[] = Array.from(chartMap.entries())
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+
+  const recentApplicants = [...applicants]
+    .sort((a, b) => b.appliedAt.localeCompare(a.appliedAt))
+    .slice(0, 5);
+
+  if (!ready) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-16 w-full" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
         </div>
-        <ButtonLink href="/isveren/ilan/yeni" className="ml-auto">
-          Yeni ilan
-        </ButtonLink>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
       </div>
+    );
+  }
 
-      {ready && mine.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-cizgi bg-yuzey p-8 text-center">
-          <p className="font-display text-lg font-bold">Henüz ilanın yok.</p>
-          <p className="mt-1 text-sm text-soluk">İlk ilanını oluştur; yayımladığında adayların önerilerinde görünür.</p>
-          <ButtonLink href="/isveren/ilan/yeni" className="mt-4">
-            İlan oluştur
+  return (
+    <FadeIn className="space-y-6">
+      <PageHeader
+        eyebrow="İşveren panosu"
+        title={companyProfile.name}
+        description="İlan performansını, gelen başvuruları ve aday süreçlerini tek yerden yönetin."
+        actions={
+          <ButtonLink href="/isveren/ilan/yeni">
+            <PlusCircle size={16} aria-hidden />
+            Yeni ilan oluştur
           </ButtonLink>
-        </div>
-      ) : (
-        <ul className="mt-6 space-y-3">
-          {mine.map((j) => {
-            const followers = s.tracking.filter((t) => t.jobId === j.id).length;
-            return (
-              <li key={j.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-cizgi bg-yuzey p-4">
-                <div className="min-w-0 flex-1">
-                  <Link href={`/isveren/ilan/${j.id}`} className="font-display text-lg font-bold hover:underline">
-                    {j.title}
-                  </Link>
-                  <p className="text-sm text-soluk">
-                    {j.city} · {WORK_TYPE[j.workType]} · Son güncelleme {fmtDate(j.updatedAt)}
-                  </p>
-                </div>
-                <Badge tone={j.status === "yayinda" ? "uyum" : j.status === "kapali" ? "eksik" : "notr"}>{JOB_STATUS[j.status]}</Badge>
-                <span className="text-sm text-soluk">{followers} aday kaydetti</span>
-                {j.status !== "yayinda" && <Button onClick={() => update((x) => setJobStatus(x, j.id, "yayinda"))}>Yayımla</Button>}
-                {j.status === "yayinda" && (
-                  <Button variant="ikincil" onClick={() => update((x) => setJobStatus(x, j.id, "kapali"))}>
-                    Kapat
-                  </Button>
-                )}
+        }
+      />
+
+      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StaggerItem>
+          <StatCard
+            icon={Briefcase}
+            label="Aktif ilan"
+            value={activeJobsCount}
+            hint={`Toplam ${myJobs.length} ilan kaydı`}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            icon={Users}
+            label="Toplam başvuru"
+            value={applicants.length}
+            hint={`${applicants.filter((a) => a.stage === "yeni").length} yeni inceleme bekliyor`}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            icon={Eye}
+            label="Bu hafta görüntülenme"
+            value={EMPLOYER_STATS.weeklyViews}
+            hint="Örnek haftalık erişim"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            icon={Clock}
+            label="Ortalama yanıt süresi"
+            value={EMPLOYER_STATS.avgResponseHours}
+            suffix=" sa"
+            hint="İlk değerlendirme süresi"
+          />
+        </StaggerItem>
+      </Stagger>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <SectionCard
+          title="İlan bazında başvurular"
+          action={
+            <ButtonLink href="/isveren/ilanlar" variant="sade">
+              İlanlarım
+            </ButtonLink>
+          }
+        >
+          <ApplicationBarChart items={chartItems} />
+        </SectionCard>
+
+        <SectionCard
+          title="Son başvurular"
+          action={
+            <ButtonLink href="/isveren/basvurular" variant="sade">
+              Tümünü gör
+            </ButtonLink>
+          }
+        >
+          <ul className="space-y-2.5">
+            {recentApplicants.map((app) => (
+              <li key={app.id}>
+                <Link
+                  href={`/isveren/basvurular/${app.id}`}
+                  className={`flex items-center gap-3 rounded-xl border border-cizgi bg-yuzey p-3 ${hoverKart}`}
+                >
+                  <Avatar name={app.fullName} size={38} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-murekkep">{app.fullName}</p>
+                    <p className="truncate text-xs text-soluk">
+                      {app.jobTitle} · {fmtDate(app.appliedAt)}
+                    </p>
+                  </div>
+                  <Badge tone={STAGE_TONE[app.stage]}>{STAGE_LABELS[app.stage]}</Badge>
+                  <ArrowRight size={15} className="shrink-0 text-soluk" aria-hidden />
+                </Link>
               </li>
-            );
-          })}
-        </ul>
-      )}
-    </AppShell>
+            ))}
+          </ul>
+        </SectionCard>
+      </div>
+    </FadeIn>
   );
 }
