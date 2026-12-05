@@ -1,176 +1,111 @@
 "use client";
-// SAHİBİ: Geliştirici A · İlan ayrıntısı. "Başvuru hazırla" bölümü 7 Aralık için örnek akıştır (Ask AI → Fix AI → onay).
+
+import { ArrowLeft, BriefcaseBusiness } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useState } from "react";
-import { AppShell } from "@/components/shell";
-import { Badge, Button, ButtonLink, Card, Mono, inputCls } from "@/components/ui";
-import { useCandidateGuard } from "@/components/useCandidateGuard";
-import { removeTracking, saveJob } from "@/lib/actions";
-import { WORK_MODE, WORK_TYPE, fmtDate } from "@/lib/labels";
-import { update } from "@/lib/store";
+import { useReducedMotion } from "motion/react";
+import { useRef, useState } from "react";
+import { Avatar, EmptyState, PageHeader, SectionCard } from "@/components/kit";
+import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
+import { Badge, Button, ButtonLink } from "@/components/ui";
+import { JobCard, SaveJobButton } from "@/features/aday/JobCard";
+import { PreparationPreview } from "@/features/aday/PreparationPreview";
+import { exampleName } from "@/features/aday/presentation";
+import { fmtDate, WORK_MODE, WORK_TYPE } from "@/lib/labels";
+import { useDemo } from "@/lib/store";
+import type { Job } from "@/lib/types";
 
-const SAMPLE_ANSWER = "Hastanın kimlik ve randevu bilgilerini sisteme girdim, ilk vital bulgularını ölçtüm.";
-const BEFORE = "Hasta kabul ve kayıt işlemlerine destek oldum";
-const AFTER = "Doğumhanede hasta kabulünde kimlik ve randevu bilgilerini sisteme girdim, ilk vital bulguları ölçtüm";
+function JobDetail({ job }: { job: Job }) {
+  const { state } = useDemo();
+  const [preparing, setPreparing] = useState(false);
+  const prep = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const match = state.lastMatch?.results.find((entry) => entry.jobId === job.id);
+  const tracking = state.tracking.find((entry) => entry.jobId === job.id);
+  const similar = state.jobs.filter((entry) => entry.id !== job.id && entry.status === "yayinda")
+    .map((entry) => ({ job: entry, score: Number(entry.sector === job.sector) * 4 + Number(entry.city === job.city) * 2 + Number(entry.workType === job.workType) }))
+    .filter((entry) => entry.score).sort((a, b) => b.score - a.score).slice(0, 3);
 
-function PrepPreview() {
-  const [answer, setAnswer] = useState("");
-  const [asked, setAsked] = useState(false);
-  const [decision, setDecision] = useState<"bekliyor" | "kabul" | "atla">("bekliyor");
+  function prepare() {
+    setPreparing(true);
+    requestAnimationFrame(() => {
+      prep.current?.focus({ preventScroll: true });
+      prep.current?.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" });
+    });
+  }
+
   return (
-    <Card className="border-dashed">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-display text-xl font-bold">Başvuru hazırla</h2>
-        <Badge>Örnek akış · yapay zekâ 3.–5. ayda bağlanacak</Badge>
-      </div>
-      <p className="mt-1 text-sm text-soluk">Bu ilan için CV’nde yalnızca ilgili bölümler güncellenir; ana CV’n değişmez, ayrı bir sürüm oluşur.</p>
-
-      <div className="mt-4 rounded-lg bg-kagit p-4">
-        <Mono>Ask AI soruyor</Mono>
-        <p className="mt-1 font-semibold">Doğumhane stajında hasta kabulüyle ilgili hangi işleri yaptın?</p>
-        {!asked ? (
-          <div className="mt-3 space-y-2">
-            <textarea className={inputCls} rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Kendi cümlelerinle yaz" />
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => setAsked(true)} disabled={!answer.trim()}>
-                Cevabı gönder
-              </Button>
-              <Button variant="ikincil" onClick={() => setAnswer(SAMPLE_ANSWER)}>
-                Örnek cevabı doldur
-              </Button>
-              <Button variant="sade" onClick={() => setDecision("atla")}>
-                Bu soruyu atla
-              </Button>
+    <FadeIn y={0}>
+      <ButtonLink href="/aday/ilanlar" variant="sade" className="mb-3"><ArrowLeft size={16} aria-hidden /> İlanlara dön</ButtonLink>
+      <div className="mb-2 flex items-center gap-2 text-sm text-soluk"><Avatar name={job.companyName} />{exampleName(job.companyName)}</div>
+      <PageHeader title={job.title} description={[job.city, WORK_TYPE[job.workType], WORK_MODE[job.workMode], job.sector].join(" · ")} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <aside className="lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1">
+          <SectionCard title="Başvuru işlemleri">
+            <div className="grid gap-3">
+              {job.deadline && <p className="text-sm text-soluk">Son başvuru {fmtDate(job.deadline)}</p>}
+              {job.status !== "yayinda" && <Badge tone="eksik">İlan kapandı</Badge>}
+              <SaveJobButton job={job} tracking={tracking} />
+              <Button onClick={prepare} disabled={job.status !== "yayinda"} aria-controls="basvuru-hazirlik" aria-expanded={preparing}>Başvuru hazırla</Button>
             </div>
-          </div>
-        ) : (
-          <p className="mt-2 text-sm">Cevabın: “{answer}”</p>
-        )}
-      </div>
-
-      {asked && decision !== "atla" && (
-        <div className="mt-4">
-          <Mono>Fix AI önerisi · yalnızca CV’ndeki bilgi ve cevabın kullanıldı</Mono>
-          <div className="mt-2 grid gap-3 md:grid-cols-2">
-            <div className="rounded-lg border border-cizgi p-3">
-              <p className="text-xs font-semibold text-soluk">Önceki</p>
-              <p className="mt-1 text-sm">{BEFORE}</p>
-            </div>
-            <div className="rounded-lg border-2 border-petrol p-3">
-              <p className="text-xs font-semibold text-petrol">Önerilen</p>
-              <p className="mt-1 text-sm">
-                <span className={decision === "kabul" ? "fosfor" : ""}>{AFTER}</span>
-              </p>
-            </div>
-          </div>
-          <p className="mt-2 text-sm text-soluk">Gerekçe: İlan “hasta kabul ve kayıt” görevini istiyor; maddeyi senin anlattığın işlerle somutlaştırdık.</p>
-          {decision === "bekliyor" ? (
-            <div className="mt-3 flex gap-2">
-              <Button onClick={() => setDecision("kabul")}>Kabul et</Button>
-              <Button variant="ikincil" onClick={() => setDecision("atla")}>
-                Atla
-              </Button>
-            </div>
-          ) : (
-            <p className="mt-3 text-sm font-semibold text-uyum">Kabul edildi · “Ankara Ebelik CV sürüm 1” taslağına eklendi.</p>
+          </SectionCard>
+        </aside>
+        <div className="grid min-w-0 gap-4 lg:col-start-1 lg:row-start-1">
+          {match && (
+            <SectionCard title="Neden önerildi?">
+              <Badge tone="fosfor">CV ile eşleşme</Badge>
+              <ul className="mt-3 list-inside list-disc space-y-2 text-sm">{match.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+            </SectionCard>
           )}
+          <SectionCard title="Görevler">
+            <ul className="list-inside list-disc space-y-2 text-sm">{job.tasks.map((task, index) => <li key={index}>{task}</li>)}</ul>
+          </SectionCard>
+          <SectionCard title="Zorunlu şartlar">
+            <ul className="grid gap-3 text-sm">
+              {job.requirements.map((requirement, index) => {
+                const evidence = match?.requirements.find(({ text }) => text === requirement);
+                const met = evidence?.state === "cv-de-var";
+                return (
+                  <li key={index}>
+                    <div className="flex items-start gap-2">
+                      <Badge tone={met ? "uyum" : "eksik"}>{met ? "✓" : "?"}</Badge><span>{requirement}</span>
+                    </div>
+                    <p className="mt-1 pl-8 text-xs text-soluk">{met ? "CV’nde: “" + evidence.evidence + "”" : evidence ? "CV’nde bu bilgi bulunamadı." : "Bu şart son eşleştirmede değerlendirilmedi."}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            {job.preferred.length > 0 && (
+              <div className="mt-4 border-t border-cizgi pt-3">
+                <h3 className="text-sm font-semibold">Tercih edilenler</h3>
+                <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-soluk">{job.preferred.map((item, index) => <li key={index}>{item}</li>)}</ul>
+              </div>
+            )}
+          </SectionCard>
+          <div id="basvuru-hazirlik" ref={prep} tabIndex={-1} hidden={!preparing} className="scroll-mt-4">
+            {preparing && <PreparationPreview job={job} />}
+          </div>
+          <SectionCard title="Benzer ilanlar">
+            {similar.length ? (
+              <Stagger className="grid gap-3" role="list">
+                {similar.map(({ job: item }) => <StaggerItem key={item.id} role="listitem"><JobCard job={item} match={state.lastMatch?.results.find((entry) => entry.jobId === item.id)} tracking={state.tracking.find((entry) => entry.jobId === item.id)} /></StaggerItem>)}
+              </Stagger>
+            ) : <EmptyState icon={BriefcaseBusiness} title="Benzer ilan bulunamadı" text="Diğer açık ilanlara göz at." action={<ButtonLink href="/aday/ilanlar">İlanları aç</ButtonLink>} />}
+          </SectionCard>
         </div>
-      )}
-      {decision === "atla" && <p className="mt-3 text-sm text-soluk">Atlandı. Bu bilgi eksik kalır, CV’ne eklenmez.</p>}
-    </Card>
+      </div>
+    </FadeIn>
   );
 }
 
 export default function IlanAyrinti() {
   const { id } = useParams<{ id: string }>();
-  const { state: s, ok } = useCandidateGuard();
-  if (!ok) return <AppShell side="aday">{null}</AppShell>;
-  const j = s.jobs.find((x) => x.id === id);
-  if (!j)
-    return (
-      <AppShell side="aday">
-        <p>Bu ilan bulunamadı. </p>
-        <ButtonLink href="/aday" variant="sade">
-          Panoya dön
-        </ButtonLink>
-      </AppShell>
-    );
-  const m = s.lastMatch?.results.find((r) => r.jobId === j.id);
-  const saved = s.tracking.some((t) => t.jobId === j.id);
-  const reqState = (text: string) => m?.requirements.find((r) => r.text === text);
-
+  const { state } = useDemo();
+  const job = state.jobs.find((entry) => entry.id === id && entry.status !== "taslak");
+  if (job) return <JobDetail key={id} job={job} />;
   return (
-    <AppShell side="aday">
-      <ButtonLink href="/aday" variant="sade">
-        ← Panoya dön
-      </ButtonLink>
-      <div className="mt-3 flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-3xl font-bold">{j.title}</h1>
-          <p className="mt-1 text-soluk">
-            {j.companyName} · {j.city} · {WORK_TYPE[j.workType]} · {WORK_MODE[j.workMode]}
-            {j.deadline && ` · Son başvuru ${fmtDate(j.deadline)}`}
-          </p>
-        </div>
-        {j.status !== "yayinda" && <Badge tone="eksik">İlan kapandı</Badge>}
-        <Button variant={saved ? "ikincil" : "birincil"} onClick={() => update((x) => (saved ? removeTracking(x, j.id) : saveJob(x, j.id)))}>
-          {saved ? "Kaydedildi ✓" : "Takip listesine kaydet"}
-        </Button>
-      </div>
-
-      {m && (
-        <Card className="mt-6 bg-[#fffbe6]">
-          <Mono>Neden önerildi</Mono>
-          <ul className="mt-2 space-y-1 text-sm">
-            {m.reasons.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <Card>
-          <h2 className="font-display text-lg font-bold">Görevler</h2>
-          <ul className="mt-2 space-y-1.5 text-sm">
-            {j.tasks.map((t) => (
-              <li key={t}>· {t}</li>
-            ))}
-          </ul>
-        </Card>
-        <Card>
-          <h2 className="font-display text-lg font-bold">Zorunlu şartlar</h2>
-          <ul className="mt-2 space-y-2 text-sm">
-            {j.requirements.map((t) => {
-              const r = reqState(t);
-              return (
-                <li key={t}>
-                  <div className="flex gap-2">
-                    {r && <span className={r.state === "cv-de-var" ? "font-bold text-uyum" : "font-bold text-eksik"}>{r.state === "cv-de-var" ? "✓" : "?"}</span>}
-                    <span>{t}</span>
-                  </div>
-                  {r?.state === "cv-de-var" && <p className="ml-5 text-xs text-soluk">CV’nde: “{r.evidence}”</p>}
-                  {r?.state === "bilgi-eksik" && <p className="ml-5 text-xs text-eksik">CV’nde bu bilgi yok.</p>}
-                </li>
-              );
-            })}
-          </ul>
-          {j.preferred.length > 0 && (
-            <>
-              <h3 className="mt-4 text-sm font-semibold">Tercih edilenler</h3>
-              <ul className="mt-1 space-y-1 text-sm text-soluk">
-                {j.preferred.map((t) => (
-                  <li key={t}>· {t}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </Card>
-      </div>
-
-      <div className="mt-6">
-        <PrepPreview />
-      </div>
-    </AppShell>
+    <FadeIn>
+      <PageHeader title="İlan detayı" />
+      <EmptyState icon={BriefcaseBusiness} title="İlan bulunamadı" text="Yayındaki ilanlara İlanlar sayfasından ulaşabilirsin." action={<ButtonLink href="/aday/ilanlar">İlanlara dön</ButtonLink>} />
+    </FadeIn>
   );
 }

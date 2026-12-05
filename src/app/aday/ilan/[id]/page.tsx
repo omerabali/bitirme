@@ -1,11 +1,7 @@
 import { Suspense } from "react";
+import { PanelSkeleton } from "@/features/aday/CandidateShell";
 import Client from "./Client";
 
-// useParams() çalışma anında belli olur; Next.js 16'da istemci bileşeni Suspense içinde olmalı.
 export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <Client />
-    </Suspense>
-  );
+  return <Suspense fallback={<PanelSkeleton />}><Client /></Suspense>;
 }
