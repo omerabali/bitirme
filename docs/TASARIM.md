@@ -3,7 +3,11 @@
 Üç kişi ayrı ekranlar yapıyor ama ürün **tek bir site** gibi görünmeli. Bu kurallar herkes için geçerli. Hazır parçaların listesi aşağıda.
 
 ## Fikir
-CV bir belge, arayüz o belgenin üzerinde çalışılan sakin bir masa. Arka plan açık kâğıt (`kagit`), kartlar beyaz (`yuzey`), metin koyu mürekkep (`murekkep`). Ana renk petrol mavisi (`petrol`). **Sarı fosfor (`fosfor`) yalnızca “CV ile ilan buluştu” anlamında kullanılır**, süs olarak değil. Yeşil (`uyum`) karşılanan şart, turuncu (`eksik`) eksik bilgi.
+CV bir belge, arayüz o belgenin üzerinde çalışılan sakin bir masa. Arka plan açık kâğıt (`kagit`), kartlar beyaz (`yuzey`), metin koyu mürekkep (`murekkep`). Ana renk petrol mavisi (`petrol`). Yeşil (`uyum`) karşılanan şart, turuncu (`eksik`) eksik bilgi.
+
+**Fosfor sarısı (`fosfor`)**: panel ekranlarında (aday, işveren) yalnızca CV ile ilan buluştuğunda eşleşen metnin altında kullanılır (`.fosfor` sınıfı). Tanıtım sayfalarında (açılış, giriş/kayıt, kısa sorular, plan) ayrıca başlıktaki vurgulu kelimede ve dikkat çekilecek tek bir öğede (rozet, ikon kutusu, öne çıkan düğme) vurgu rengi olarak kullanılabilir.
+
+**Açık zeminler** (rozet ve bilgi kutuları): `uyum-acik`, `uyum-cizgi`, `eksik-acik`, `eksik-cizgi`, `fosfor-acik`. Köşeli parantezli renk kodu (`bg-[#…]`) yazma, bu token’ları kullan.
 
 ## Yazı
 - Başlıklar `font-display`, kalın. Sayfa başlığı 28–30 px, kart başlığı 16–18 px.
@@ -44,6 +48,7 @@ Burada olmayan bir parça lazımsa kendi `src/features/<alanın>/` klasörüne y
 - 390 px genişlikte yatay kaydırma olmamalı; tablolar mobilde kart listesine dönüşür veya kendi içinde kayar.
 
 ## Yapma
-- Yeni renk, yeni font, gradyan arka plan, emoji ikon ekleme.
+- Yeni renk, yeni font, emoji ikon ekleme. Panel ekranlarında gradyan arka plan kullanma; yalnızca açılış, giriş/kayıt, kısa sorular ve plan sayfalarında köşeden gelen çok hafif fosfor/petrol ışığı (radial gradyan) olabilir.
+- Tarayıcı penceresi çizimindeki üç renkli nokta tek istisnadır.
 - Gerçek kişi, kurum veya marka adı kullanma; örnek veriler “(örnek)” etiketli.
 - Ortak dosyaları (`src/lib`, `src/components`, `src/data`, `globals.css`, `layout.tsx`, `package.json`) değiştirme.

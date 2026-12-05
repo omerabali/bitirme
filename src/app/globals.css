@@ -14,6 +14,12 @@
   --color-fosfor: #ffe15a;
   --color-uyum: #2e7d57;
   --color-eksik: #b5531e;
+  /* Açık zeminler: rozet ve bilgi kutuları için */
+  --color-uyum-acik: #e6f2ec;
+  --color-uyum-cizgi: #bfdcca;
+  --color-eksik-acik: #f8ebe3;
+  --color-eksik-cizgi: #ecc9b4;
+  --color-fosfor-acik: #fffbe6;
 
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
