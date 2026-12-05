@@ -50,7 +50,7 @@ export default function IlanlarimPage() {
       <PageHeader
         eyebrow="İlan yönetimi"
         title="İlanlarım"
-        description="Yayımladığınız ilanlar aday önerilerinde anında görünür. İlanı kapatmak mevcut başvuruları silmez."
+        description="Yayımladığınız ilanları aday, eşleştirmeyi yenilediğinde listesinde görür. İlanı kapatmak mevcut başvuruları silmez."
         actions={
           <ButtonLink href="/isveren/ilan/yeni">
             <PlusCircle size={16} aria-hidden />

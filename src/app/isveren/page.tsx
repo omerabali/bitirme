@@ -12,7 +12,7 @@ import { useDemo } from "@/lib/store";
 import { EMPLOYER_STATS, STAGE_LABELS, type ApplicationStage } from "@/mocks/isveren";
 
 const STAGE_TONE: Record<ApplicationStage, "petrol" | "notr" | "uyum" | "fosfor"> = {
-  yeni: "fosfor",
+  yeni: "petrol",
   incelemede: "petrol",
   mulakat: "uyum",
   sonuclandi: "notr",
@@ -50,7 +50,7 @@ export default function IsverenPanoPage() {
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
         </div>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
           <Skeleton className="h-64 w-full" />
           <Skeleton className="h-64 w-full" />
         </div>
@@ -103,12 +103,12 @@ export default function IsverenPanoPage() {
             label="Ortalama yanıt süresi"
             value={EMPLOYER_STATS.avgResponseHours}
             suffix=" sa"
-            hint="İlk değerlendirme süresi"
+            hint="Örnek ilk değerlendirme süresi"
           />
         </StaggerItem>
       </Stagger>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <SectionCard
           title="İlan bazında başvurular"
           action={

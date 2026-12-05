@@ -8,6 +8,7 @@ import type { Job } from "@/lib/types";
 import { cvOnerileri, ilanCvOrnegi } from "@/mocks/aday";
 import { cvVersionLabel, getCvDrafts, saveApplicationDraft } from "./candidateCv";
 import { CvFindingFlow } from "./CvFindingFlow";
+import { OnYaziOrnegi } from "./OnYaziOrnegi";
 
 export function PreparationPreview({ job }: { job: Job }) {
   const { state } = useDemo();
@@ -50,6 +51,7 @@ export function PreparationPreview({ job }: { job: Job }) {
           onAccept={accept} onRetry={() => setAttempt((previous) => previous + 1)} acceptedMessage="Kabul edildi. Öneri ilana özel CV taslağına eklendi." />
       )}
       {draft && <ButtonLink href="/aday/basvurular" className="mt-3" variant="sade">Başvurularım’a git</ButtonLink>}
+      <OnYaziOrnegi job={job} cv={base} />
     </SectionCard>
   );
 }

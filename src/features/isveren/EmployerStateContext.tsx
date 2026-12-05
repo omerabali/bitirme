@@ -52,7 +52,7 @@ export function EmployerStateProvider({ children }: { children: ReactNode }) {
     city: companyOverride.city ?? baseCompany?.city ?? "Ankara",
     description:
       companyOverride.description ??
-      "Anne ve bebek sağlığı alanında güncel klinik standartlarla hizmet veren, ebelik ve hemşirelik öğrencilerine uygulamalı staj imkânı sunan örnek sağlık kurumu.",
+      "Anne ve bebek sağlığı alanında hizmet veren örnek sağlık kurumu. Klinik birimlerin yanında bilgi işlem, muhasebe, hasta danışma ve kurumsal iletişim birimlerinde de farklı bölümlerden öğrencilere staj imkânı sunar.",
     website: companyOverride.website ?? "https://cankaya-dogum-ornek.example",
   };
 

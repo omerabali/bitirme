@@ -26,10 +26,10 @@ export function Card({ className = "", ...p }: ComponentProps<"section">) {
 type Tone = "notr" | "uyum" | "eksik" | "petrol" | "fosfor";
 const tones: Record<Tone, string> = {
   notr: "bg-kagit text-soluk border-cizgi",
-  uyum: "bg-[#e6f2ec] text-uyum border-[#bfdcca]",
-  eksik: "bg-[#f8ebe3] text-eksik border-[#ecc9b4]",
-  petrol: "bg-[#e5eef1] text-petrol border-[#c3d6dd]",
-  fosfor: "bg-fosfor text-murekkep border-[#e8c93a]",
+  uyum: "bg-uyum-acik text-uyum border-uyum-cizgi",
+  eksik: "bg-eksik-acik text-eksik border-eksik-cizgi",
+  petrol: "bg-petrol-acik text-petrol border-petrol-cizgi",
+  fosfor: "bg-fosfor text-murekkep border-fosfor-cizgi",
 };
 export function Badge({ tone = "notr", children }: { tone?: Tone; children: ReactNode }) {
   return (

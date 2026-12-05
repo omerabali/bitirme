@@ -63,7 +63,7 @@ export default function BasvuruDetayClient() {
         description={`${applicant.school} · ${applicant.department} · Başvuru tarihi ${fmtDate(applicant.appliedAt)}`}
       />
 
-      <div className="flex items-center gap-2.5 rounded-xl border border-[#c3d6dd] bg-[#e5eef1] px-4 py-3 text-sm text-petrol">
+      <div className="flex items-center gap-2.5 rounded-xl border border-petrol-cizgi bg-petrol-acik px-4 py-3 text-sm text-petrol">
         <FileCheck2 size={18} className="shrink-0" aria-hidden />
         <span>
           <strong>Gizlilik kuralı:</strong> İşveren yalnızca adayın bu ilana gönderdiği CV sürümünü görür;

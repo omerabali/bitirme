@@ -20,7 +20,7 @@ export function ApplicationBarChart({ items }: { items: BarDatum[] }) {
         return (
           <div key={item.label} className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className="truncate font-medium text-murekkep">{item.label}</span>
+              <span className="min-w-0 truncate font-medium text-murekkep">{item.label}</span>
               <span className="shrink-0 font-mono text-xs text-soluk tabular-nums">
                 {item.count} başvuru
               </span>

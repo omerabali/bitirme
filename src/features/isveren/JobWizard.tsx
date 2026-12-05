@@ -212,7 +212,7 @@ export function JobWizard({ editing }: { editing?: Job }) {
                     active
                       ? "bg-petrol text-white"
                       : done
-                        ? "bg-[#e6f2ec] text-uyum hover:bg-[#d5ebdf]"
+                        ? "bg-uyum-acik text-uyum hover:bg-uyum-cizgi"
                         : "bg-kagit text-soluk"
                   }`}
                 >
@@ -239,7 +239,7 @@ export function JobWizard({ editing }: { editing?: Job }) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-eksik bg-[#f8ebe3] px-4 py-3 text-sm text-eksik"
+          className="flex items-start gap-2.5 rounded-xl border border-eksik bg-eksik-acik px-4 py-3 text-sm text-eksik"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden />
           <span>{error}</span>
@@ -441,7 +441,7 @@ export function JobWizard({ editing }: { editing?: Job }) {
                 )}
 
                 <p className="border-t border-cizgi pt-3 text-xs text-soluk">
-                  Başvuru yöntemi: ProofCV üzerinden · Yayımlandığında aday önerilerinde anında görünür.
+                  Başvuru yöntemi: ProofCV üzerinden · Yayımlandığında aday eşleştirmeyi yenileyince listesinde görür.
                 </p>
               </Card>
 

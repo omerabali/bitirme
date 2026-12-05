@@ -7,7 +7,7 @@ CV bir belge, arayüz o belgenin üzerinde çalışılan sakin bir masa. Arka pl
 
 **Fosfor sarısı (`fosfor`)**: panel ekranlarında (aday, işveren) yalnızca CV ile ilan buluştuğunda eşleşen metnin altında kullanılır (`.fosfor` sınıfı). Tanıtım sayfalarında (açılış, giriş/kayıt, kısa sorular, plan) ayrıca başlıktaki vurgulu kelimede ve dikkat çekilecek tek bir öğede (rozet, ikon kutusu, öne çıkan düğme) vurgu rengi olarak kullanılabilir.
 
-**Açık zeminler** (rozet ve bilgi kutuları): `uyum-acik`, `uyum-cizgi`, `eksik-acik`, `eksik-cizgi`, `fosfor-acik`. Köşeli parantezli renk kodu (`bg-[#…]`) yazma, bu token’ları kullan.
+**Açık zeminler** (rozet ve bilgi kutuları): `uyum-acik`, `uyum-cizgi`, `eksik-acik`, `eksik-cizgi`, `petrol-acik`, `petrol-cizgi`, `fosfor-acik`, `fosfor-cizgi`. Köşeli parantezli renk kodu (`bg-[#…]`) yazma, bu token’ları kullan.
 
 ## Yazı
 - Başlıklar `font-display`, kalın. Sayfa başlığı 28–30 px, kart başlığı 16–18 px.

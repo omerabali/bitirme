@@ -23,7 +23,7 @@ const STAGE_TABS: { key: StageTab; label: string }[] = [
 ];
 
 const STAGE_TONE: Record<ApplicationStage, "fosfor" | "petrol" | "uyum" | "notr"> = {
-  yeni: "fosfor",
+  yeni: "petrol",
   incelemede: "petrol",
   mulakat: "uyum",
   sonuclandi: "notr",

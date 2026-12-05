@@ -102,7 +102,7 @@ function IsverenShell({ children }: { children: ReactNode }) {
                     active={isActive(item.href, item.exact)}
                     badge={
                       item.href === "/isveren/basvurular" && newCount > 0 ? (
-                        <span className="rounded-full bg-fosfor px-1.5 py-0.5 text-[11px] font-bold text-murekkep">
+                        <span className="rounded-full bg-petrol px-1.5 py-0.5 text-[11px] font-bold text-white">
                           {newCount}
                         </span>
                       ) : undefined
@@ -145,7 +145,7 @@ function IsverenShell({ children }: { children: ReactNode }) {
                     active={isActive(item.href, item.exact)}
                     badge={
                       item.href === "/isveren/basvurular" && newCount > 0 ? (
-                        <span className="rounded-full bg-fosfor px-1.5 py-0.5 text-[11px] font-bold text-murekkep">
+                        <span className="rounded-full bg-petrol px-1.5 py-0.5 text-[11px] font-bold text-white">
                           {newCount}
                         </span>
                       ) : undefined
