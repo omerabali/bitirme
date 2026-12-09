@@ -48,10 +48,10 @@ export function JobCard({ job, match, tracking, details = false }: { job: Job; m
       <div className="flex flex-wrap items-start gap-3">
         <Avatar name={job.companyName} />
         <div className="min-w-0 flex-1 basis-40">
-          <p className="break-words text-sm text-soluk">{job.companyName}</p>
-          <h3 className="break-words font-display text-lg font-bold">
+          <h3 className="break-words font-display text-lg font-bold leading-snug">
             <Link className={textLink} href={"/aday/ilan/" + job.id}>{job.title}</Link>
           </h3>
+          <p className="break-words text-sm text-soluk">{job.companyName}</p>
         </div>
         <SaveJobButton job={job} tracking={tracking} />
       </div>
@@ -65,17 +65,30 @@ export function JobCard({ job, match, tracking, details = false }: { job: Job; m
       </div>
       {details && match && (
         <>
-          <ul className="mt-3 list-inside list-disc space-y-1 text-sm">{match.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+          {match.reasons.length > 0 && (
+            <p className="mt-3 flex items-start gap-2 text-sm text-murekkep">
+              <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fosfor ring-2 ring-fosfor-cizgi" />
+              <span>{match.reasons.join(" ")}</span>
+            </p>
+          )}
           {match.requirements.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2" aria-label="Zorunlu şartların durumu">
-              {match.requirements.map(({ text, state }, index) => (
-                <Badge key={index} tone={state === "cv-de-var" ? "uyum" : "eksik"}>
-                  <span aria-hidden className="mr-1">{state === "cv-de-var" ? "✓" : "?"}</span>
-                  <span className="sr-only">{state === "cv-de-var" ? "CV’de var: " : "Bilgi eksik: "}</span>
-                  {text}
-                </Badge>
-              ))}
-            </div>
+            <ul className="mt-3 grid gap-x-4 gap-y-1.5 rounded-lg bg-kagit/70 px-3 py-2.5 text-sm sm:grid-cols-2" aria-label="Zorunlu şartların durumu">
+              {match.requirements.map(({ text, state, evidence }, index) => {
+                const ok = state === "cv-de-var";
+                return (
+                  <li key={index} className="flex items-start gap-2">
+                    <span aria-hidden className={`mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full text-[10px] font-bold ${ok ? "bg-uyum text-white" : "border border-eksik-cizgi bg-eksik-acik text-eksik"}`}>
+                      {ok ? "✓" : "?"}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="sr-only">{ok ? "CV’de var: " : "Bilgi eksik: "}</span>
+                      <span className={ok ? "" : "text-murekkep/80"}>{text}</span>
+                      {ok && evidence && <span className="block text-xs text-soluk">CV’nde: <span className="fosfor">{evidence}</span></span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </>
       )}

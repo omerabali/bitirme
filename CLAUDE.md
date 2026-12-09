@@ -14,6 +14,11 @@ Staj ve ilk iş arayanlar için Türkçe, iki taraflı CV ve ilan platformu (Kı
 - `docs/promptlar/` — kişi başı görev tanımları
 - `.claude/skills/` — proje skill’leri: impeccable, taste-skill, Emil Kowalski’nin hareket skill’leri, frontend-design, theme-factory, webapp-testing; ne zaman kullanılacağı `.claude/skills/README.md`’de
 
+## Figma ile çalışma
+- Tasarım dosyası: https://www.figma.com/design/KYuq5TpMUsQhKogWUdLrWG (“ProofCV · Ekran iyileştirmeleri”). Renkler `ProofCV renkler` değişken koleksiyonunda, `globals.css` ile aynı adlar.
+- Akış: ekip Figma’da bir kareyi düzenler veya yorum bırakır → ajana “Figma’daki <kare adı> karesini uygula” denir → ajan Figma MCP ile kareyi okur (get_design_context / get_screenshot) ve aynı değişikliği koda geçirir. Kod değişince ilgili Figma karesi de güncellenir.
+- Görsel kimlik sabittir (`DESIGN.md`); Figma’da kimliği değiştiren bir öneri ancak ekip açıkça onaylarsa koda geçer.
+
 ## Teknik
 - Next.js 16 App Router + TypeScript + Tailwind CSS v4 + `cacheComponents`. Bu Next.js sürümü eğitim verinden yeni olabilir; şüphede `node_modules/next/dist/docs/` belgelerine bak (bkz. `AGENTS.md`). Ara katman dosyası `src/proxy.ts`.
 - **Veri Supabase’te (v0.2).** Şema, RLS ve işlemler `supabase/migrations/`; kurulum `supabase/README.md`. Tarayıcı içi depo (`useDemo`) kaldırıldı.

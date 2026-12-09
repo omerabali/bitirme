@@ -23,7 +23,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
 }
 
 /** Pano istatistik kartı */
-export function StatCard({ icon: Icon, label, value, suffix, hint }: { icon: LucideIcon; label: string; value: number; suffix?: string; hint?: string }) {
+export function StatCard({ icon: Icon, label, value, suffix, hint, progress }: { icon: LucideIcon; label: string; value: number; suffix?: string; hint?: string; progress?: number }) {
   return (
     <div className={`rounded-xl border border-cizgi bg-yuzey p-5 ${hoverKart}`}>
       <div className="flex items-center gap-2 text-sm text-soluk">
@@ -35,7 +35,12 @@ export function StatCard({ icon: Icon, label, value, suffix, hint }: { icon: Luc
       <p className="mt-3 font-display text-3xl font-bold">
         <CountUp value={value} suffix={suffix} />
       </p>
-      {hint && <p className="mt-1 text-xs text-soluk">{hint}</p>}
+      {progress !== undefined && (
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-kagit" aria-hidden>
+          <div className="h-full rounded-full bg-petrol transition-[width] duration-700 ease-out" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
+        </div>
+      )}
+      {hint && <p className="mt-1.5 text-xs text-soluk">{hint}</p>}
     </div>
   );
 }

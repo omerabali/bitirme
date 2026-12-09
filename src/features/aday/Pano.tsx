@@ -27,6 +27,20 @@ export type PanoProps = {
   activity: ActivityItem[];
 };
 
+/** Panonun üstünde tek, belirgin "sıradaki adım" kartı */
+function SiradakiAdim({ baslik, metin, eylem }: { baslik: string; metin: string; eylem: React.ReactNode }) {
+  return (
+    <div className="relative mb-6 flex flex-wrap items-center gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-petrol px-5 py-5 text-white sm:px-6">
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-fosfor/20 blur-3xl" />
+      <div className="relative min-w-0 flex-1 basis-72">
+        <p className="font-display text-xl font-bold">{baslik}</p>
+        <p className="mt-1 max-w-2xl text-sm text-white/80">{metin}</p>
+      </div>
+      <div className="relative">{eylem}</div>
+    </div>
+  );
+}
+
 export function Pano(p: PanoProps) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -67,12 +81,25 @@ export function Pano(p: PanoProps) {
 
   return (
     <FadeIn>
-      <PageHeader eyebrow="Panom" title={`Merhaba, ${p.profile.fullName.split(" ")[0]}`} description="CV’ni, sana uyan ilanları ve başvurularını buradan takip et." />
+      <PageHeader title={`Merhaba, ${p.profile.fullName.split(" ")[0]}`} description="CV’ni, sana uyan ilanları ve başvurularını buradan takip et." />
+      {!p.cvLabel ? (
+        <SiradakiAdim
+          baslik="Sıradaki adım: CV’ni oluştur"
+          metin="Eşleştirme ilanların zorunlu şartlarını CV’ndeki satırlarla karşılaştırır. CV’n olmadan her şart “bilgi eksik” görünür."
+          eylem={<ButtonLink href="/aday/cv/duzenle" className="!bg-fosfor !text-murekkep hover:!bg-white"><FileText size={16} aria-hidden /> CV’ni oluştur</ButtonLink>}
+        />
+      ) : !p.ranAt && p.remaining > 0 ? (
+        <SiradakiAdim
+          baslik="Sıradaki adım: ilk eşleştirmeni çalıştır"
+          metin="Yayındaki ilanları tercihlerine göre süzüp CV’ne göre sıralarız; her ilanda hangi şartı karşıladığını görürsün. 1 hak kullanır."
+          eylem={<Button onClick={run} disabled={pending} className="!bg-fosfor !text-murekkep hover:!bg-white">{pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />} Eşleştirmeyi çalıştır</Button>}
+        />
+      ) : null}
       <Stagger className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StaggerItem><StatCard icon={UserRound} label="Profil tamamlama" value={progress} suffix="%" hint={`${done}/${p.steps.length} adım`} /></StaggerItem>
+        <StaggerItem><StatCard icon={UserRound} label="Profil tamamlama" value={progress} suffix="%" hint={`${done}/${p.steps.length} adım`} progress={progress} /></StaggerItem>
         <StaggerItem><StatCard icon={Bookmark} label="Takipteki ilan" value={saved} hint="Başvurusuz kayıtlar" /></StaggerItem>
         <StaggerItem><StatCard icon={BriefcaseBusiness} label="Başvuru" value={applications} hint="Başvuruldu, mülakat, sonuç" /></StaggerItem>
-        <StaggerItem><StatCard icon={Sparkles} label="Kalan eşleştirme hakkı" value={p.remaining} hint={`${p.limit} haktan · ${fmtDate(p.periodEnd)} yenilenir`} /></StaggerItem>
+        <StaggerItem><StatCard icon={Sparkles} label="Kalan eşleştirme hakkı" value={p.remaining} hint={`${p.limit} haktan · ${fmtDate(p.periodEnd)} yenilenir`} progress={p.limit ? (100 * p.remaining) / p.limit : 0} /></StaggerItem>
       </Stagger>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
