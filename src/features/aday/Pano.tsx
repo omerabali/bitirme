@@ -1,10 +1,10 @@
 "use client";
 // SAHİBİ: Kişi 2 (Kerem) · Aday panosu (S-41, A2-07, A2-08). Veri sunucudan gelir; eşleştirme sunucu işlemiyle.
-import { Bookmark, BriefcaseBusiness, CheckCircle2, Circle, Clock3, FileText, Loader2, RefreshCw, Sparkles, UserRound } from "lucide-react";
+import { BriefcaseBusiness, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { EmptyState, PageHeader, SectionCard, StatCard } from "@/components/kit";
-import { FadeIn, ProgressBar, Stagger, StaggerItem } from "@/components/motion";
+import { EmptyState, FormKutulari, PageHeader, SectionCard } from "@/components/kit";
+import { FadeIn, Isaret, ProgressBar, Stagger, StaggerItem } from "@/components/motion";
 import { Badge, Button, ButtonLink, Notice } from "@/components/ui";
 import { fmtDate, fmtDateTime, WORK_TYPE } from "@/lib/labels";
 import { runMatching } from "@/lib/server/eslestirme";
@@ -67,13 +67,16 @@ export function Pano(p: PanoProps) {
 
   return (
     <FadeIn>
-      <PageHeader eyebrow="Panom" title={`Merhaba, ${p.profile.fullName.split(" ")[0]}`} description="CV’ni, sana uyan ilanları ve başvurularını buradan takip et." />
-      <Stagger className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StaggerItem><StatCard icon={UserRound} label="Profil tamamlama" value={progress} suffix="%" hint={`${done}/${p.steps.length} adım`} /></StaggerItem>
-        <StaggerItem><StatCard icon={Bookmark} label="Takipteki ilan" value={saved} hint="Başvurusuz kayıtlar" /></StaggerItem>
-        <StaggerItem><StatCard icon={BriefcaseBusiness} label="Başvuru" value={applications} hint="Başvuruldu, mülakat, sonuç" /></StaggerItem>
-        <StaggerItem><StatCard icon={Sparkles} label="Kalan eşleştirme hakkı" value={p.remaining} hint={`${p.limit} haktan · ${fmtDate(p.periodEnd)} yenilenir`} /></StaggerItem>
-      </Stagger>
+      <PageHeader title={`Merhaba, ${p.profile.fullName.split(" ")[0]}`} description="CV’ni, sana uyan ilanları ve başvurularını buradan takip et." />
+      <FormKutulari
+        className="mb-6"
+        items={[
+          { label: "Profil tamamlama", value: progress, suffix: "%", hint: `${done}/${p.steps.length} adım` },
+          { label: "Takipteki ilan", value: saved, hint: "Başvurusuz kayıtlar" },
+          { label: "Başvuru", value: applications, hint: "Başvuruldu, mülakat, sonuç" },
+          { label: "Kalan eşleştirme hakkı", value: p.remaining, hint: `${p.limit} haktan · ${fmtDate(p.periodEnd)} yenilenir` },
+        ]}
+      />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <SectionCard
@@ -100,7 +103,7 @@ export function Pano(p: PanoProps) {
           {p.ranAt && (
             <div className="mb-4 flex flex-wrap items-center gap-3">
               {runButton("Eşleştirmeyi yenile · 1 hak", "ikincil")}
-              {p.remaining <= 0 && <span className="text-sm text-soluk">Bu ay hakkın bitti; {fmtDate(p.periodEnd)} tarihinde yenilenecek. <Link href="/plan" className="font-semibold text-petrol underline-offset-4 hover:underline">Pro ile ayda 15 hak</Link></span>}
+              {p.remaining <= 0 && <span className="text-sm text-soluk">Bu ay hakkın bitti; {fmtDate(p.periodEnd)} tarihinde yenilenecek. <Link href="/plan" className="font-semibold underline decoration-form/50 underline-offset-4 hover:decoration-form">Pro ile ayda 15 hak</Link></span>}
             </div>
           )}
           {!p.ranAt ? (
@@ -124,12 +127,12 @@ export function Pano(p: PanoProps) {
         </SectionCard>
 
         <aside className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-          <SectionCard title="CV durumu" action={p.cvLabel && <Badge tone="petrol">{p.cvLabel}</Badge>}>
-            <div className="mb-3"><ProgressBar value={progress} tone={progress >= 80 ? "uyum" : "petrol"} /></div>
+          <SectionCard title="CV durumu" action={p.cvLabel && <Badge tone="kursun">{p.cvLabel}</Badge>}>
+            <div className="mb-3"><ProgressBar value={progress} tone={progress >= 80 ? "uyum" : "kursun"} /></div>
             <ul className="space-y-2 text-sm">
               {p.steps.map((s) => (
                 <li key={s.key} className="flex items-center gap-2">
-                  {s.done ? <CheckCircle2 size={16} className="shrink-0 text-uyum" aria-hidden /> : <Circle size={16} className="shrink-0 text-cizgi" aria-hidden />}
+                  <Isaret dolu={s.done} size={15} />
                   <span className={s.done ? "" : "text-soluk"}>{s.label}</span>
                   <span className="sr-only">{s.done ? "tamamlandı" : "eksik"}</span>
                   {s.key === "analiz" && <Badge>Yakında</Badge>}
@@ -143,12 +146,12 @@ export function Pano(p: PanoProps) {
 
           <SectionCard title="Son etkinlikler">
             {p.activity.length ? (
-              <Stagger className="grid gap-4 border-l border-cizgi pl-4" role="list">
+              <Stagger className="grid gap-4 border-l-[1.5px] border-form-cizgi pl-4" role="list">
                 {p.activity.map((e) => (
                   <StaggerItem key={e.id} role="listitem" className="relative">
-                    <Clock3 size={16} aria-hidden className="absolute -left-6 top-0.5 bg-yuzey text-petrol" />
+                    <span aria-hidden className="absolute -left-[21.5px] top-1 h-2.5 w-2.5 rounded-full border-[1.5px] border-form bg-yuzey" />
                     <time dateTime={e.date} className="text-xs text-soluk">{fmtDateTime(e.date)}</time>
-                    <p className="text-sm font-semibold">{e.href ? <Link href={e.href} className="hover:text-petrol hover:underline underline-offset-4">{e.title}</Link> : e.title}</p>
+                    <p className="text-sm font-semibold">{e.href ? <Link href={e.href} className="hover:underline decoration-form/50 hover:decoration-form underline-offset-4">{e.title}</Link> : e.title}</p>
                     <p className="break-words text-sm text-soluk">{e.description}</p>
                   </StaggerItem>
                 ))}

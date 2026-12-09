@@ -23,7 +23,6 @@ async function Data({ params }: { params: Promise<{ id: string }> }) {
   return (
     <FadeIn className="space-y-6">
       <PageHeader
-        eyebrow="İlan düzenleme"
         title={job.title}
         description={job.applicationCount ? `${job.applicationCount} başvuru var. Başvurular, başvuru anındaki görev ve şartları saklar.` : "İlan bilgilerini güncelle ve kaydet."}
         actions={

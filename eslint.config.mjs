@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Dışarıdan alınan skill paketleri (kendi lint kuralları var)
+    ".claude/**",
   ]),
 ]);
 

@@ -21,13 +21,13 @@ export function ApplicationBarChart({ items }: { items: BarDatum[] }) {
           <div key={item.label} className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="min-w-0 truncate font-medium text-murekkep">{item.label}</span>
-              <span className="shrink-0 font-mono text-xs text-soluk tabular-nums">
+              <span className="shrink-0 text-xs font-semibold text-soluk tabular-nums">
                 {item.count} başvuru
               </span>
             </div>
-            <div className="h-3 overflow-hidden rounded-full bg-kagit">
+            <div className="h-2.5 overflow-hidden rounded-full bg-form-acik">
               <motion.div
-                className="h-full rounded-full bg-petrol"
+                className="h-full rounded-full bg-kursun"
                 initial={{ width: reduce ? `${pct}%` : 0 }}
                 animate={{ width: `${pct}%` }}
                 transition={{ duration: DUR.uzun, ease: EASE, delay: reduce ? 0 : idx * 0.06 }}

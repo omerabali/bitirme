@@ -1,5 +1,5 @@
-export const interactiveInput = " hover:border-petrol/60 focus-visible:ring-2 focus-visible:ring-petrol focus-visible:ring-offset-2";
-export const textLink = "rounded-sm font-semibold text-petrol hover:underline underline-offset-4";
+export const interactiveInput = " hover:border-soluk focus-visible:ring-2 focus-visible:ring-form focus-visible:ring-offset-2";
+export const textLink = "rounded-sm font-semibold text-murekkep underline decoration-form/0 decoration-[1.5px] underline-offset-4 transition-[text-decoration-color] hover:decoration-form";
 
 /** Gerçek hesaplarda ad olduğu gibi gösterilir; örnek kayıtların adı zaten “(örnek)” etiketini taşır. */
 export function exampleName(name: string) {

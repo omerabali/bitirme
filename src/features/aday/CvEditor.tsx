@@ -31,9 +31,9 @@ const TEMPLATES: { id: CvTemplate; name: string; text: string }[] = [
 
 function Section({ id, icon: Icon, title, hint, children, action }: { id: string; icon: typeof UserRound; title: string; hint?: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={id + "-baslik"} className="scroll-mt-24 rounded-xl border border-cizgi bg-yuzey">
+    <section id={id} aria-labelledby={id + "-baslik"} className="scroll-mt-24 rounded-[10px] border border-cizgi bg-yuzey">
       <div className="flex flex-wrap items-center gap-3 border-b border-cizgi px-5 py-3.5">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-kagit text-petrol"><Icon size={16} aria-hidden /></span>
+        <span className="grid h-8 w-8 place-items-center rounded-md bg-kagit text-kursun"><Icon size={16} aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <h2 id={id + "-baslik"} className="font-display text-base font-bold">{title}</h2>
           {hint && <p className="text-xs text-soluk">{hint}</p>}
@@ -192,12 +192,12 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
       {/* Üst çubuk: ne düzenlendiği ve kaydet */}
       <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-cizgi bg-kagit/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/aday/cv" className="rounded-lg p-1.5 text-soluk hover:bg-yuzey hover:text-murekkep" aria-label="CV Stüdyosu’na dön">
+          <Link href="/aday/cv" className="rounded-md p-1.5 text-soluk hover:bg-yuzey hover:text-murekkep" aria-label="CV Stüdyosu’na dön">
             <ArrowLeft size={18} aria-hidden />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-soluk">{context ?? "CV düzenleme"}</p>
             <h1 className="truncate font-display text-xl font-bold">{label} · sürüm {nextVersion}</h1>
+            <p className="text-xs text-soluk">{context ?? "CV düzenleme"}</p>
           </div>
           <span className="text-xs font-medium text-soluk" aria-live="polite">
             {saving ? "Kaydediliyor…" : dirty ? "Kaydedilmemiş değişiklikler var" : "Değişiklik yok"}
@@ -226,8 +226,8 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
                 const on = (cv.template ?? "varsayilan") === t.id;
                 return (
                   <button key={t.id} type="button" role="radio" aria-checked={on} onClick={() => update((c) => ({ ...c, template: t.id }))}
-                    className={`rounded-xl border p-3 text-left transition ${on ? "border-petrol ring-2 ring-petrol/20" : "border-cizgi hover:border-petrol/50"}`}>
-                    <span className="flex items-center justify-between text-sm font-semibold">{t.name}{on && <Check size={15} className="text-petrol" aria-hidden />}</span>
+                    className={`rounded-[10px] border p-3 text-left transition ${on ? "border-kursun ring-2 ring-kursun/20" : "border-cizgi hover:border-kursun/50"}`}>
+                    <span className="flex items-center justify-between text-sm font-semibold">{t.name}{on && <Check size={15} className="text-kursun" aria-hidden />}</span>
                     <span className="text-xs text-soluk">{t.text}</span>
                   </button>
                 );
@@ -262,7 +262,7 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
             {cv.experience.map((x, i) => {
               const ongoing = x.end === undefined;
               return (
-                <fieldset key={x.id} className="rounded-lg border border-cizgi p-4">
+                <fieldset key={x.id} className="rounded-md border border-cizgi p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <legend className="text-sm font-semibold">{x.title || x.company || `Deneyim ${i + 1}`}</legend>
                     <RowTools index={i} count={cv.experience.length} label={`Deneyim ${i + 1}`} onMove={(d) => update((c) => ({ ...c, experience: move(c.experience, i, d) }))} onRemove={() => update((c) => ({ ...c, experience: c.experience.filter((_, j) => j !== i) }))} />
@@ -274,7 +274,7 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
                     <div>
                       <Field label="Bitiş" error={err(`experience.${i}.end`)}>{input(`experience.${i}.end`, { type: "month", value: x.end ?? "", disabled: ongoing, onChange: (e) => setExp(i, { end: e.target.value }) })}</Field>
                       <label className="mt-1.5 flex items-center gap-2 text-xs text-soluk">
-                        <input type="checkbox" className="accent-[var(--color-petrol)]" checked={ongoing} onChange={(e) => setExp(i, { end: e.target.checked ? undefined : "" })} /> Devam ediyor
+                        <input type="checkbox" className="accent-[var(--color-kursun)]" checked={ongoing} onChange={(e) => setExp(i, { end: e.target.checked ? undefined : "" })} /> Devam ediyor
                       </label>
                     </div>
                   </div>
@@ -282,11 +282,11 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
                     <p className="text-sm font-semibold">Ne yaptın?</p>
                     {x.bullets.map((b, j) => (
                       <div key={j} className="flex items-start gap-2">
-                        <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-petrol" aria-hidden />
+                        <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-kursun" aria-hidden />
                         <div className="min-w-0 flex-1">
                           <textarea className={inputCls} rows={2} maxLength={CV_LIMITS.bullet} value={b} data-alan={`experience.${i}.bullets.${j}`} aria-label={`Deneyim ${i + 1}, madde ${j + 1}`}
                             onChange={(e) => setExp(i, { bullets: x.bullets.map((y, k) => (k === j ? e.target.value : y)) })} placeholder="Örneğin: Hasta kabulünde kimlik ve randevu bilgilerini sisteme girdim." />
-                          {err(`experience.${i}.bullets.${j}`) && <p role="alert" className="mt-1 text-xs text-eksik">{err(`experience.${i}.bullets.${j}`)}</p>}
+                          {err(`experience.${i}.bullets.${j}`) && <p role="alert" className="mt-1 text-xs text-hata">{err(`experience.${i}.bullets.${j}`)}</p>}
                         </div>
                         <button type="button" className="mt-2 rounded-md p-1.5 text-soluk hover:bg-eksik-acik hover:text-eksik" onClick={() => setExp(i, { bullets: x.bullets.filter((_, k) => k !== j) })} aria-label={`Madde ${j + 1}’i sil`}>
                           <X size={15} aria-hidden />
@@ -306,7 +306,7 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
             action={<Button type="button" variant="ikincil" className="!py-1.5" onClick={() => update((c) => ({ ...c, education: [...c.education, { id: newRecordId("edu"), school: "", department: "", start: "" }] }))}><Plus size={15} aria-hidden /> Eğitim ekle</Button>}>
             {cv.education.length === 0 && <p className="text-sm text-soluk">Okul ve bölümünü ekle; öğrenciysen sınıfını not olarak yaz.</p>}
             {cv.education.map((x, i) => (
-              <fieldset key={x.id} className="rounded-lg border border-cizgi p-4">
+              <fieldset key={x.id} className="rounded-md border border-cizgi p-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <legend className="text-sm font-semibold">{x.school || `Eğitim ${i + 1}`}</legend>
                   <RowTools index={i} count={cv.education.length} label={`Eğitim ${i + 1}`} onMove={(d) => update((c) => ({ ...c, education: move(c.education, i, d) }))} onRemove={() => update((c) => ({ ...c, education: c.education.filter((_, j) => j !== i) }))} />
@@ -327,7 +327,7 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
           <Section id="beceriler" icon={Wrench} title="Beceriler" hint={`En fazla ${CV_LIMITS.skills}. Deneyimde karşılığı olanlar daha güçlü görünür.`}>
             <div className="flex flex-wrap gap-2" aria-live="polite">
               {cv.skills.map((s, i) => (
-                <span key={s + i} className="inline-flex items-center gap-1 rounded-full border border-petrol-cizgi bg-petrol-acik py-1 pl-3 pr-1 text-sm font-medium text-petrol">
+                <span key={s + i} className="inline-flex items-center gap-1 rounded-full border border-kursun-cizgi bg-kursun-acik py-1 pl-3 pr-1 text-sm font-medium text-kursun">
                   {s}
                   <button type="button" className="rounded-full p-1 hover:bg-white" onClick={() => update((c) => ({ ...c, skills: c.skills.filter((_, j) => j !== i) }))} aria-label={`${s} becerisini kaldır`}>
                     <X size={13} aria-hidden />
@@ -341,14 +341,14 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
                 placeholder="Beceri yaz, Enter’a bas (virgülle birden fazla)" aria-label="Yeni beceri" aria-invalid={!!err("skills") || undefined} />
               <Button type="button" variant="ikincil" onClick={addSkill} disabled={!skill.trim()}>Ekle</Button>
             </div>
-            {err("skills") && <p role="alert" className="text-xs text-eksik">{err("skills")}</p>}
+            {err("skills") && <p role="alert" className="text-xs text-hata">{err("skills")}</p>}
           </Section>
 
           <Section id="sertifikalar" icon={Award} title="Sertifikalar" hint="Doğrulanmaz; yalnızca beyanındır."
             action={<Button type="button" variant="ikincil" className="!py-1.5" onClick={() => update((c) => ({ ...c, certificates: [...c.certificates, { id: newRecordId("cert"), name: "" }] }))}><Plus size={15} aria-hidden /> Sertifika ekle</Button>}>
             {cv.certificates.length === 0 && <p className="text-sm text-soluk">Varsa ekle; yoksa bu bölüm boş kalabilir.</p>}
             {cv.certificates.map((x, i) => (
-              <div key={x.id} className="grid gap-3 rounded-lg border border-cizgi p-4 sm:grid-cols-[1fr_1fr_110px_auto] sm:items-end">
+              <div key={x.id} className="grid gap-3 rounded-md border border-cizgi p-4 sm:grid-cols-[1fr_1fr_110px_auto] sm:items-end">
                 <Field label="Ad">{input(`certificates.${i}.name`, { value: x.name, onChange: (e) => update((c) => ({ ...c, certificates: c.certificates.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)) })) })}</Field>
                 <Field label="Kurum">{input(`certificates.${i}.issuer`, { value: x.issuer ?? "", onChange: (e) => update((c) => ({ ...c, certificates: c.certificates.map((y, j) => (j === i ? { ...y, issuer: e.target.value } : y)) })) })}</Field>
                 <Field label="Yıl" error={err(`certificates.${i}.year`)}>{input(`certificates.${i}.year`, { inputMode: "numeric", maxLength: 4, value: x.year ?? "", onChange: (e) => update((c) => ({ ...c, certificates: c.certificates.map((y, j) => (j === i ? { ...y, year: e.target.value } : y)) })) })}</Field>
@@ -368,7 +368,7 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
         <aside className="xl:sticky xl:top-24" aria-label="Canlı önizleme">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-semibold">Önizleme</p>
-            <Badge tone="petrol">İşverenin göreceği hâl</Badge>
+            <Badge tone="kursun">İşverenin göreceği hâl</Badge>
           </div>
           <div className="max-h-none overflow-auto xl:max-h-[calc(100dvh-140px)]">
             <CvPreview cv={{ ...normalizeCv(cv), id: "onizleme", version: nextVersion, label }} highlight={null} />

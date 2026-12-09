@@ -4,7 +4,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Check, Plus, Sparkles, Trash2 } fro
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { DUR, EASE, ProgressBar } from "@/components/motion";
+import { DUR, EASE, Isaret } from "@/components/motion";
 import { Badge, Button, Card, Chip, Field, Mono, Notice, inputCls } from "@/components/ui";
 import { SAMPLE_EMPLOYER_JOB } from "@/data/seed";
 import { WORK_MODE, WORK_TYPE, fmtDate } from "@/lib/labels";
@@ -82,7 +82,7 @@ function ListEditor({
                   type="button"
                   onClick={() => onChange(items.filter((_, i) => i !== idx))}
                   aria-label={`${label} maddesini sil`}
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cizgi bg-yuzey text-soluk transition-colors hover:border-eksik hover:text-eksik"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-cizgi bg-yuzey text-soluk transition-colors hover:border-eksik hover:text-eksik"
                 >
                   <Trash2 size={16} aria-hidden />
                 </button>
@@ -240,11 +240,10 @@ export function JobWizard({ editing, companyName, applicationCount = 0 }: { edit
     }
   };
 
-  const progress = Math.round((step / 3) * 100);
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="rounded-xl border border-cizgi bg-yuzey p-5">
+      <div className="rounded-[10px] border border-cizgi bg-yuzey p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {STEPS.map((s) => {
@@ -256,16 +255,14 @@ export function JobWizard({ editing, companyName, applicationCount = 0 }: { edit
                   type="button"
                   onClick={() => (s.id < step ? goToStep(s.id) : undefined)}
                   disabled={s.id > step}
-                  className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? "bg-petrol text-white"
-                      : done
-                        ? "bg-uyum-acik text-uyum hover:bg-uyum-cizgi"
-                        : "bg-kagit text-soluk"
+                  aria-current={active ? "step" : undefined}
+                  className={`inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-semibold transition-colors ${
+                    active ? "border-murekkep bg-yuzey text-murekkep" : done ? "border-kursun-cizgi bg-yuzey text-murekkep hover:border-murekkep" : "border-transparent text-soluk"
                   }`}
                 >
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-white/20 text-[11px]">
-                    {done ? <Check size={12} aria-hidden /> : s.id}
+                  <span className="relative grid h-[22px] w-[22px] place-items-center">
+                    <Isaret dolu={done || active} size={22} />
+                    <span aria-hidden className={`absolute text-[10px] font-bold ${done || active ? "text-white" : "text-form-murekkep"}`}>{done ? <Check size={11} /> : s.id}</span>
                   </span>
                   {s.title}
                 </button>
@@ -279,9 +276,6 @@ export function JobWizard({ editing, companyName, applicationCount = 0 }: { edit
             </Button>
           )}
         </div>
-        <div className="mt-4">
-          <ProgressBar value={progress} tone="petrol" />
-        </div>
       </div>
 
       {restored && (
@@ -293,7 +287,7 @@ export function JobWizard({ editing, companyName, applicationCount = 0 }: { edit
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-eksik bg-eksik-acik px-4 py-3 text-sm text-eksik"
+          className="flex items-start gap-2.5 rounded-[10px] border border-hata-cizgi bg-hata-acik px-4 py-3 text-sm text-hata"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden />
           <span>{error}</span>
@@ -315,7 +309,7 @@ export function JobWizard({ editing, companyName, applicationCount = 0 }: { edit
                   <Mono>Adım 1 / 3</Mono>
                   <h2 className="font-display text-lg font-bold">Temel bilgiler</h2>
                 </div>
-                <Badge tone="petrol">{companyName}</Badge>
+                <Badge tone="kursun">{companyName}</Badge>
               </div>
 
               <Field label="Pozisyon adı *">

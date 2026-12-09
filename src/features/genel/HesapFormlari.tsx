@@ -49,7 +49,7 @@ function ConfirmEmail({ email }: { email: string }) {
   const [pending, start] = useTransition();
   return (
     <div className="text-center">
-      <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-petrol-acik text-petrol">
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-[12px] bg-kursun-acik text-kursun">
         <MailCheck size={26} aria-hidden />
       </span>
       <h1 className="mt-5 font-display text-3xl font-bold">E-postanı doğrula</h1>
@@ -107,7 +107,7 @@ export function KayitFormu() {
                 type="button"
                 role="radio"
                 aria-checked={side === id}
-                className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${side === id ? "border-petrol bg-petrol text-white" : "border-cizgi bg-yuzey hover:border-petrol"}`}
+                className={`rounded-[10px] border px-3 py-2.5 text-left transition-colors ${side === id ? "border-kursun bg-kursun text-white" : "border-cizgi bg-yuzey hover:border-kursun"}`}
                 onClick={() => setSide(id)}
               >
                 <span className="block text-sm font-semibold">{label}</span>
@@ -181,7 +181,7 @@ export function GirisFormu() {
           <Field label="Şifre">
             <PasswordInput name="password" autoComplete="current-password" invalid={!!state.error} />
           </Field>
-          <Link href="/sifre-sifirla" className="mt-1.5 inline-block text-sm font-semibold text-petrol hover:underline underline-offset-4">
+          <Link href="/sifre-sifirla" className="mt-1.5 inline-block text-sm font-semibold underline decoration-form/50 hover:decoration-form underline-offset-4">
             Şifremi unuttum
           </Link>
         </div>

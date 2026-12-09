@@ -1,73 +1,149 @@
 @import "tailwindcss";
 
-/* ProofCV tasarım dili
-   Mürekkep ve kâğıt: CV bir belge, arayüz o belgenin üstünde çalışan bir masa.
-   Fosfor: eşleşen satırı işaretleyen kalem. Yalnızca "CV ile ilan buluştu" anlamında kullanılır. */
+/* ProofCV tasarım dili: "Optik form"
+   Her mezunun ezbere bildiği cevap kâğıdı. Kâğıdın basılı yapısı (çizgiler, kutular, boş daireler) form gülü,
+   adayın kendi işaretleri kurşun kalem grisidir. İlan soru sorar; CV’deki bir satır o şartı kanıtlıyorsa
+   daire kurşunla dolar, bilgi eksikse boş kalır. Ayrıntılar: DESIGN.md */
 @theme {
-  --color-murekkep: #13232e;
-  --color-soluk: #5a6b78;
-  --color-kagit: #f4f6f8;
+  /* Kâğıt ve kurşun */
+  --color-kagit: #f5f4f7;
   --color-yuzey: #ffffff;
-  --color-cizgi: #d9e0e6;
-  --color-petrol: #1f4e5f;
-  --color-petrol-koyu: #163a47;
-  --color-fosfor: #ffe15a;
-  --color-uyum: #2e7d57;
-  --color-eksik: #b5531e;
-  /* Açık zeminler: rozet ve bilgi kutuları için */
-  --color-uyum-acik: #e6f2ec;
-  --color-uyum-cizgi: #bfdcca;
-  --color-eksik-acik: #f8ebe3;
-  --color-eksik-cizgi: #ecc9b4;
-  --color-fosfor-acik: #fffbe6;
-  --color-fosfor-cizgi: #e8c93a;
-  --color-petrol-acik: #e5eef1;
-  --color-petrol-cizgi: #c3d6dd;
+  --color-murekkep: #1e1d24;
+  --color-soluk: #5f5d6b;
+  --color-cizgi: #e3e1e8;
 
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Kurşun: birincil eylem, seçili durum, dolu işaret */
+  --color-kursun: #1e1d24;
+  --color-kursun-koyu: #000000;
+  --color-kursun-acik: #ecebf0;
+  --color-kursun-cizgi: #cfcdd8;
+
+  /* Form gülü: kâğıdın basılı yapısı. Metinde yalnızca form-murekkep (4.5:1 üstü) kullanılır */
+  --color-form: #d23c64;
+  --color-form-murekkep: #a8234a;
+  --color-form-acik: #fcebf0;
+  --color-form-cizgi: #f2bfcd;
+
+  /* İşaret: CV satırının ilan şartıyla buluştuğu yer */
+  --color-isaret: #f7c6d3;
+  --color-isaret-acik: #fdf2f5;
+  --color-isaret-cizgi: #eaa3b7;
+
+  /* Durumlar */
+  --color-uyum: #1b7a4b;
+  --color-uyum-acik: #e7f3ec;
+  --color-uyum-cizgi: #b9dcc7;
+  --color-eksik: #94560a;
+  --color-eksik-acik: #fbf1de;
+  --color-eksik-cizgi: #ecd09d;
+  --color-hata: #b3261e;
+  --color-hata-acik: #fdecea;
+  --color-hata-cizgi: #f3bbb6;
+
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-html {
-  background: var(--color-kagit);
-  color: var(--color-murekkep);
-}
-
-body {
-  font-family: var(--font-sans);
-  background: var(--color-kagit);
-  color: var(--color-murekkep);
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-petrol);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* Fosfor kalem: satırın alt yarısını işaretler; satır kırılınca her parça ayrı çizilir */
-.fosfor,
-.fosfor-anim {
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  background-image: linear-gradient(var(--color-fosfor), var(--color-fosfor));
-  background-repeat: no-repeat;
-  background-position: 0 85%;
-  background-size: 100% 0.5em;
-}
-.fosfor-anim {
-  background-size: 0% 0.5em;
-  animation: fosfor 700ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
-}
-@keyframes fosfor {
-  to {
-    background-size: 100% 0.5em;
+@layer base {
+  html {
+    background: var(--color-kagit);
+    color: var(--color-murekkep);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-kursun-cizgi) transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-kagit);
+    color: var(--color-murekkep);
+    font-feature-settings: "kern";
+    caret-color: var(--color-form);
+  }
+  /* Başlıklar: dar ve kalın, form başlıkları gibi */
+  .font-display {
+    font-stretch: 82%;
+    font-optical-sizing: auto;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-isaret);
+    color: var(--color-murekkep);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-form);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+  /* Tablo ve sayaçlarda rakamlar hizalı */
+  table, time, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-kursun-cizgi);
+    border: 3px solid transparent;
+    border-radius: 10px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-soluk);
+  }
+  ::placeholder {
+    color: color-mix(in srgb, var(--color-soluk) 75%, transparent);
   }
 }
+
+/* İşaret: CV’de ilanı karşılayan satır. Satırın alt yarısını işaretler; satır kırılınca her parça ayrı çizilir */
+.isaret,
+.isaret-anim {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: linear-gradient(var(--color-isaret), var(--color-isaret));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 0.6em;
+}
+.isaret-anim {
+  background-size: 0% 0.6em;
+  animation: isaret 600ms var(--ease-out-quart) forwards;
+}
+@keyframes isaret {
+  to {
+    background-size: 100% 0.6em;
+  }
+}
+
+/* Optik formun kenarındaki zamanlama işaretleri: yan menünün dış kenarında */
+.zamanlama {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-murekkep) 0 6px,
+    transparent 6px 22px
+  );
+  background-size: 7px 100%;
+  background-repeat: no-repeat;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fosfor-anim {
+  .isaret-anim {
     animation: none;
-    background-size: 100% 0.5em;
+    background-size: 100% 0.6em;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
   }
 }

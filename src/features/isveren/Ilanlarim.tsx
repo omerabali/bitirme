@@ -52,7 +52,7 @@ function JobActions({ job }: { job: EmployerJob }) {
           <Button type="submit" disabled={pending || !date}>Yayımla</Button>
         </form>
       )}
-      {error && <span role="alert" className="max-w-xs text-right text-xs text-eksik">{error}</span>}
+      {error && <span role="alert" className="max-w-xs text-right text-xs text-hata">{error}</span>}
     </div>
   );
 }
@@ -78,7 +78,6 @@ export function Ilanlarim({ jobs: myJobs, saved }: { jobs: EmployerJob[]; saved?
   return (
     <FadeIn className="space-y-6">
       <PageHeader
-        eyebrow="İlan yönetimi"
         title="İlanlarım"
         description="Yayımladığın ilan hemen aday listelerine girer. İlanı kapatmak mevcut başvuruları ve adayların takibini silmez."
         actions={
@@ -102,15 +101,15 @@ export function Ilanlarim({ jobs: myJobs, saved }: { jobs: EmployerJob[]; saved?
               role="tab"
               aria-selected={active}
               onClick={() => setTab(t.key)}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-semibold transition-colors ${
                 active
-                  ? "border-petrol bg-petrol text-white"
-                  : "border-cizgi bg-yuzey text-soluk hover:border-petrol hover:text-murekkep"
+                  ? "border-kursun bg-kursun text-white"
+                  : "border-cizgi bg-yuzey text-soluk hover:border-kursun hover:text-murekkep"
               }`}
             >
               <span>{t.label}</span>
               <span
-                className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
+                className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                   active ? "bg-white/20 text-white" : "bg-kagit text-soluk"
                 }`}
               >
@@ -148,7 +147,9 @@ export function Ilanlarim({ jobs: myJobs, saved }: { jobs: EmployerJob[]; saved?
                 return (
                   <StaggerItem key={job.id}>
                     <div
-                      className={`flex flex-wrap items-center gap-4 rounded-xl border border-cizgi bg-yuzey p-5 ${hoverKart}`}
+                      role="group"
+                      aria-label={job.title}
+                      className={`flex flex-wrap items-center gap-4 rounded-[10px] border border-cizgi bg-yuzey p-5 ${hoverKart}`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -178,7 +179,7 @@ export function Ilanlarim({ jobs: myJobs, saved }: { jobs: EmployerJob[]; saved?
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3">
-                        <Link href={`/isveren/basvurular?ilan=${job.id}`} className="rounded-lg px-2 py-1 text-right hover:bg-kagit">
+                        <Link href={`/isveren/basvurular?ilan=${job.id}`} className="rounded-md px-2 py-1 text-right hover:bg-kagit">
                           <p className="text-sm font-semibold text-murekkep">{job.applicationCount} başvuru</p>
                           <p className="text-xs text-soluk">{job.newCount > 0 ? `${job.newCount} yeni` : "Başvuruları gör"}</p>
                         </Link>

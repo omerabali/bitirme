@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, useTransition } from "react";
 import { EmptyState } from "@/components/kit";
-import { CountUp, EASE, Stagger, StaggerItem } from "@/components/motion";
+import { CountUp, EASE, Isaret, Stagger, StaggerItem } from "@/components/motion";
 import { Badge, Button, ButtonLink, Card, inputCls } from "@/components/ui";
 import { fmtDateTime, TRACK_STATUS } from "@/lib/labels";
 import type { Job, TrackingRecord, TrackStatus } from "@/lib/types";
@@ -15,11 +15,11 @@ import { removeTracking, setArchived, setTrackingNote, setTrackingStatus } from 
 
 export type TrackingItem = { record: TrackingRecord; job?: Job };
 const statuses = Object.keys(TRACK_STATUS) as TrackStatus[];
-const tone: Record<TrackStatus, "notr" | "petrol" | "fosfor" | "uyum"> = {
+const tone: Record<TrackStatus, "notr" | "kursun" | "isaret" | "uyum"> = {
   kaydedildi: "notr",
-  hazirlaniyor: "petrol",
-  basvuruldu: "petrol",
-  mulakat: "fosfor",
+  hazirlaniyor: "kursun",
+  basvuruldu: "kursun",
+  mulakat: "isaret",
   sonuclandi: "uyum",
 };
 
@@ -46,13 +46,23 @@ function JobName({ item }: { item: TrackingItem }) {
   ) : <p className="font-semibold">İlan artık erişilebilir değil</p>;
 }
 
+/** Başvurunun yolculuğu: beş aşama, geçilenler dolu */
+function Sira({ status }: { status: TrackStatus }) {
+  const idx = statuses.indexOf(status);
+  return (
+    <span className="flex items-center gap-1" aria-hidden title={`${idx + 1}/${statuses.length}: ${TRACK_STATUS[status]}`}>
+      {statuses.map((s, i) => <Isaret key={s} dolu={i <= idx} size={10} delay={0.04 * i} />)}
+    </span>
+  );
+}
+
 function Status({ item }: { item: TrackingItem }) {
   const { pending, error, run } = useAction();
   const r = item.record;
   if (r.applicationId) {
     return (
       <div className="grid gap-1">
-        <Badge tone={tone[r.status]}>{TRACK_STATUS[r.status]}</Badge>
+        <span className="flex flex-wrap items-center gap-2"><Badge tone={tone[r.status]}>{TRACK_STATUS[r.status]}</Badge><Sira status={r.status} /></span>
         <span className="text-xs text-soluk">İşveren günceller</span>
         {r.interviewAt && (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-murekkep">
@@ -74,7 +84,7 @@ function Status({ item }: { item: TrackingItem }) {
         <option value="kaydedildi">Kaydedildi</option>
         <option value="hazirlaniyor">Hazırlanıyor</option>
       </select>
-      {error && <span role="alert" className="text-xs text-eksik">{error}</span>}
+      {error && <span role="alert" className="text-xs text-hata">{error}</span>}
     </div>
   );
 }
@@ -121,7 +131,7 @@ function Actions({ item }: { item: TrackingItem }) {
           <Button type="submit" variant="ikincil" className="justify-self-start !py-1.5 text-xs" disabled={pending}>Notu kaydet</Button>
         </form>
       )}
-      {error && <span role="alert" className="text-xs text-eksik">{error}</span>}
+      {error && <span role="alert" className="text-xs text-hata">{error}</span>}
     </div>
   );
 }
@@ -144,9 +154,9 @@ export function TrackingTable({ items }: { items: TrackingItem[] }) {
       <Stagger className="grid gap-3 md:hidden" role="list">
         {items.map((item) => <StaggerItem key={item.record.id} role="listitem"><TrackingCard item={item} /></StaggerItem>)}
       </Stagger>
-      <div className="hidden rounded-xl border border-cizgi bg-yuzey md:block">
+      <div className="hidden rounded-[10px] border border-cizgi bg-yuzey md:block">
         <table className="w-full table-fixed text-left text-sm">
-          <thead className="border-b border-cizgi text-soluk">
+          <thead className="border-b border-form-cizgi bg-form-acik/50 text-xs font-semibold text-form-murekkep">
             <tr>
               <th scope="col" className="w-[30%] p-3">İlan</th>
               <th scope="col" className="w-[18%] p-3">Durum</th>
@@ -178,9 +188,10 @@ export function TrackingBoard({ items }: { items: TrackingItem[] }) {
         const entries = items.filter(({ record }) => record.status === status);
         return (
           <StaggerItem key={status} className="min-w-0">
-            <section className="grid gap-3 rounded-xl border border-cizgi bg-kagit p-3" aria-label={TRACK_STATUS[status]}>
-              <h2 className="flex flex-wrap justify-between gap-2 font-display text-base font-bold">
-                {TRACK_STATUS[status]} <span className="text-sm text-soluk"><CountUp value={entries.length} /></span>
+            <section className="grid content-start gap-3 rounded-[10px] border border-form-cizgi bg-form-acik/40 p-3" aria-label={TRACK_STATUS[status]}>
+              <h2 className="flex flex-wrap items-center gap-2 font-display text-base font-bold">
+                <span className="grid h-5 w-5 place-items-center rounded-full border-[1.5px] border-form text-[10px] font-bold text-form-murekkep" aria-hidden>{String.fromCharCode(65 + statuses.indexOf(status))}</span>
+                {TRACK_STATUS[status]} <span className="ml-auto text-sm text-soluk"><CountUp value={entries.length} /></span>
               </h2>
               {entries.length ? entries.map((item) => <TrackingCard key={item.record.id} item={item} />) : (
                 <div className="[&_a]:text-xs [&_div.grid]:px-2 [&_div.grid]:py-4">

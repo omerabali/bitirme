@@ -1,13 +1,12 @@
 "use client";
-// SAHİBİ: Kişi 3 (Murat) · İşveren panosu (S-42; I2-06). Görüntülenme ve yanıt süresi v0.9'a kadar örnek.
-import { ArrowRight, Briefcase, Clock, Eye, PlusCircle, Sparkles, Users } from "lucide-react";
+// SAHİBİ: Kişi 3 (Murat) · İşveren panosu (S-42; I2-06). Kutulardaki sayılar gerçek veriden; görüntülenme ve yanıt süresi ölçülmeye başlayınca eklenecek (v0.9).
+import { ArrowRight, PlusCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { Avatar, EmptyState, PageHeader, SectionCard, StatCard, hoverKart } from "@/components/kit";
-import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
+import { Avatar, EmptyState, FormKutulari, PageHeader, SectionCard, hoverKart } from "@/components/kit";
+import { FadeIn } from "@/components/motion";
 import { Badge, ButtonLink, Notice } from "@/components/ui";
 import { fmtDate, STAGE as STAGE_LABELS } from "@/lib/labels";
 import type { Application, Company } from "@/lib/types";
-import { EMPLOYER_STATS } from "@/mocks/isveren";
 import { ApplicationBarChart, type BarDatum } from "./ApplicationBarChart";
 import { STAGE_TONE } from "./Basvurular";
 import type { EmployerJob } from "./veri";
@@ -28,7 +27,6 @@ export function IsverenPano({ company, jobs: myJobs, applications, welcome, mont
   return (
     <FadeIn className="space-y-6">
       <PageHeader
-        eyebrow="İşveren panosu"
         title={company.name}
         description="İlanlarını, gelen başvuruları ve aday süreçlerini tek yerden yönet."
         actions={
@@ -42,41 +40,14 @@ export function IsverenPano({ company, jobs: myJobs, applications, welcome, mont
       {welcome && myJobs.length === 0 && (
         <Notice tone="basari">Kurum profilin kaydedildi. Şimdi ilk ilanını oluştur; yayımladığın anda adaylar görebilir.</Notice>
       )}
-      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StaggerItem>
-          <StatCard
-            icon={Briefcase}
-            label="Aktif ilan"
-            value={activeJobsCount}
-            hint={`Toplam ${myJobs.length} ilan kaydı`}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard
-            icon={Users}
-            label="Toplam başvuru"
-            value={applicants.length}
-            hint={`${applicants.filter((a) => a.stage === "yeni").length} yeni inceleme bekliyor`}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard
-            icon={Eye}
-            label="Bu hafta görüntülenme"
-            value={EMPLOYER_STATS.weeklyViews}
-            hint="Örnek değer · gerçek sayım yakında"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <StatCard
-            icon={Clock}
-            label="Ortalama yanıt süresi"
-            value={EMPLOYER_STATS.avgResponseHours}
-            suffix=" sa"
-            hint="Örnek değer · gerçek ölçüm yakında"
-          />
-        </StaggerItem>
-      </Stagger>
+      <FormKutulari
+        items={[
+          { label: "Aktif ilan", value: activeJobsCount, hint: `Toplam ${myJobs.length} ilan kaydı` },
+          { label: "Toplam başvuru", value: applicants.length, hint: "Geri çekilenler hariç" },
+          { label: "İnceleme bekleyen", value: applicants.filter((a) => a.stage === "yeni").length, hint: "Yeni aşamasındaki başvurular" },
+          { label: "Mülakat aşamasında", value: applicants.filter((a) => a.stage === "mulakat").length, hint: "Görüşme planlanan adaylar" },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <SectionCard
@@ -110,7 +81,7 @@ export function IsverenPano({ company, jobs: myJobs, applications, welcome, mont
               <li key={app.id}>
                 <Link
                   href={`/isveren/basvurular/${app.id}`}
-                  className={`flex items-center gap-3 rounded-xl border border-cizgi bg-yuzey p-3 ${hoverKart}`}
+                  className={`flex items-center gap-3 rounded-md border border-cizgi bg-yuzey p-3 ${hoverKart}`}
                 >
                   <Avatar name={app.candidateName} size={38} />
                   <div className="min-w-0 flex-1">

@@ -44,7 +44,6 @@ export function SirketFormu({ company }: { company: Company | null }) {
   return (
     <FadeIn className="space-y-6">
       <PageHeader
-        eyebrow={first ? "İlk adım" : "Kurum bilgileri"}
         title={first ? "Kurumunu tanıt" : "Şirket profili"}
         description={
           first
@@ -71,7 +70,7 @@ export function SirketFormu({ company }: { company: Company | null }) {
                 <p className="text-sm leading-relaxed text-murekkep">{form.description}</p>
               )}
               {form.website && (
-                <p className="inline-flex items-center gap-1.5 break-all text-xs text-petrol">
+                <p className="inline-flex items-center gap-1.5 break-all text-xs text-kursun">
                   <Globe size={14} className="shrink-0" aria-hidden />
                   {form.website}
                 </p>

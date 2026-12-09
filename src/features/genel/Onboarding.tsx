@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { Avatar } from "@/components/kit";
-import { EASE } from "@/components/motion";
+import { EASE, Isaret } from "@/components/motion";
 import { Logo, Notice } from "@/components/ui";
 import { emptyCv } from "@/lib/cv";
 import { runMatch, tokens } from "@/lib/match";
@@ -28,6 +28,7 @@ const SEHIRLER = ["Ankara", "İstanbul", "İzmir", "Bursa", "Kırklareli", "Anta
 type Answers = { durum: SearchStatus | ""; role: string; types: WorkType[]; city: string; remote: boolean; hedef: Goal[] };
 const DRAFT_KEY = "proofcv-kisa-sorular";
 
+/** Seçenek: cevap kâğıdındaki gibi önde bir daire; seçilince kurşunla dolar */
 function Option({ icon: Icon, title, sub, on, onClick, multi }: { icon: typeof Check; title: string; sub?: string; on: boolean; onClick: () => void; multi?: boolean }) {
   return (
     <button
@@ -35,20 +36,16 @@ function Option({ icon: Icon, title, sub, on, onClick, multi }: { icon: typeof C
       role={multi ? "checkbox" : "radio"}
       aria-checked={on}
       onClick={onClick}
-      className={`flex w-full items-center gap-3.5 rounded-xl border bg-yuzey px-4 py-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-18px_rgba(19,35,46,.45)] ${
-        on ? "border-petrol ring-2 ring-petrol/20" : "border-cizgi hover:border-petrol/40"
+      className={`flex w-full items-center gap-4 rounded-[10px] border bg-yuzey px-4 py-3.5 text-left transition-[border-color,box-shadow] duration-150 ${
+        on ? "border-murekkep shadow-[0_8px_20px_-16px_rgba(30,29,36,.6)]" : "border-cizgi hover:border-kursun-cizgi"
       }`}
     >
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors ${on ? "bg-petrol text-white" : "bg-kagit text-petrol"}`}>
-        <Icon size={19} aria-hidden />
-      </span>
+      <Isaret dolu={on} size={22} />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{title}</span>
         {sub && <span className="block text-sm text-soluk">{sub}</span>}
       </span>
-      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition ${on ? "border-petrol bg-petrol text-white" : "border-cizgi"}`}>
-        {on && <Check size={12} strokeWidth={3} aria-hidden />}
-      </span>
+      <Icon size={18} aria-hidden className={on ? "shrink-0 text-murekkep" : "shrink-0 text-soluk"} />
     </button>
   );
 }
@@ -73,7 +70,7 @@ function Hazirlaniyor({ a, jobs: published }: { a: Answers; jobs: Job[] }) {
         initial={reduce ? false : { scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.35, ease: EASE }}
-        className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-fosfor"
+        className="mx-auto grid h-16 w-16 place-items-center rounded-[12px] bg-isaret"
       >
         <Sparkles size={28} aria-hidden />
       </motion.div>
@@ -99,7 +96,7 @@ function Hazirlaniyor({ a, jobs: published }: { a: Answers; jobs: Job[] }) {
             initial={reduce ? false : { opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.4, ease: EASE, delay: 0.3 + i * 0.15 }}
-            className="flex items-center gap-3 rounded-xl border border-cizgi bg-yuzey p-3"
+            className="flex items-center gap-3 rounded-[10px] border border-cizgi bg-yuzey p-3"
           >
             <Avatar name={j.companyName} size={36} />
             <div className="min-w-0">
@@ -213,14 +210,14 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
                 set({ role: e.target.value });
               }}
               placeholder="Örneğin: Muhasebe, Frontend geliştirici, Öğretmen"
-              className="w-full rounded-2xl border border-cizgi bg-yuzey py-4 pl-11 pr-4 text-base shadow-sm focus:border-petrol focus:outline-none focus:ring-2 focus:ring-petrol/20"
+              className="w-full rounded-[12px] border border-cizgi bg-yuzey py-4 pl-11 pr-4 text-base shadow-sm focus:border-murekkep focus:outline-none focus:ring-2 focus:ring-kursun/20"
               aria-label="Meslek veya pozisyon"
             />
           </label>
           <div className="mt-5 max-h-[38vh] space-y-4 overflow-y-auto pr-1">
             {filtered.map(([g, list]) => (
               <div key={g}>
-                <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-soluk">{g}</p>
+                <p className="mb-2 text-xs font-semibold text-form-murekkep">{g}</p>
                 <div className="flex flex-wrap gap-2">
                   {list.map((m) => (
                     <button
@@ -230,7 +227,7 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
                         set({ role: m });
                         setQ("");
                       }}
-                      className={`rounded-full border px-4 py-2 text-sm font-medium transition ${a.role === m ? "border-petrol bg-petrol text-white" : "border-cizgi bg-yuzey hover:border-petrol"}`}
+                      className={`rounded-full border px-4 py-2 text-sm font-medium transition ${a.role === m ? "border-kursun bg-kursun text-white" : "border-cizgi bg-yuzey hover:border-kursun"}`}
                     >
                       {m}
                     </button>
@@ -271,13 +268,13 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
               value={a.city}
               onChange={(e) => set({ city: e.target.value })}
               placeholder="Şehir yaz"
-              className="w-full rounded-2xl border border-cizgi bg-yuzey py-4 pl-11 pr-4 text-base shadow-sm focus:border-petrol focus:outline-none focus:ring-2 focus:ring-petrol/20"
+              className="w-full rounded-[12px] border border-cizgi bg-yuzey py-4 pl-11 pr-4 text-base shadow-sm focus:border-murekkep focus:outline-none focus:ring-2 focus:ring-kursun/20"
               aria-label="Şehir"
             />
           </label>
           <div className="mt-4 flex flex-wrap gap-2">
             {SEHIRLER.map((c) => (
-              <button key={c} type="button" onClick={() => set({ city: c })} className={`rounded-full border px-4 py-2 text-sm font-medium transition ${a.city === c ? "border-petrol bg-petrol text-white" : "border-cizgi bg-yuzey hover:border-petrol"}`}>
+              <button key={c} type="button" onClick={() => set({ city: c })} className={`rounded-full border px-4 py-2 text-sm font-medium transition ${a.city === c ? "border-kursun bg-kursun text-white" : "border-cizgi bg-yuzey hover:border-kursun"}`}>
                 {c}
               </button>
             ))}
@@ -324,7 +321,6 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
   }
 
   const cur = steps[step];
-  const pct = ((step + 1) / steps.length) * 100;
   const slide = reduce
     ? {}
     : {
@@ -342,7 +338,7 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
           <Link href="/" aria-label="ProofCV ana sayfa">
             <Logo />
           </Link>
-          <Link href="/" className="absolute right-0 rounded-lg p-2 text-soluk hover:bg-yuzey hover:text-murekkep" aria-label="Çık">
+          <Link href="/" className="absolute right-0 rounded-md p-2 text-soluk hover:bg-yuzey hover:text-murekkep" aria-label="Çık">
             <X size={18} />
           </Link>
         </div>
@@ -350,13 +346,18 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
           <button
             onClick={() => go(-1)}
             disabled={step === 0}
-            className="rounded-lg p-1 text-soluk transition hover:bg-yuzey hover:text-murekkep disabled:invisible"
+            className="rounded-md p-1 text-soluk transition hover:bg-yuzey hover:text-murekkep disabled:invisible"
             aria-label="Geri"
           >
             <ArrowLeft size={18} />
           </button>
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-cizgi" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={steps.length}>
-            <motion.div className="h-full rounded-full bg-murekkep" animate={{ width: `${pct}%` }} transition={{ duration: 0.4, ease: EASE }} />
+          <div className="flex flex-1 items-center justify-center gap-2" role="progressbar" aria-label="Kısa sorular" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={steps.length} aria-valuetext={`${step + 1}. soru / ${steps.length}`}>
+            {steps.map((_, i) => (
+              <span key={i} className="flex items-center gap-2">
+                {i > 0 && <span aria-hidden className={`h-px w-4 sm:w-6 ${i <= step ? "bg-murekkep" : "bg-form-cizgi"}`} />}
+                <Isaret dolu={i <= step} size={i === step ? 16 : 12} />
+              </span>
+            ))}
           </div>
           <span className="w-7" aria-hidden />
         </div>
@@ -365,7 +366,7 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
       <main className="mx-auto w-full max-w-md flex-1 overflow-hidden px-5 pb-32 pt-8">
         <AnimatePresence mode="wait" initial={false}>
           <motion.section key={step} {...slide}>
-            <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">{cur.title}</h1>
+            <h1 className="font-display text-[30px] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-[36px]">{cur.title}</h1>
             {cur.sub && <p className="mt-2 text-soluk">{cur.sub}</p>}
             <div className="mt-7">{cur.body}</div>
             {error && step === steps.length - 1 && <Notice tone="hata" className="mt-5">{error}</Notice>}
@@ -379,7 +380,7 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
             onClick={() => go(1)}
             disabled={!cur.valid || saving}
             aria-busy={saving}
-            className="mx-auto block w-full max-w-sm rounded-full bg-petrol py-4 text-base font-semibold text-white shadow-[0_10px_30px_-12px_rgba(31,78,95,.8)] transition hover:bg-petrol-koyu disabled:cursor-not-allowed disabled:bg-petrol/35 disabled:shadow-none"
+            className="mx-auto block w-full max-w-sm rounded-md bg-kursun py-3.5 text-base font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-kursun-koyu active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-kursun/35 disabled:active:scale-100"
           >
             {saving ? "Kaydediliyor…" : (cur.cta ?? "Devam et")}
           </button>

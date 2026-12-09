@@ -111,7 +111,7 @@ export function Ayarlar({ profile, usage, steps, initialTab }: {
                     <h3 className="mt-6 font-display text-base font-bold">Profil tamamlama adımları</h3>
                     <Stagger className="mt-3 grid max-w-lg gap-2" role="list">
                       {steps.map((step) => (
-                        <StaggerItem role="listitem" key={step.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-cizgi p-3 text-sm">
+                        <StaggerItem role="listitem" key={step.key} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-cizgi p-3 text-sm">
                           {step.label}<Badge tone={step.done ? "uyum" : step.key === "analiz" ? "notr" : "eksik"}>{step.done ? "Tamamlandı" : step.key === "analiz" ? "Yakında" : "Eksik"}</Badge>
                         </StaggerItem>
                       ))}
@@ -132,7 +132,7 @@ export function Ayarlar({ profile, usage, steps, initialTab }: {
                 {id === "plan" && (
                   <SectionCard title="Plan ve kullanım">
                     <dl className="grid gap-4 text-sm sm:grid-cols-3">
-                      <div><dt className="text-soluk">Aktif plan</dt><dd className="mt-1"><Badge tone="petrol">{PLAN_NAME[usage.plan]}</Badge></dd></div>
+                      <div><dt className="text-soluk">Aktif plan</dt><dd className="mt-1"><Badge tone="kursun">{PLAN_NAME[usage.plan]}</Badge></dd></div>
                       <div><dt className="text-soluk">Kullanım dönemi</dt><dd className="font-semibold">{fmtDate(usage.periodStart)} – {fmtDate(usage.periodEnd)}</dd></div>
                       <div><dt className="text-soluk">Yenilenme tarihi</dt><dd className="font-semibold">{fmtDate(usage.periodEnd)}</dd></div>
                     </dl>
@@ -140,7 +140,7 @@ export function Ayarlar({ profile, usage, steps, initialTab }: {
                     <h3 className="mt-6 font-display text-base font-bold">Özellik bazında kalan hak</h3>
                     <ul className="mt-3 grid max-w-2xl gap-3">
                       {usage.features.map((f) => (
-                        <li key={f.feature} className="rounded-lg border border-cizgi p-3">
+                        <li key={f.feature} className="rounded-md border border-cizgi p-3">
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                             <span className="font-semibold">{FEATURE[f.feature].label}</span>
                             {FEATURE[f.feature].live ? (
@@ -149,7 +149,7 @@ export function Ayarlar({ profile, usage, steps, initialTab }: {
                               <Badge>Yakında · ayda {f.limit}</Badge>
                             )}
                           </div>
-                          {FEATURE[f.feature].live && <ProgressBar value={f.limit ? (100 * f.remaining) / f.limit : 0} tone={f.remaining ? "petrol" : "eksik"} />}
+                          {FEATURE[f.feature].live && <ProgressBar value={f.limit ? (100 * f.remaining) / f.limit : 0} tone={f.remaining ? "kursun" : "eksik"} />}
                         </li>
                       ))}
                     </ul>
@@ -162,7 +162,7 @@ export function Ayarlar({ profile, usage, steps, initialTab }: {
                     <p className="mb-4 text-sm text-soluk"><Badge>Örnek</Badge> Bildirimler sonraki sürümde açılacak; şimdilik yalnızca görünüm.</p>
                     <Stagger className="grid max-w-2xl gap-3" role="list">
                       {bildirimOrnekleri.map((item) => (
-                        <StaggerItem key={item.title} role="listitem" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-cizgi p-3">
+                        <StaggerItem key={item.title} role="listitem" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-cizgi p-3">
                           <div><p className="text-sm font-semibold">{item.title}</p><p className="text-sm text-soluk">{item.description}</p></div>
                           <Badge tone={item.enabled ? "uyum" : "notr"}>{item.enabled ? "Açık" : "Kapalı"}</Badge>
                         </StaggerItem>

@@ -3,7 +3,7 @@
 import { Bookmark, Check, Loader2, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Avatar, hoverKart } from "@/components/kit";
+import { Avatar, hoverKart, SartListesi } from "@/components/kit";
 import { Badge, Button, Card } from "@/components/ui";
 import { fmtDate, TRACK_STATUS, WORK_MODE, WORK_TYPE } from "@/lib/labels";
 import type { Job, MatchResult, TrackingRecord } from "@/lib/types";
@@ -36,48 +36,39 @@ export function SaveJobButton({ job, tracking }: { job: Job; tracking?: Tracking
         {pending ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden /> : saved ? <Check size={16} aria-hidden /> : <Bookmark size={16} aria-hidden />}
         {saved ? (removable ? "Kaydedildi" : TRACK_STATUS[tracking!.status]) : "Kaydet"}
       </Button>
-      {error && <span role="alert" className="max-w-48 text-xs text-eksik">{error}</span>}
+      {error && <span role="alert" className="max-w-48 text-xs text-hata">{error}</span>}
     </span>
   );
 }
 
 export function JobCard({ job, match, tracking, details = false }: { job: Job; match?: MatchResult; tracking?: TrackingRecord; details?: boolean }) {
   const closed = job.status !== "yayinda";
+  const met = match?.requirements.filter((r) => r.state === "cv-de-var").length ?? 0;
   return (
-    <Card className={hoverKart + " motion-reduce:transition-none motion-reduce:hover:translate-y-0" + (closed ? " opacity-75" : "")}>
+    <Card className={hoverKart + (closed ? " opacity-75" : "")}>
       <div className="flex flex-wrap items-start gap-3">
         <Avatar name={job.companyName} />
         <div className="min-w-0 flex-1 basis-40">
-          <p className="break-words text-sm text-soluk">{job.companyName}</p>
-          <h3 className="break-words font-display text-lg font-bold">
+          <h3 className="break-words font-display text-[19px] font-bold leading-tight tracking-[-0.01em]">
             <Link className={textLink} href={"/aday/ilan/" + job.id}>{job.title}</Link>
           </h3>
+          <p className="mt-0.5 break-words text-sm text-soluk">{job.companyName}</p>
         </div>
         <SaveJobButton job={job} tracking={tracking} />
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 text-sm text-soluk"><MapPin size={16} aria-hidden />{job.city}</span>
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <span className="inline-flex items-center gap-1 text-sm text-soluk"><MapPin size={15} aria-hidden />{job.city}</span>
         <Badge>{WORK_TYPE[job.workType]}</Badge><Badge>{WORK_MODE[job.workMode]}</Badge><Badge>{job.sector}</Badge>
-        {match && !closed && <Badge tone="fosfor">Eşleşme</Badge>}
+        {match && !closed && <Badge tone="isaret">{match.requirements.length ? `${met}/${match.requirements.length} şart CV’nde` : "Tercihlerine uyuyor"}</Badge>}
         {tracking?.applicationId && <Badge tone="uyum">Başvurdun</Badge>}
         {closed && <Badge tone="eksik">Kapandı</Badge>}
-        {job.deadline && !closed && <span className="text-xs text-soluk">Son başvuru {fmtDate(job.deadline)}</span>}
+        {job.deadline && !closed && <span className="text-xs text-soluk">Son başvuru <time dateTime={job.deadline}>{fmtDate(job.deadline)}</time></span>}
       </div>
       {details && match && (
-        <>
-          <ul className="mt-3 list-inside list-disc space-y-1 text-sm">{match.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-          {match.requirements.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2" aria-label="Zorunlu şartların durumu">
-              {match.requirements.map(({ text, state }, index) => (
-                <Badge key={index} tone={state === "cv-de-var" ? "uyum" : "eksik"}>
-                  <span aria-hidden className="mr-1">{state === "cv-de-var" ? "✓" : "?"}</span>
-                  <span className="sr-only">{state === "cv-de-var" ? "CV’de var: " : "Bilgi eksik: "}</span>
-                  {text}
-                </Badge>
-              ))}
-            </div>
-          )}
-        </>
+        <div className="mt-4 grid gap-3">
+          {match.reasons.length > 0 && <p className="text-sm text-soluk">{match.reasons.join(" · ")}</p>}
+          <SartListesi requirements={match.requirements} />
+        </div>
       )}
     </Card>
   );

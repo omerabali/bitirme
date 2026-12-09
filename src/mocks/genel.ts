@@ -37,8 +37,8 @@ export const BEFORE_AFTER = {
 
 export const FAQ = [
   {
-    q: "Yapay zekâ CV’me yeni deneyim yazar mı?",
-    a: "Hayır. Beyan etmediğin görev, işveren, tarih, sayı veya sertifika eklenmez. Bilgi yoksa sorulur; cevap yoksa o satır eksik kalır.",
+    q: "ProofCV CV’me yazmadığım bir şey ekler mi?",
+    a: "Hayır. Beyan etmediğin görev, işveren, tarih, sayı veya sertifika eklenmez. Bir şartın kanıtı CV’nde yoksa o şart eksik olarak görünür.",
   },
   {
     q: "Ücretsiz plan neyi açar?",
@@ -54,7 +54,7 @@ export const FAQ = [
   },
   {
     q: "Veriler nerede duruyor?",
-    a: "Bu sürümde tarayıcında. Aynı tarayıcıdaki aday ve işveren sekmeleri aynı kaydı paylaşır.",
+    a: "Hesabın ve CV’n bulut veritabanında, satır düzeyinde erişim kurallarıyla saklanır. İşveren yalnızca kendi ilanına gönderdiğin CV sürümünü okuyabilir; PDF dosyaların gizli bir depoda durur.",
   },
   {
     q: "Mesleğim listede yoksa?",

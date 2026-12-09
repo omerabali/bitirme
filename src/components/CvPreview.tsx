@@ -25,12 +25,12 @@ export function CvPreview({ cv, highlight, idPrefix = "" }: { cv: CvData; highli
     highlight?.section === section && (!highlight.recordId || highlight.recordId === id) && (!highlight.quote || highlight.quote === text);
 
   const line = (section: CvSectionKey, text: string, id?: string) =>
-    <span className={selected(section, text, id) ? "fosfor-anim" : undefined}>{text}</span>;
+    <span className={selected(section, text, id) ? "isaret-anim" : undefined}>{text}</span>;
 
   const section = (key: CvSectionKey, show: boolean, children: ReactNode) =>
     show && (
       <section id={idPrefix + "cv-" + key} tabIndex={-1} className={`scroll-mt-6 border-t border-cizgi ${compact ? "pt-2" : "pt-3"}`}>
-        <h3 className={`font-display font-bold ${strong ? "text-sm uppercase tracking-wider text-petrol" : "text-base text-petrol"}`}>{cvSections[key]}</h3>
+        <h3 className={`font-display font-bold ${strong ? "text-sm uppercase tracking-wider text-form-murekkep" : "text-base text-murekkep"}`}>{cvSections[key]}</h3>
         <div className={`mt-1 leading-relaxed ${compact ? "text-[13px]" : "text-sm"}`}>{children}</div>
       </section>
     );
@@ -40,7 +40,7 @@ export function CvPreview({ cv, highlight, idPrefix = "" }: { cv: CvData; highli
 
   return (
     <Card aria-label="CV önizlemesi" className={`mx-auto min-h-[min(720px,141vw)] w-full max-w-[640px] break-words sm:aspect-[210/297] ${compact ? "space-y-2.5 sm:p-5" : "space-y-4 sm:p-7"}`}>
-      <div id={idPrefix + "cv-genel"} tabIndex={-1} className={`scroll-mt-6 ${strong ? "-m-5 mb-0 rounded-t-xl bg-petrol px-5 pb-5 pt-5 text-white sm:-m-7 sm:mb-0 sm:px-7 sm:pt-7" : ""}`}>
+      <div id={idPrefix + "cv-genel"} tabIndex={-1} className={`scroll-mt-6 ${strong ? "-m-5 mb-0 rounded-t-xl bg-kursun px-5 pb-5 pt-5 text-white sm:-m-7 sm:mb-0 sm:px-7 sm:pt-7" : ""}`}>
         <p className={`text-xs font-semibold ${strong ? "text-white/70" : "text-soluk"}`}>{cv.label} · sürüm {cv.version}</p>
         <h2 className={`mt-2 font-display font-bold ${compact ? "text-xl" : "text-2xl"}`}>{line("genel", cv.personal.fullName || "Ad Soyad")}</h2>
         {contact && <p className={`mt-1 break-all text-xs ${strong ? "text-white/80" : "text-soluk"}`}>{contact}</p>}

@@ -55,15 +55,14 @@ export function BasvurDialog({ job, groups, open, onClose }: { job: Job; groups:
       ref={ref}
       onClose={onClose}
       aria-labelledby="basvur-baslik"
-      className="m-auto w-[min(560px,calc(100vw-24px))] rounded-2xl border border-cizgi bg-yuzey p-0 text-murekkep shadow-[0_40px_80px_-40px_rgba(19,35,46,.6)] backdrop:bg-murekkep/50 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(560px,calc(100vw-24px))] rounded-[12px] border border-cizgi bg-yuzey p-0 text-murekkep shadow-[0_40px_80px_-40px_rgba(19,35,46,.6)] backdrop:bg-murekkep/50 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex items-start gap-3 border-b border-cizgi px-5 py-4">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-soluk">Başvur</p>
-          <h2 id="basvur-baslik" className="break-words font-display text-xl font-bold">{job.title}</h2>
+          <h2 id="basvur-baslik" className="break-words font-display text-xl font-bold"><span className="sr-only">Başvur: </span>{job.title}</h2>
           <p className="text-sm text-soluk">{job.companyName}</p>
         </div>
-        <button type="button" onClick={onClose} className="rounded-lg p-2 text-soluk hover:bg-kagit hover:text-murekkep" aria-label="Pencereyi kapat">
+        <button type="button" onClick={onClose} className="rounded-md p-2 text-soluk hover:bg-kagit hover:text-murekkep" aria-label="Pencereyi kapat">
           <X size={18} aria-hidden />
         </button>
       </div>
@@ -80,11 +79,11 @@ export function BasvurDialog({ job, groups, open, onClose }: { job: Job; groups:
         </div>
       ) : !groups.length ? (
         <div className="px-5 py-8 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-kagit text-petrol"><FileText size={22} aria-hidden /></span>
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-kagit text-kursun"><FileText size={22} aria-hidden /></span>
           <p className="mt-3 font-display text-lg font-bold">Önce CV’ni oluştur</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-soluk">Başvuruda işverene kaydedilmiş bir CV sürümü gönderilir. Formu doldurup kaydetmen yeterli.</p>
           <ButtonLink href={`/aday/cv/duzenle?ilan=${job.id}`} className="mt-4">İlana özel CV hazırla</ButtonLink>
-          <p className="mt-2 text-sm"><Link className="font-semibold text-petrol hover:underline underline-offset-4" href="/aday/cv/duzenle">veya ana CV’ni oluştur</Link></p>
+          <p className="mt-2 text-sm"><Link className="font-semibold underline decoration-form/50 hover:decoration-form underline-offset-4" href="/aday/cv/duzenle">veya ana CV’ni oluştur</Link></p>
         </div>
       ) : (
         <form
@@ -98,17 +97,17 @@ export function BasvurDialog({ job, groups, open, onClose }: { job: Job; groups:
             <legend className="text-sm font-semibold">Hangi CV sürümünü göndereceksin?</legend>
             <div className="mt-2 grid gap-3">
               {groups.map((g) => (
-                <div key={g.cv.id} className="rounded-xl border border-cizgi">
+                <div key={g.cv.id} role="group" aria-label={g.cv.label} className="rounded-[10px] border border-cizgi">
                   <div className="flex flex-wrap items-center gap-2 border-b border-cizgi bg-kagit/60 px-3 py-2">
                     <span className="text-sm font-semibold">{g.cv.label}</span>
-                    {g.recommended && <Badge tone="fosfor">Bu ilan için hazırlandı</Badge>}
+                    {g.recommended && <Badge tone="isaret">Bu ilan için hazırlandı</Badge>}
                     {g.cv.isMain && <Badge>Ana CV</Badge>}
                   </div>
                   <ul className="divide-y divide-cizgi">
                     {g.versions.map((v, i) => (
                       <li key={v.id}>
                         <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-kagit/60">
-                          <input type="radio" name="surum" value={v.id} checked={selected === v.id} onChange={() => setSelected(v.id)} className="h-4 w-4 accent-[var(--color-petrol)]" />
+                          <input type="radio" name="surum" value={v.id} checked={selected === v.id} onChange={() => setSelected(v.id)} className="h-4 w-4 accent-[var(--color-kursun)]" />
                           <span className="min-w-0 flex-1 text-sm">
                             <span className="font-medium">Sürüm {v.versionNo}</span>
                             {i === 0 && <span className="text-soluk"> · en güncel</span>}

@@ -135,7 +135,7 @@ test("v0.2 · U1–U12 uçtan uca", async ({ browser }) => {
   await a1.page.getByRole("button", { name: "Başvur", exact: true }).click();
   const dialog = a1.page.getByRole("dialog");
   await expect(dialog.getByText("Bu ilan için hazırlandı")).toBeVisible();
-  const mainGroup = dialog.locator("div.rounded-xl").filter({ hasText: "Ana CV" });
+  const mainGroup = dialog.getByRole("group").filter({ hasText: "Ana CV" });
   await mainGroup.getByRole("radio").last().check();
   await dialog.getByLabel("Ön yazı (isteğe bağlı)").fill("Merhaba, doğumhane stajınıza başvurmak istiyorum.");
   await dialog.getByRole("button", { name: "Başvuruyu gönder" }).click();
@@ -192,7 +192,7 @@ test("v0.2 · U1–U12 uçtan uca", async ({ browser }) => {
 
   // U9 · İşveren ilanı kapatır → aday 2 listesinden çıkar; aday 1'in başvurusu ve takibi durur
   await emp.page.goto("/isveren/ilanlar");
-  const row = emp.page.locator("div.rounded-xl").filter({ hasText: JOB_TITLE }).last();
+  const row = emp.page.getByRole("group", { name: JOB_TITLE }).last();
   await row.getByRole("button", { name: "Kapat" }).click();
   await expect(row.getByText("Kapalı")).toBeVisible();
   await a2.page.goto("/aday/ilanlar");

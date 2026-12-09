@@ -12,7 +12,7 @@ import { cvSections } from "./presentation";
 
 const priority = {
   yuksek: { label: "Yüksek öncelik", tone: "eksik" },
-  orta: { label: "Orta öncelik", tone: "petrol" },
+  orta: { label: "Orta öncelik", tone: "kursun" },
   dusuk: { label: "Düşük öncelik", tone: "uyum" },
 } as const;
 
@@ -41,7 +41,7 @@ export function CvAnalysisPanel({ cv, analysis, onHighlight, onAccept, onUpload 
           {analysis.sections.map(({ section, score, note }) => (
             <StaggerItem key={section}>
               <div className="mb-1 flex justify-between gap-2 text-sm font-semibold"><span>{cvSections[section]}</span><CountUp value={score} suffix="/100" /></div>
-              <div aria-label={cvSections[section] + " puanı"}><ProgressBar value={score} tone={score >= 75 ? "uyum" : score >= 50 ? "petrol" : "eksik"} /></div>
+              <div aria-label={cvSections[section] + " puanı"}><ProgressBar value={score} tone={score >= 75 ? "uyum" : score >= 50 ? "kursun" : "eksik"} /></div>
               <p className="mt-1 text-xs text-soluk">{note}</p>
             </StaggerItem>
           ))}
@@ -56,10 +56,10 @@ export function CvAnalysisPanel({ cv, analysis, onHighlight, onAccept, onUpload 
               const before = currentLine(cv, finding);
               const canEdit = before !== undefined && Boolean(finding.askQuestion || demo?.suggested);
               return (
-                <StaggerItem key={finding.id} role="listitem" className="min-w-0 rounded-lg border border-cizgi p-3">
+                <StaggerItem key={finding.id} role="listitem" className="min-w-0 rounded-md border border-cizgi p-3">
                   <Badge tone={tone}>{label}</Badge>
                   <h3 className="mt-2 text-sm font-semibold">
-                    <button type="button" className="w-full rounded text-left hover:text-petrol hover:underline"
+                    <button type="button" className="w-full rounded text-left hover:underline decoration-form/50 hover:decoration-form"
                       onClick={() => onHighlight({ ...finding, quote: finding.quote ? before ?? finding.quote : undefined })}>
                       {finding.title}
                     </button>
