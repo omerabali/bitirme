@@ -1,12 +1,12 @@
 "use client";
 // SAHİBİ: Kişi 3 (Murat) · Başvurular listesi (S-34; I2-04). Yalnızca kendi ilanlarına gelen gerçek başvurular.
-import { ArrowRight, FileText, Users } from "lucide-react";
+import { ArrowRight, Check, FileText, HelpCircle, Users } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Avatar, EmptyState, PageHeader, hoverKart } from "@/components/kit";
-import { DUR, EASE, FadeIn, Stagger, StaggerItem, Isaret } from "@/components/motion";
+import { DUR, EASE, FadeIn, Stagger, StaggerItem } from "@/components/motion";
 import { Badge, ButtonLink, inputCls } from "@/components/ui";
 import { fmtDate, STAGE as STAGE_LABELS } from "@/lib/labels";
 import { checkRequirements } from "@/lib/match";
@@ -22,9 +22,9 @@ const STAGE_TABS: { key: StageTab; label: string }[] = [
   { key: "sonuclandi", label: STAGE_LABELS.sonuclandi },
 ];
 
-export const STAGE_TONE: Record<ApplicationStage, "isaret" | "kursun" | "uyum" | "notr" | "eksik"> = {
-  yeni: "isaret",
-  incelemede: "kursun",
+export const STAGE_TONE: Record<ApplicationStage, "fosfor" | "petrol" | "uyum" | "notr" | "eksik"> = {
+  yeni: "fosfor",
+  incelemede: "petrol",
   mulakat: "uyum",
   sonuclandi: "notr",
   "geri-cekildi": "eksik",
@@ -53,11 +53,12 @@ export function Basvurular({ applications, jobs, initialJob }: { applications: A
   return (
     <FadeIn className="space-y-6">
       <PageHeader
+        eyebrow="Aday değerlendirme"
         title="Başvurular"
         description="İlana göre filtrele; adayın gönderdiği CV sürümünü ve başvuru anındaki şartlara göre durumunu incele."
       />
 
-      <div className="flex flex-col gap-4 rounded-[10px] border border-cizgi bg-yuzey p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-xl border border-cizgi bg-yuzey p-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex flex-col gap-1.5 sm:min-w-[280px]">
           <span className="text-xs font-semibold text-soluk">İlan seçici</span>
           <select
@@ -88,15 +89,15 @@ export function Basvurular({ applications, jobs, initialJob }: { applications: A
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStageTab(t.key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
                   active
-                    ? "border-kursun bg-kursun text-white"
-                    : "border-kursun-cizgi bg-yuzey text-soluk hover:border-murekkep hover:text-murekkep"
+                    ? "border-petrol bg-petrol text-white"
+                    : "border-cizgi bg-kagit text-soluk hover:border-petrol hover:text-murekkep"
                 }`}
               >
                 <span>{t.label}</span>
                 <span
-                  className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
                     active ? "bg-white/20 text-white" : "bg-yuzey text-soluk"
                   }`}
                 >
@@ -140,7 +141,7 @@ export function Basvurular({ applications, jobs, initialJob }: { applications: A
                 <StaggerItem key={app.id}>
                   <Link
                     href={`/isveren/basvurular/${app.id}`}
-                    className={`block rounded-[10px] border border-cizgi bg-yuzey p-5 ${hoverKart}`}
+                    className={`block rounded-xl border border-cizgi bg-yuzey p-5 ${hoverKart}`}
                   >
                     <div className="flex flex-wrap items-start gap-4">
                       <Avatar name={app.candidateName} size={44} />
@@ -149,7 +150,7 @@ export function Basvurular({ applications, jobs, initialJob }: { applications: A
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="font-display text-lg font-bold text-murekkep">{app.candidateName}</h2>
                           <Badge tone={STAGE_TONE[app.stage]}>{STAGE_LABELS[app.stage]}</Badge>
-                          <span className="ml-auto text-xs tabular-nums text-soluk">
+                          <span className="ml-auto font-mono text-xs text-soluk">
                             {fmtDate(app.createdAt)}
                           </span>
                         </div>
@@ -160,25 +161,28 @@ export function Basvurular({ applications, jobs, initialJob }: { applications: A
                         </p>
 
                         {app.reasons.length > 0 && (
-                          <p className="text-sm text-soluk">{app.reasons.slice(0, 2).join(" ")}</p>
+                          <p className="rounded-lg bg-kagit px-3 py-2 text-sm text-murekkep">{app.reasons.slice(0, 2).join(" ")}</p>
                         )}
 
                         <div className="flex flex-wrap items-center gap-2 pt-1">
                           {reqs.map((req, i) => (
-                            <span key={i} className={`inline-flex items-center gap-1.5 rounded-full border py-0.5 pl-1 pr-2.5 text-xs font-medium ${req.state === "cv-de-var" ? "border-kursun-cizgi bg-yuzey text-murekkep" : "border-eksik-cizgi bg-eksik-acik text-eksik"}`}>
-                              <Isaret dolu={req.state === "cv-de-var"} size={13} delay={0.05 * i} />
-                              <span className="sr-only">{req.state === "cv-de-var" ? "CV’de var: " : "Bilgi eksik: "}</span>
+                            <Badge key={i} tone={req.state === "cv-de-var" ? "uyum" : "eksik"}>
+                              {req.state === "cv-de-var" ? (
+                                <Check size={12} className="mr-1" aria-hidden />
+                              ) : (
+                                <HelpCircle size={12} className="mr-1" aria-hidden />
+                              )}
                               {req.text}
-                            </span>
+                            </Badge>
                           ))}
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-cizgi pt-2.5 text-xs text-soluk">
                           <span className="inline-flex items-center gap-1.5 font-medium text-murekkep">
-                            <FileText size={14} className="text-kursun" aria-hidden />
+                            <FileText size={14} className="text-petrol" aria-hidden />
                             Gönderilen CV: {app.cv ? `${app.cv.label} sürüm ${app.cv.version}` : "—"}
                           </span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-kursun">
+                          <span className="inline-flex items-center gap-1 font-semibold text-petrol">
                             Adayı incele
                             <ArrowRight size={14} aria-hidden />
                           </span>

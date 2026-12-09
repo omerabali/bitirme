@@ -29,7 +29,7 @@ export function CvFindingFlow({ before, question, exampleAnswer, suggested, onAc
   const hasAnswer = /[\p{L}\p{N}]/u.test(cleaned);
 
   return (
-    <div className="mt-4 min-w-0 rounded-md border border-cizgi bg-kagit p-3">
+    <div className="mt-4 min-w-0 rounded-lg border border-cizgi bg-kagit p-3">
       <Badge>Örnek akış</Badge>
       <AnimatePresence initial={false} mode="wait">
         <motion.div key={step} className="mt-3 space-y-3"
@@ -53,11 +53,11 @@ export function CvFindingFlow({ before, question, exampleAnswer, suggested, onAc
             <>
               <Mono>Fix AI önerisi</Mono>
               <div className="grid gap-2">
-                <div className="rounded-md border border-cizgi bg-yuzey p-3">
+                <div className="rounded-lg border border-cizgi bg-yuzey p-3">
                   <p className="text-xs font-semibold text-soluk">Önceki</p><p className="mt-1 break-words text-sm">{before}</p>
                 </div>
-                <div className="rounded-md border border-kursun bg-yuzey p-3">
-                  <p className="text-xs font-semibold text-kursun">Önerilen</p><p className="mt-1 break-words text-sm">{proposal}</p>
+                <div className="rounded-lg border border-petrol bg-yuzey p-3">
+                  <p className="text-xs font-semibold text-petrol">Önerilen</p><p className="mt-1 break-words text-sm">{proposal}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -74,7 +74,7 @@ export function CvFindingFlow({ before, question, exampleAnswer, suggested, onAc
             </>
           )}
           {step === "fix" && savingError && (
-            <div role="alert" className="rounded-md border border-hata-cizgi bg-hata-acik p-3 text-sm text-hata">
+            <div role="alert" className="rounded-lg border border-eksik p-3 text-sm text-eksik">
               Öneri kaydedilemedi: CV başka bir yerde güncellenmiş veya ilan kapanmış olabilir. Öneriyi yeniden açıp tekrar dene.
               {onRetry && <Button variant="sade" onClick={onRetry}>Öneriye dön</Button>}
             </div>

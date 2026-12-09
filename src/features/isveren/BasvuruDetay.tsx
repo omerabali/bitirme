@@ -1,9 +1,9 @@
 "use client";
 // SAHİBİ: Kişi 3 (Murat) · Aday detayı (S-33, S-34; I2-05): gönderilen sürüm, şart kontrolü, aşama, sonuç, mülakat, not.
-import { ArrowLeft, Calendar, FileCheck2, Loader2, Lock, Save } from "lucide-react";
+import { ArrowLeft, Calendar, Check, FileCheck2, HelpCircle, Loader2, Lock, Save } from "lucide-react";
 import { useState, useTransition } from "react";
-import { Avatar, PageHeader, SartListesi, SectionCard } from "@/components/kit";
-import { FadeIn, Isaret } from "@/components/motion";
+import { Avatar, PageHeader, SectionCard } from "@/components/kit";
+import { FadeIn } from "@/components/motion";
 import { Badge, Button, ButtonLink, Field, Notice, inputCls } from "@/components/ui";
 import { fmtDate, fmtDateTime, RESULT, STAGE, WORK_MODE, WORK_TYPE } from "@/lib/labels";
 import { checkRequirements } from "@/lib/match";
@@ -55,14 +55,14 @@ export function BasvuruDetay({ application: app, note }: { application: Applicat
       </ButtonLink>
 
       <PageHeader
-        meta={<>Başvurulan ilan: <strong className="font-semibold text-murekkep">{app.job.title}</strong></>}
+        eyebrow={`Başvurulan ilan: ${app.job.title}`}
         title={app.candidateName}
         description={[edu ? `${edu.school} · ${edu.department}` : null, `Başvuru ${fmtDate(app.createdAt)}`].filter(Boolean).join(" · ")}
-        actions={<Badge tone={withdrawn ? "eksik" : "kursun"}>{STAGE[app.stage]}{app.result ? ` · ${RESULT[app.result]}` : ""}</Badge>}
+        actions={<Badge tone={withdrawn ? "eksik" : "petrol"}>{STAGE[app.stage]}{app.result ? ` · ${RESULT[app.result]}` : ""}</Badge>}
       />
 
-      <div className="flex items-center gap-2.5 rounded-[10px] border border-form-cizgi bg-form-acik px-4 py-3 text-sm text-murekkep">
-        <FileCheck2 size={18} className="shrink-0 text-form-murekkep" aria-hidden />
+      <div className="flex items-center gap-2.5 rounded-xl border border-petrol-cizgi bg-petrol-acik px-4 py-3 text-sm text-petrol">
+        <FileCheck2 size={18} className="shrink-0" aria-hidden />
         <span>
           <strong>Gizlilik:</strong> Yalnızca adayın bu ilana gönderdiği CV sürümünü görürsün; diğer sürümleri, analizleri ve takip listesi paylaşılmaz. Notun adaya hiçbir zaman gösterilmez.
         </span>
@@ -90,10 +90,9 @@ export function BasvuruDetay({ application: app, note }: { application: Applicat
                 <p className="text-xs text-soluk">Mevcut aşama: {STAGE[app.stage]}</p>
               </div>
             </div>
-            <div className="grid gap-1.5" role="group" aria-label="Başvuru aşaması seçimi">
-              {STAGES.map((st, i) => {
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Başvuru aşaması seçimi">
+              {STAGES.map((st) => {
                 const active = app.stage === st;
-                const passed = STAGES.indexOf(app.stage as (typeof STAGES)[number]) >= i && !withdrawn;
                 return (
                   <button
                     key={st}
@@ -101,17 +100,12 @@ export function BasvuruDetay({ application: app, note }: { application: Applicat
                     disabled={pending || withdrawn}
                     aria-pressed={active}
                     onClick={() => !active && setStage(st)}
-                    className={`flex items-center gap-3 rounded-md border px-3 py-2 text-left text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
-                      active ? "border-murekkep bg-yuzey" : "border-transparent hover:border-kursun-cizgi hover:bg-kagit disabled:opacity-60"
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
+                      active ? "border-petrol bg-petrol text-white" : "border-cizgi bg-kagit text-murekkep hover:border-petrol disabled:opacity-60"
                     }`}
                   >
-                    <span className="relative grid h-[22px] w-[22px] place-items-center">
-                      <Isaret dolu={passed} size={22} soluk={withdrawn} />
-                      <span aria-hidden className={`absolute text-[10px] font-bold ${passed ? "text-white" : "text-form-murekkep"}`}>{String.fromCharCode(65 + i)}</span>
-                    </span>
+                    {busy === "stage-" + st && <Loader2 size={14} className="animate-spin" aria-hidden />}
                     {STAGE[st]}
-                    {active && <span aria-hidden className="ml-auto text-xs font-medium text-soluk">şu an</span>}
-                    {busy === "stage-" + st && <Loader2 size={14} className="ml-auto animate-spin" aria-hidden />}
                   </button>
                 );
               })}
@@ -122,7 +116,7 @@ export function BasvuruDetay({ application: app, note }: { application: Applicat
                 <div className="grid grid-cols-2 gap-2">
                   {(["olumlu", "olumsuz"] as const).map((r) => (
                     <button key={r} type="button" disabled={pending} aria-pressed={app.result === r} onClick={() => setResult(r)}
-                      className={`rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${app.result === r ? (r === "olumlu" ? "border-uyum bg-uyum text-white" : "border-eksik bg-eksik text-white") : "border-cizgi bg-kagit hover:border-kursun"}`}>
+                      className={`rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${app.result === r ? (r === "olumlu" ? "border-uyum bg-uyum text-white" : "border-eksik bg-eksik text-white") : "border-cizgi bg-kagit hover:border-petrol"}`}>
                       {RESULT[r]}
                     </button>
                   ))}
@@ -136,7 +130,19 @@ export function BasvuruDetay({ application: app, note }: { application: Applicat
           <SectionCard title="Zorunlu şart kontrolü">
             <p className="mb-3 text-xs text-soluk">Başvuru anındaki ilana göre ({fmtDateTime(app.job.capturedAt || app.createdAt)}). Kelime eşleşmesine dayanır; kesin karar değildir.</p>
             {reqs.length ? (
-              <SartListesi requirements={reqs} />
+              <ul className="space-y-3">
+                {reqs.map((req, i) => (
+                  <li key={i} className="text-sm">
+                    <div className="flex items-start gap-2">
+                      <Badge tone={req.state === "cv-de-var" ? "uyum" : "eksik"}>
+                        {req.state === "cv-de-var" ? <Check size={12} aria-label="CV’de var" /> : <HelpCircle size={12} aria-label="Bilgi eksik" />}
+                      </Badge>
+                      <span className="text-murekkep">{req.text}</span>
+                    </div>
+                    <p className="mt-1 pl-8 text-xs text-soluk">{req.evidence ? `CV’de: “${req.evidence}”` : "CV’de bu bilgi bulunamadı."}</p>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <p className="text-sm text-soluk">İlanda zorunlu şart yok.</p>
             )}

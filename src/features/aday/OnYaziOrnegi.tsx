@@ -59,7 +59,7 @@ export function OnYaziOrnegi({ job, cv }: { job: Job; cv: CvData }) {
 
   return (
     <FadeIn>
-      <div className="mt-5 rounded-[10px] border border-cizgi bg-kagit/60 p-4">
+      <div className="mt-5 rounded-xl border border-cizgi bg-kagit/60 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-display text-base font-bold">Örnek ön yazı</p>
           <Badge>Örnek akış</Badge>

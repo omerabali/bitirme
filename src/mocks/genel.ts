@@ -37,8 +37,8 @@ export const BEFORE_AFTER = {
 
 export const FAQ = [
   {
-    q: "ProofCV CV’me yazmadığım bir şey ekler mi?",
-    a: "Hayır. Beyan etmediğin görev, işveren, tarih, sayı veya sertifika eklenmez. Bir şartın kanıtı CV’nde yoksa o şart eksik olarak görünür.",
+    q: "Yapay zekâ CV’me yeni deneyim yazar mı?",
+    a: "Hayır. Beyan etmediğin görev, işveren, tarih, sayı veya sertifika eklenmez. Bilgi yoksa sorulur; cevap yoksa o satır eksik kalır.",
   },
   {
     q: "Ücretsiz plan neyi açar?",

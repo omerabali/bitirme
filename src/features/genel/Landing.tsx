@@ -1,29 +1,54 @@
 "use client";
-// Açılış sayfası. Görsel dil "Optik form" (DESIGN.md): ilan soru sorar, CV cevaplar.
-// Ekranlardaki kişi, kurum ve ilanlar örnek veridir; yalnızca bu sürümde çalışan özellikler anlatılır.
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+// Açılış sayfası. Düzen JobStep.io’nun açılış sayfasını referans alır (yüzen menü, tek düğmeli hero,
+// kendi kendine oynayan ürün penceresi, 4 kartlı adımlar, bento özellikler); renk, font ve metinler ProofCV’nin.
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowRight, Check, ChevronDown, Lock, Menu, Pause, Play, ShieldCheck, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { EASE, Isaret } from "@/components/motion";
-import { Logo } from "@/components/ui";
+import { Avatar } from "@/components/kit";
+import { EASE, ScoreRing } from "@/components/motion";
 import { browserDb } from "@/lib/supabase/client";
+import { Logo } from "@/components/ui";
 import { FAQ } from "@/mocks/genel";
-import { CevapKagidi, IsverenOrnegi, TakipOrnegi } from "./CevapKagidi";
+import { BrowserFrame, MiniAnaliz, MiniIlan, MiniIsveren, MiniSoru, MiniTakip } from "./UrunEkranlari";
 
 const NAV = [
-  ["#nasil", "Nasıl çalışır"],
-  ["#takip", "Başvuru takibi"],
+  ["#adimlar", "Nasıl çalışır"],
+  ["#ozellikler", "Özellikler"],
   ["#isveren", "İşverenler için"],
   ["#sss", "SSS"],
 ] as const;
 
-const W = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+/** Vurgulu kelime: kelimenin arkasında yarı saydam fosfor blok */
+function Vurgu({ children }: { children: ReactNode }) {
+  return <span className="rounded-md bg-fosfor/55 px-1.5 [box-decoration-break:clone]">{children}</span>;
+}
 
-const birincil =
-  "group inline-flex h-12 items-center gap-2 rounded-md bg-kursun px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-kursun-koyu active:scale-[0.98]";
-const ikincil =
-  "inline-flex h-12 items-center gap-2 rounded-md border border-kursun-cizgi bg-yuzey px-5 text-[15px] font-semibold transition-colors hover:border-murekkep";
+function InView({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.55, ease: EASE, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function SectionHead({ title, sub }: { title: ReactNode; sub?: string }) {
+  return (
+    <InView className="mb-10">
+      <h2 className="font-display text-[32px] font-bold leading-tight tracking-tight sm:text-[36px]">{title}</h2>
+      {sub && <p className="mt-2 text-[15px] text-soluk">{sub}</p>}
+    </InView>
+  );
+}
+
+const W = "mx-auto w-full max-w-5xl px-5";
 
 /** Giriş yapmış kullanıcı için "Panoma git" (sayfa statik kalır; oturum tarayıcıda okunur) */
 function useDashboardHref() {
@@ -46,45 +71,63 @@ function useDashboardHref() {
 
 function Header() {
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
   const dashboard = useDashboardHref();
-  const cta = dashboard ? (
-    <Link href={dashboard} className="rounded-md bg-kursun px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-kursun-koyu">Panoma git</Link>
-  ) : (
-    <>
-      <Link href="/giris" className="rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-kursun-acik">Giriş yap</Link>
-      <Link href="/kayit" className="rounded-md bg-kursun px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-kursun-koyu">Ücretsiz hesap aç</Link>
-    </>
-  );
   return (
-    <header className="sticky top-0 z-40 border-b border-cizgi/80 bg-kagit/85 backdrop-blur-md">
-      <div className={`${W} flex h-16 items-center gap-6`}>
-        <Link href="/" aria-label="ProofCV ana sayfa" className="rounded-md"><Logo /></Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Sayfa bölümleri">
+    <header className="sticky top-0 z-40 px-3 pt-3">
+      <div className="mx-auto flex h-14 max-w-6xl items-center rounded-2xl border border-cizgi/80 bg-yuzey/90 px-4 shadow-[0_8px_30px_-18px_rgba(19,35,46,.35)] backdrop-blur-md">
+        <Link href="/" aria-label="ProofCV ana sayfa">
+          <Logo />
+        </Link>
+        <nav className="mx-auto hidden items-center gap-1 md:flex">
           {NAV.map(([h, l]) => (
-            <a key={h} href={h} className="rounded-md px-3 py-2 text-sm text-soluk transition-colors hover:text-murekkep">{l}</a>
+            <a key={h} href={h} className="rounded-lg px-3 py-1.5 text-sm text-soluk transition-colors hover:bg-kagit hover:text-murekkep">
+              {l}
+            </a>
           ))}
         </nav>
-        <div className="ml-auto hidden items-center gap-1.5 md:flex">{cta}</div>
-        <button className="ml-auto grid h-10 w-10 place-items-center rounded-md md:hidden" aria-label={open ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+        <div className="hidden items-center gap-2 md:flex">
+          {dashboard ? (
+            <Link href={dashboard} className="rounded-full bg-petrol px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-petrol-koyu">
+              Panoma git
+            </Link>
+          ) : (
+            <>
+              <Link href="/giris" className="rounded-full border border-cizgi px-4 py-1.5 text-sm font-medium transition hover:border-murekkep">
+                Giriş yap
+              </Link>
+              <Link href="/kayit" className="rounded-full bg-petrol px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-petrol-koyu">
+                Ücretsiz başla
+              </Link>
+            </>
+          )}
+        </div>
+        <button className="ml-auto rounded-lg p-2 md:hidden" aria-label={open ? "Menüyü kapat" : "Menüyü aç"} onClick={() => setOpen(!open)}>
+          {open ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
       <AnimatePresence>
         {open && (
           <motion.nav
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: EASE }}
-            className="overflow-hidden border-t border-cizgi bg-kagit md:hidden"
-            aria-label="Mobil menü"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
+            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-cizgi bg-yuzey p-3 shadow-lg md:hidden"
           >
-            <div className={`${W} grid gap-1 py-3`}>
-              {NAV.map(([h, l]) => (
-                <a key={h} href={h} onClick={() => setOpen(false)} className="rounded-md px-2 py-2.5 font-medium hover:bg-kursun-acik">{l}</a>
-              ))}
-              <div className="mt-2 flex flex-wrap gap-2">{cta}</div>
-            </div>
+            {NAV.map(([h, l]) => (
+              <a key={h} href={h} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 font-medium hover:bg-kagit">
+                {l}
+              </a>
+            ))}
+            {dashboard ? (
+              <Link href={dashboard} className="mt-2 block rounded-full bg-petrol py-2.5 text-center text-sm font-semibold text-white">Panoma git</Link>
+            ) : (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link href="/giris" className="rounded-full border border-cizgi py-2.5 text-center text-sm font-medium">Giriş yap</Link>
+                <Link href="/kayit" className="rounded-full bg-petrol py-2.5 text-center text-sm font-semibold text-white">Ücretsiz başla</Link>
+              </div>
+            )}
           </motion.nav>
         )}
       </AnimatePresence>
@@ -92,86 +135,298 @@ function Header() {
   );
 }
 
-function Hero() {
+/* ---------- Hero ve kendi kendine oynayan ürün penceresi ---------- */
+
+const SAHNELER = [
+  { n: "Adım 1", h: "CV’ni güçlendir", ui: <MiniAnaliz /> },
+  { n: "Adım 2", h: "Eksikleri birlikte tamamla", ui: <MiniSoru /> },
+  { n: "Adım 3", h: "Sana uyan ilanları gör", ui: <MiniIlan /> },
+  { n: "Adım 4", h: "Başvur ve takip et", ui: <MiniTakip /> },
+];
+
+function UrunPenceresi() {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [play, setPlay] = useState(true);
+  useEffect(() => {
+    if (!play || reduce) return;
+    const t = setInterval(() => setI((x) => (x + 1) % SAHNELER.length), 4200);
+    return () => clearInterval(t);
+  }, [play, reduce]);
+  const s = SAHNELER[i];
   return (
-    <section className="relative overflow-hidden border-b border-form-cizgi">
-      {/* Optik formun zamanlama işaretleri */}
-      <span aria-hidden className="zamanlama absolute inset-y-10 left-0 hidden w-[7px] sm:block" />
-      <div className={`${W} grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14`}>
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-          <h1 className="font-display text-[52px] font-black leading-[0.95] tracking-[-0.035em] [font-stretch:76%] sm:text-[76px]">
-            İlan sorar,
-            <br />
-            CV’n <span className="text-form">cevaplar.</span>
-          </h1>
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-soluk">
-            ProofCV bir ilanın zorunlu şartlarını tek tek CV’ndeki satırlarla karşılaştırır. Hangi şartı kanıtladığını, hangisinde bilgin eksik olduğunu başvurmadan önce görürsün.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/kayit" className={birincil}>
-              Ücretsiz hesap aç <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
-            </Link>
-            <Link href="/kayit?rol=isveren" className={ikincil}>İlan yayımla</Link>
-          </div>
-          <p className="mt-5 text-sm text-soluk">Staj ve ilk iş arayanlar için. Her meslekte çalışır.</p>
-        </motion.div>
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.12 }}>
-          <CevapKagidi />
+    <BrowserFrame url="proofcv.app">
+      <div className="relative bg-gradient-to-b from-yuzey to-kagit/60 px-4 pb-14 pt-8 sm:px-10">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={i}
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -14 }}
+            transition={{ duration: 0.4, ease: EASE }}
+            className="text-center"
+          >
+            <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.2em] text-petrol">{s.n}</p>
+            <p className="mt-1 font-display text-2xl font-bold sm:text-[32px]">{s.h}</p>
+            <div className="mx-auto mt-6 max-w-lg overflow-hidden rounded-2xl border border-cizgi bg-yuzey text-left shadow-[0_24px_50px_-30px_rgba(19,35,46,.45)]">
+              {s.ui}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+        <div className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-2">
+          <button onClick={() => setPlay(!play)} className="absolute left-4 grid h-8 w-8 place-items-center rounded-full bg-murekkep text-white transition hover:bg-petrol" aria-label={play ? "Durdur" : "Oynat"}>
+            {play ? <Pause size={13} /> : <Play size={13} />}
+          </button>
+          {SAHNELER.map((x, k) => (
+            <button
+              key={x.n}
+              onClick={() => setI(k)}
+              aria-label={`${x.n}: ${x.h}`}
+              className={`h-2 rounded-full transition-all duration-300 ${k === i ? "w-6 bg-petrol" : "w-2 bg-cizgi hover:bg-soluk"}`}
+            />
+          ))}
+        </div>
+      </div>
+    </BrowserFrame>
+  );
+}
+
+function Hero() {
+  const reduce = useReducedMotion();
+  const fade = (d: number) => (reduce ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: EASE, delay: d } });
+  return (
+    <section className="relative">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[720px] bg-[radial-gradient(1000px_520px_at_80%_0%,rgba(255,225,90,.32),transparent_65%)]" />
+      <div className={`${W} pt-14 text-center sm:pt-20`}>
+        <motion.p {...fade(0)} className="inline-flex items-center gap-2 rounded-full border border-cizgi bg-yuzey px-3.5 py-1.5 text-[13px] text-soluk">
+          <span className="font-semibold text-murekkep">Her meslek için</span>
+          <span className="h-1 w-1 rounded-full bg-soluk/50" />
+          Staj ve ilk iş arayanlara
+          <span className="h-1 w-1 rounded-full bg-soluk/50" />
+          Türkçe
+        </motion.p>
+        <motion.h1 {...fade(0.08)} className="mx-auto mt-6 max-w-4xl font-display text-[40px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[60px]">
+          Başvuruyorsun, bekliyorsun.
+          <br />
+          <Vurgu>Cevap gelmiyor.</Vurgu>
+        </motion.h1>
+        <motion.p {...fade(0.16)} className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-soluk">
+          ProofCV CV’ni güçlendirir, sana uyan ilanları bulur ve başvuru belgelerini her ilana göre uyarlar. Yazmadığın hiçbir şeyi eklemez.
+        </motion.p>
+        <motion.div {...fade(0.24)} className="mt-8">
+          <Link
+            href="/kayit"
+            className="group inline-flex h-14 items-center gap-2 rounded-lg bg-petrol px-8 text-lg font-semibold text-white shadow-[0_12px_30px_-12px_rgba(31,78,95,.8)] transition hover:-translate-y-0.5 hover:bg-petrol-koyu"
+          >
+            Ücretsiz başla <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
+          </Link>
         </motion.div>
       </div>
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 50 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
+        className={`${W} mt-14`}
+      >
+        <UrunPenceresi />
+      </motion.div>
     </section>
   );
 }
 
-function Baslik({ children, alt }: { children: ReactNode; alt?: string }) {
+/* ---------- 4 adım: yan yana kartlar ---------- */
+
+function AdimGorsel({ k }: { k: number }) {
+  if (k === 0)
+    return (
+      <div className="relative">
+        <ScoreRing value={87} size={110} label="güçlü" />
+      </div>
+    );
+  if (k === 1)
+    return (
+      <div className="w-[85%] space-y-1.5 text-[11px]">
+        <div className="rounded-xl rounded-tl-sm bg-yuzey px-3 py-2 shadow-sm">Stajında hangi kayıtları tuttun?</div>
+        <div className="ml-auto w-[85%] rounded-xl rounded-tr-sm bg-petrol px-3 py-2 text-white">Fatura kayıtlarını girdim…</div>
+        <div className="rounded-lg border border-uyum/40 bg-uyum-acik px-3 py-1.5 font-semibold text-uyum">✓ Madde güncellendi</div>
+      </div>
+    );
+  if (k === 2)
+    return (
+      <div className="w-[85%] rounded-xl bg-yuzey p-3 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Avatar name="Ostim Mali Müşavirlik (örnek)" size={28} />
+          <p className="text-[12px] font-semibold leading-tight">Muhasebe Stajyeri</p>
+        </div>
+        <span className="mt-2 inline-block rounded-md bg-fosfor px-2 py-0.5 text-[11px] font-bold">✓ 2/3 şart CV’nde</span>
+      </div>
+    );
   return (
-    <div className="max-w-2xl">
-      <h2 className="font-display text-[36px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[48px]">{children}</h2>
-      {alt && <p className="mt-4 text-[17px] leading-relaxed text-soluk">{alt}</p>}
+    <div className="w-[85%] rounded-xl bg-yuzey p-3 text-[11px] shadow-sm">
+      <p className="font-semibold">Junior Grafik Tasarımcı</p>
+      <p className="text-soluk">Portfolyo CV · sürüm 2</p>
+      <span className="mt-2 inline-block rounded-md bg-uyum-acik px-2 py-0.5 font-bold text-uyum">Mülakat</span>
     </div>
   );
 }
 
 const ADIMLAR = [
-  ["CV’ni bir kez yaz", "Eğitim, deneyim, beceri ve sertifikalarını gir ya da PDF’ini yükle. Üç şablondan birini seç; her kayıt yeni bir sürüm olur."],
-  ["Kısa soruları cevapla", "Hedeflediğin pozisyon, şehir ve çalışma türü. Eşleştirme yalnızca bu tercihlere uyan yayındaki ilanlara bakar."],
-  ["Eşleştir, şartları gör", "İlanlar CV’ne göre sıralanır. Her ilanda hangi şartın CV’nde kanıtı olduğu ve neyin eksik kaldığı yazar."],
-  ["Seçtiğin sürümle başvur", "Her ilana hangi CV sürümünü göndereceğini sen seçersin. İşveren yalnızca o sürümü görür."],
+  ["CV’ni yükle, puanını gör", "PDF’ini yükle ya da sıfırdan oluştur. Puanın ve önce neyi düzeltmen gerektiği çıkar."],
+  ["Eksikleri birlikte tamamla", "Belirsiz bir madde varsa kısa bir soru gelir. Cevabınla madde yeniden yazılır, sen onaylarsın."],
+  ["Sana uyan ilanları gör", "Şehrine, çalışma türüne ve mesleğine göre. Her ilanda neden uyduğu yazar."],
+  ["İlana özel CV ile başvur", "Her ilan için ayrı sürüm hazırla; hangi sürümle nereye başvurduğun kayıtlı kalır."],
 ];
 
-function Nasil() {
+function Adimlar() {
   return (
-    <section id="nasil" className="scroll-mt-20 py-24 sm:py-28">
+    <section id="adimlar" className="scroll-mt-24 py-24">
       <div className={W}>
-        <Baslik alt="Dört adım. Her adımın sonucunu panonda görürsün.">Kâğıdı bir kez doldur, her ilanda kullan.</Baslik>
-        <ol className="mt-14 grid border-t-[1.5px] border-murekkep sm:grid-cols-2 lg:grid-cols-4">
-          {ADIMLAR.map(([h, p], i) => (
-            <li
-              key={h}
-              className={`relative pb-2 pr-6 pt-6 ${i > 0 ? "lg:border-l lg:border-cizgi lg:pl-6" : ""} ${i % 2 === 1 ? "sm:border-l sm:border-cizgi sm:pl-6 lg:pl-6" : ""}`}
-            >
-              <span className="relative grid h-8 w-8 place-items-center">
-                <Isaret dolu size={32} />
-                <span aria-hidden className="absolute font-display text-sm font-bold text-white">{String.fromCharCode(65 + i)}</span>
-              </span>
-              <h3 className="mt-5 font-display text-[22px] font-bold leading-tight tracking-[-0.01em]">{h}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-soluk">{p}</p>
-            </li>
+        <SectionHead title={<>Dört adımda <Vurgu>başvuruya hazır</Vurgu></>} sub="Bu kadar basit: 1 – 2 – 3 – 4" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {ADIMLAR.map(([h, p], k) => (
+            <InView key={h} delay={0.08 * k}>
+              <div className="group h-full rounded-2xl border border-cizgi bg-yuzey p-3 transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_40px_-28px_rgba(19,35,46,.5)]">
+                <div className="grid h-40 place-items-center rounded-xl bg-kagit">
+                  <AdimGorsel k={k} />
+                </div>
+                <div className="px-2 pb-3 pt-4">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-petrol text-[13px] font-bold text-white">{k + 1}</span>
+                  <h3 className="mt-3 font-semibold leading-snug">{h}</h3>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-soluk">{p}</p>
+                </div>
+              </div>
+            </InView>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
 }
 
-function Takip() {
+/* ---------- Bento özellikler ---------- */
+
+function Etiket({ children }: { children: ReactNode }) {
+  return <span className="inline-block rounded-full border border-petrol/30 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-petrol">{children}</span>;
+}
+
+function Bento({ etiket, h, p, gorsel, genis = false, delay = 0 }: { etiket: string; h: string; p: string; gorsel: ReactNode; genis?: boolean; delay?: number }) {
   return (
-    <section id="takip" className="scroll-mt-20 border-y border-form-cizgi bg-form-acik/50 py-24 sm:py-28">
-      <div className={`${W} grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr]`}>
-        <Baslik alt="Kaydettiğin ilanlar ve başvuruların tek listede. Hangi CV sürümüyle nereye başvurduğun kayıtlı kalır; mülakat ve sonuç işveren güncelledikçe sana yansır.">
-          Hangi ilanda, hangi aşamadasın?
-        </Baslik>
-        <TakipOrnegi />
+    <InView delay={delay} className={genis ? "md:col-span-2" : ""}>
+      <div className={`h-full rounded-2xl border border-cizgi bg-yuzey p-6 transition duration-200 hover:shadow-[0_20px_40px_-28px_rgba(19,35,46,.45)] ${genis ? "grid items-center gap-6 md:grid-cols-2" : "flex flex-col"}`}>
+        <div className={genis ? "" : "order-2 mt-5"}>
+          <Etiket>{etiket}</Etiket>
+          <h3 className="mt-3 font-display text-2xl font-bold leading-tight">{h}</h3>
+          <p className="mt-2 text-[15px] leading-relaxed text-soluk">{p}</p>
+        </div>
+        <div className={genis ? "" : "order-1"}>{gorsel}</div>
+      </div>
+    </InView>
+  );
+}
+
+function Ozellikler() {
+  return (
+    <section id="ozellikler" className="scroll-mt-24 pb-24">
+      <div className={W}>
+        <SectionHead title={<>Başvurun için gereken <Vurgu>her şey</Vurgu></>} sub="CV’den ilana, ilandan başvuru takibine kadar tek yerde." />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Bento
+            etiket="Puan"
+            h="CV puanı"
+            p="CV’nin genel puanını ve bölüm puanlarını gör. ATS okunabilirliği ve ilana uygunluk ayrı gösterilir."
+            gorsel={
+              <div className="rounded-xl border border-cizgi bg-kagit/50 p-4">
+                <div className="flex items-center gap-4">
+                  <ScoreRing value={64} size={72} />
+                  <div>
+                    <p className="font-semibold">Geliştirilebilir</p>
+                    <p className="text-[12px] text-soluk">2 önemli bulgu</p>
+                  </div>
+                </div>
+                {[["Özet", 48], ["Deneyim", 70], ["Eğitim", 85]].map(([l, v]) => (
+                  <div key={l} className="mt-3 text-[12px]">
+                    <div className="mb-1 flex justify-between"><span>{l}</span><span className="text-soluk">{v}%</span></div>
+                    <div className="h-1.5 rounded-full bg-cizgi"><div className="h-full rounded-full bg-petrol" style={{ width: `${v}%` }} /></div>
+                  </div>
+                ))}
+              </div>
+            }
+          />
+          <Bento
+            etiket="Yapay zekâ"
+            h="Kişisel CV asistanın"
+            p="Belirsiz maddeleri sana sorarak netleştirir, sadece senin verdiğin bilgiyle yeniden yazar. Her değişikliği sen onaylarsın."
+            delay={0.06}
+            gorsel={
+              <div className="space-y-2 rounded-xl border border-cizgi bg-kagit/50 p-4 text-[12.5px]">
+                {["Özet bölümü inceleniyor", "1 madde için soru soruldu", "✓ Önerilen madde kabul edildi"].map((t, k) => (
+                  <div key={t} className={`flex items-center gap-2 rounded-lg px-3 py-2 ${k === 2 ? "bg-uyum-acik font-semibold text-uyum" : "bg-yuzey"}`}>
+                    {k < 2 && <span className="h-2 w-2 rounded-full bg-petrol" />} {t}
+                  </div>
+                ))}
+              </div>
+            }
+          />
+          <Bento
+            genis
+            etiket="İlan önerileri"
+            h="Sana uyan ilanlar, gerekçesiyle"
+            p="İlanlar şehrine, çalışma türüne ve mesleğine göre süzülür. Her ilanda hangi şartı karşıladığın ve hangisinde bilgin eksik olduğu yazar."
+            delay={0.1}
+            gorsel={
+              <div className="space-y-2">
+                {[
+                  ["İnsan Kaynakları Stajyeri", "Ostim Mali Müşavirlik (örnek)", "1/1"],
+                  ["İşe Alım Asistanı", "Bornova Lojistik (örnek)", "2/3"],
+                  ["İK ve Eğitim Stajı", "Çankaya Eğitim Kurumları (örnek)", "1/2"],
+                ].map(([t, c, s]) => (
+                  <div key={t} className="flex items-center gap-3 rounded-xl border border-cizgi p-3 transition hover:border-petrol/40">
+                    <Avatar name={c} size={34} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13.5px] font-semibold">{t}</p>
+                      <p className="truncate text-[12px] text-soluk">{c}</p>
+                    </div>
+                    <span className="rounded-md bg-uyum-acik px-2 py-0.5 text-[11px] font-bold text-uyum">✓ {s}</span>
+                  </div>
+                ))}
+              </div>
+            }
+          />
+          <Bento
+            genis
+            etiket="Takip"
+            h="Bütün başvuruların tek yerde"
+            p="Kaydettiğin ilanlar, hazırladığın belgeler ve başvuru durumların tek panoda. Hangi CV sürümüyle başvurduğun hep kayıtlı."
+            delay={0.12}
+            gorsel={<div className="overflow-hidden rounded-xl border border-cizgi"><MiniTakip /></div>}
+          />
+          <Bento
+            etiket="Uyarlama"
+            h="CV’ni ilana göre uyarla"
+            p="İlanla ilgili deneyimlerin öne çıkar; değişiklikler yalnızca ilgili bölümlere uygulanır ve ana CV’n değişmez."
+            delay={0.14}
+            gorsel={
+              <div className="rounded-xl border border-cizgi bg-kagit/50 p-4 text-[12.5px]">
+                <p className="text-soluk line-through">Depo işlerinde çalıştım</p>
+                <p className="mt-2"><span className="fosfor">Depo stok sayımlarını ve sevkiyat kayıtlarını düzenli tuttum</span></p>
+              </div>
+            }
+          />
+          <Bento
+            etiket="Ön yazı"
+            h="Ön yazını hazırla"
+            p="Ön yazı, ilana özel CV’nden ve ilan metninden üretilir; istediğin gibi düzenleyebilirsin."
+            delay={0.16}
+            gorsel={
+              <div className="space-y-2 rounded-xl border border-cizgi bg-kagit/50 p-4">
+                <p className="text-[12.5px] font-semibold">Sayın işe alım ekibi,</p>
+                {[100, 92, 96, 60].map((w, k) => (
+                  <div key={k} className="h-2 rounded-full bg-cizgi" style={{ width: `${w}%` }} />
+                ))}
+              </div>
+            }
+          />
+        </div>
       </div>
     </section>
   );
@@ -179,54 +434,61 @@ function Takip() {
 
 function Isveren() {
   return (
-    <section id="isveren" className="scroll-mt-20 bg-murekkep py-24 text-white sm:py-28">
-      <div className={`${W} grid items-center gap-12 lg:grid-cols-2`}>
-        <div>
-          <h2 className="font-display text-[36px] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[48px]">
-            Şartlarını yaz, <span className="text-isaret">kimin karşıladığını</span> gör.
-          </h2>
-          <ul className="mt-7 grid gap-3 text-[16px] text-white/80">
-            {[
-              "İlan açmak ve başvuru almak ücretsiz.",
-              "Her başvuruda, başvuru anındaki şartlara göre kontrol.",
-              "Adayın bu ilana gönderdiği CV sürümü; başkası değil.",
-              "Aşamaları sen yönetirsin, aday kendi listesinde görür.",
-            ].map((t) => (
-              <li key={t} className="flex items-start gap-3">
-                <span aria-hidden className="mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full bg-white" />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <Link href="/kayit?rol=isveren" className="group mt-9 inline-flex h-12 items-center gap-2 rounded-md bg-white px-6 text-[15px] font-semibold text-murekkep transition-colors hover:bg-isaret">
-            İşveren hesabı aç <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
-          </Link>
-        </div>
-        <IsverenOrnegi />
+    <section id="isveren" className="scroll-mt-24 pb-24">
+      <div className={W}>
+        <InView>
+          <div className="grid items-center gap-10 overflow-hidden rounded-3xl bg-murekkep p-6 text-white sm:p-10 lg:grid-cols-2">
+            <div className="min-w-0">
+              <Etiket>
+                <span className="text-fosfor">İşverenler için</span>
+              </Etiket>
+              <h2 className="mt-4 font-display text-[32px] font-bold leading-tight">İlanını ücretsiz yayımla, doğru adayı hızlı gör.</h2>
+              <ul className="mt-5 space-y-2.5 text-white/80">
+                {["İlan açmak ve başvuru almak ücretsiz", "Her başvuruda şartların karşılanma durumu", "Adayın bu ilana gönderdiği CV sürümü"].map((t) => (
+                  <li key={t} className="flex items-center gap-2.5">
+                    <Check size={16} className="text-fosfor" aria-hidden /> {t}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/kayit?rol=isveren" className="group mt-7 inline-flex h-12 items-center gap-2 rounded-lg bg-fosfor px-6 font-semibold text-murekkep transition hover:bg-white">
+                İlan yayımla <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
+              </Link>
+            </div>
+            <div className="min-w-0 text-murekkep">
+              <BrowserFrame url="proofcv.app/isveren">
+                <MiniIsveren />
+              </BrowserFrame>
+            </div>
+          </div>
+        </InView>
       </div>
     </section>
   );
 }
 
-const ILKELER = [
-  ["Sana sormadan ekleme yok", "CV’ne beyan etmediğin bir görev, tarih, kurum ya da sertifika yazılmaz. Bir şart karşılanmıyorsa öyle görünür."],
-  ["Gönderdiğin sürüm gider", "İşveren yalnızca kendi ilanına gönderdiğin CV sürümünü görür. Diğer sürümlerin ve takip listen sende kalır."],
-  ["Başvuruyu sen gönderirsin", "Senin adına otomatik başvuru yapılmaz. Kaydını istediğin zaman arşivleyebilir ya da kaldırabilirsin."],
-];
-
-function Ilkeler() {
+function Guven() {
+  const items = [
+    [ShieldCheck, "Kişisel veriye özen", "Platform KVKK gözetilerek tasarlanıyor. CV’n yalnızca senin seçtiğin işverene, yalnızca gönderdiğin sürümüyle gider."],
+    [Trash2, "Kontrol sende", "Verilerini istediğin zaman indirebilir ya da silebilirsin. Başvuruları sen gönderirsin; senin adına başvuru yapılmaz."],
+    [Lock, "Uydurma yok", "Yapay zekâ beyan etmediğin görev, tarih, kurum ya da sertifika eklemez. Bilgi eksikse sorar."],
+  ] as const;
   return (
-    <section className="py-24 sm:py-28">
+    <section className="pb-24">
       <div className={W}>
-        <Baslik>Üç kural, her ekranda.</Baslik>
-        <dl className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-3">
-          {ILKELER.map(([h, p]) => (
-            <div key={h} className="border-t border-murekkep pt-5">
-              <dt className="font-display text-[20px] font-bold leading-tight">{h}</dt>
-              <dd className="mt-2 text-[15px] leading-relaxed text-soluk">{p}</dd>
-            </div>
+        <SectionHead title={<>Verilerin <Vurgu>senin kontrolünde</Vurgu></>} />
+        <div className="grid gap-4 md:grid-cols-3">
+          {items.map(([I, h, p], k) => (
+            <InView key={h} delay={0.06 * k}>
+              <div className="h-full rounded-2xl border border-cizgi bg-yuzey p-6">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-kagit text-petrol">
+                  <I size={19} aria-hidden />
+                </span>
+                <h3 className="mt-4 font-semibold">{h}</h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-soluk">{p}</p>
+              </div>
+            </InView>
           ))}
-        </dl>
+        </div>
       </div>
     </section>
   );
@@ -234,24 +496,22 @@ function Ilkeler() {
 
 function Sss() {
   const [open, setOpen] = useState(0);
+  const reduce = useReducedMotion();
   return (
-    <section id="sss" className="scroll-mt-20 pb-24 sm:pb-28">
-      <div className={`${W} grid gap-10 lg:grid-cols-[0.7fr_1.3fr]`}>
-        <Baslik>Sık sorulanlar</Baslik>
+    <section id="sss" className="scroll-mt-24 pb-24">
+      <div className={W}>
+        <SectionHead title="Sık sorulan sorular" />
         <div className="divide-y divide-cizgi border-y border-cizgi">
           {FAQ.map((f, i) => (
             <div key={f.q}>
-              <button className="flex w-full items-center justify-between gap-4 py-5 text-left text-[16px] font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
-                <span className="flex items-center gap-3">
-                  <Isaret dolu={open === i} size={14} />
-                  {f.q}
-                </span>
-                <ChevronDown size={18} className={`shrink-0 text-soluk transition-transform duration-300 ${open === i ? "rotate-180" : ""}`} aria-hidden />
+              <button className="flex w-full items-center justify-between gap-4 py-5 text-left font-semibold transition-colors hover:text-petrol" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+                {f.q}
+                <ChevronDown size={18} className={`shrink-0 text-soluk transition-transform duration-300 motion-reduce:transition-none ${open === i ? "rotate-180" : ""}`} aria-hidden />
               </button>
               <AnimatePresence initial={false}>
                 {open === i && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: EASE }} className="overflow-hidden">
-                    <p className="max-w-2xl pb-5 pl-[26px] leading-relaxed text-soluk">{f.a}</p>
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduce ? 0 : 0.25, ease: EASE }} className="overflow-hidden">
+                    <p className="max-w-3xl pb-5 leading-relaxed text-soluk">{f.a}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -265,31 +525,32 @@ function Sss() {
 
 function SonCta() {
   return (
-    <section className="border-t border-form-cizgi bg-yuzey py-24">
-      <div className={`${W} flex flex-wrap items-end justify-between gap-8`}>
-        <h2 className="max-w-3xl font-display text-[40px] font-black leading-[0.98] tracking-[-0.035em] [font-stretch:76%] sm:text-[64px]">
-          Sıradaki ilan ne soruyor?
+    <section className="pb-24">
+      <InView className={`${W} text-center`}>
+        <h2 className="font-display text-[32px] font-bold leading-tight tracking-tight sm:text-[44px]">
+          Kaç başvurun daha <Vurgu>cevapsız</Vurgu> kalsın?
         </h2>
-        <Link href="/kayit" className={birincil}>
-          Ücretsiz hesap aç <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+        <p className="mx-auto mt-3 max-w-lg text-soluk">Birkaç soruya cevap ver, CV’ni yükle, sana uyan ilanları gör.</p>
+        <Link href="/kayit" className="group mt-7 inline-flex h-14 items-center gap-2 rounded-lg bg-petrol px-8 text-lg font-semibold text-white shadow-[0_12px_30px_-12px_rgba(31,78,95,.8)] transition hover:-translate-y-0.5 hover:bg-petrol-koyu">
+          Ücretsiz başla <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
         </Link>
-      </div>
+      </InView>
     </section>
   );
 }
 
 function Footer() {
   return (
-    <footer className="bg-murekkep text-white/70">
-      <div className={`${W} flex flex-wrap items-center gap-x-8 gap-y-4 py-10 text-sm`}>
-        <Logo tone="acik" />
+    <footer className="border-t border-cizgi bg-yuzey">
+      <div className={`${W} flex flex-wrap items-center gap-x-6 gap-y-3 py-8 text-sm text-soluk`}>
+        <Logo />
         <span>Kırklareli Üniversitesi · Yazılım Mühendisliği bitirme projesi</span>
-        <nav className="flex flex-wrap gap-4 md:ml-auto" aria-label="Alt menü">
+        <nav className="flex gap-4 md:ml-auto">
           {NAV.map(([h, l]) => (
-            <a key={h} href={h} className="hover:text-white">{l}</a>
+            <a key={h} href={h} className="hover:text-murekkep">{l}</a>
           ))}
         </nav>
-        <p className="w-full text-xs text-white/55">Ekranlardaki kişi, kurum ve ilanlar örnek veridir.</p>
+        <p className="w-full text-[12px]">Ekranlardaki kişi, kurum ve ilanlar örnek veridir.</p>
       </div>
     </footer>
   );
@@ -297,14 +558,14 @@ function Footer() {
 
 export function Landing() {
   return (
-    <div className="min-h-screen overflow-x-clip">
+    <div className="min-h-screen overflow-x-hidden">
       <Header />
       <main>
         <Hero />
-        <Nasil />
-        <Takip />
+        <Adimlar />
+        <Ozellikler />
         <Isveren />
-        <Ilkeler />
+        <Guven />
         <Sss />
         <SonCta />
       </main>

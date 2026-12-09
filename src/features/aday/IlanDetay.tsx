@@ -52,7 +52,7 @@ export function IlanDetay({ job, match, tracking, similar, similarTracking, grou
               {job.deadline && <p className="text-sm text-soluk">Son başvuru <strong className="text-murekkep">{fmtDate(job.deadline)}</strong></p>}
               {!open && <Notice tone="uyari">Bu ilan başvuruya kapandı. Kaydın ve başvurun duruyor.</Notice>}
               {applied && tracking && (
-                <div className="rounded-md border border-uyum-cizgi bg-uyum-acik p-3 text-sm text-uyum">
+                <div className="rounded-lg border border-uyum-cizgi bg-uyum-acik p-3 text-sm text-uyum">
                   <p className="flex items-center gap-2 font-semibold"><CheckCircle2 size={16} aria-hidden /> Başvurdun · {TRACK_STATUS[tracking.status]}</p>
                   {tracking.cvVersionLabel && <p className="mt-1 text-murekkep">Gönderilen: {tracking.cvVersionLabel}</p>}
                 </div>
@@ -73,7 +73,7 @@ export function IlanDetay({ job, match, tracking, similar, similarTracking, grou
         <div className="grid min-w-0 gap-4 lg:col-start-1 lg:row-start-1">
           {match && (
             <SectionCard title="Neden önerildi?">
-              <Badge tone="isaret">Son eşleştirmende</Badge>
+              <Badge tone="fosfor">Son eşleştirmende</Badge>
               <ul className="mt-3 list-inside list-disc space-y-2 text-sm">{match.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
             </SectionCard>
           )}

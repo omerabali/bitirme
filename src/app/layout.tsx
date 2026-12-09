@@ -1,15 +1,14 @@
-import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/ibm-plex-sans";
+import type { Metadata } from "next";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
 import { MotionRoot } from "@/components/motion";
 
 export const metadata: Metadata = {
   title: "ProofCV",
-  description: "İlan sorar, CV’n cevaplar. Her şartı CV’ndeki bir satırla eşleştir, başvurularını tek yerden takip et.",
+  description: "CV’ni hazırla, sana uyan ilanları gör, başvurularını takip et.",
 };
-
-export const viewport: Viewport = { themeColor: "#f5f4f7" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

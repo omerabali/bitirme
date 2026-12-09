@@ -1,53 +1,54 @@
 # ProofCV tasarım rehberi
 
-Görsel dilin tam tanımı kök dizindeki `DESIGN.md`'de, ürün bağlamı `PRODUCT.md`'de. Bu dosya ekip için kısa uygulama rehberidir. Tasarım işinde `.claude/skills/` altındaki `impeccable`, `taste-skill` ve Emil Kowalski skill'leri kullanılır (bkz. `.claude/skills/README.md`).
+Üç kişi ayrı ekranlar yapıyor ama ürün **tek bir site** gibi görünmeli. Bu kurallar herkes için geçerli. Hazır parçaların listesi aşağıda.
 
-## Fikir: optik form
-Herkesin ezbere bildiği cevap kâğıdı. Kâğıdın basılı yapısı form gülü, adayın işaretleri kurşun kalem grisidir. İlan soru sorar; CV'deki bir satır şartı kanıtlıyorsa daire dolar, bilgi eksikse boş kalır. Ana cümle: "İlan sorar, CV'n cevaplar."
+## Fikir
+CV bir belge, arayüz o belgenin üzerinde çalışılan sakin bir masa. Arka plan açık kâğıt (`kagit`), kartlar beyaz (`yuzey`), metin koyu mürekkep (`murekkep`). Ana renk petrol mavisi (`petrol`). Yeşil (`uyum`) karşılanan şart, turuncu (`eksik`) eksik bilgi.
 
-## Renk
-- Zemin `kagit`, yaprak `yuzey`, metin ve birincil düğme `murekkep`/`kursun`, ikincil metin `soluk`.
-- Gül: `form` (yapı, boş daire, odak halkası), `form-murekkep` (küçük gül metin), `form-acik`/`form-cizgi` (aday rayı, tablo başlığı, ayırıcı).
-- `isaret`: CV satırının ilan şartıyla buluştuğu yer.
-- Durumlar: `uyum` (yeşil), `eksik` (amber, eksik bilgi), `hata` (kırmızı, hata mesajı). Her birinin `-acik` ve `-cizgi` tonu var.
+**Fosfor sarısı (`fosfor`)**: panel ekranlarında (aday, işveren) yalnızca CV ile ilan buluştuğunda eşleşen metnin altında kullanılır (`.fosfor` sınıfı). Tanıtım sayfalarında (açılış, giriş/kayıt, kısa sorular, plan) ayrıca başlıktaki vurgulu kelimede ve dikkat çekilecek tek bir öğede (rozet, ikon kutusu, öne çıkan düğme) vurgu rengi olarak kullanılabilir.
+
+**Açık zeminler** (rozet ve bilgi kutuları): `uyum-acik`, `uyum-cizgi`, `eksik-acik`, `eksik-cizgi`, `petrol-acik`, `petrol-cizgi`, `fosfor-acik`, `fosfor-cizgi`. Köşeli parantezli renk kodu (`bg-[#…]`) yazma, bu token’ları kullan.
 
 ## Yazı
-- Başlık: Archivo, dar ve kalın (`font-display`). Gövde ve sayılar: IBM Plex Sans; sayılar `tabular-nums`.
-- Başlığın üstüne küçük etiket konmaz. Bağlam gerekiyorsa `PageHeader`'ın `meta` alanına, başlığın altına yazılır.
-- Eş aralıklı yazı tipi kullanılmaz.
+- Başlıklar `font-display`, kalın. Sayfa başlığı 28–30 px, kart başlığı 16–18 px.
+- Metin `font-sans`, 14–15 px. İkincil metin `text-soluk`.
+- Küçük etiketler `font-mono`, 11 px, büyük harf.
+- Metinler Türkçe, cümle düzeninde (yalnızca ilk harf büyük). Düğmeler ne yaptığını söyler: “Yayımla”, “Kaydet”, “Ücretsiz devam et”.
 
 ## Düzen
-- Aday paneli: solda gül ray (248 px), işveren paneli: solda kurşun ray (256 px); ikisinde de kenarda zamanlama işaretleri. İçerik en fazla 1200 px.
-- Her sayfa `PageHeader` ile başlar (alt çizgisi gül).
-- Sayılar kart ızgarasıyla değil `FormKutulari` ile gösterilir.
-- Köşeler: düğme ve giriş 6 px, kart 10 px, büyük yaprak 12 px.
+- Panel sayfaları: masaüstünde solda **240 px yan menü** (`SideLink`), sağda içerik; içerik en fazla 1200 px. 1024 px altında yan menü gizlenir, üstte menü düğmesi veya altta sekme çubuğu.
+- Her sayfa `PageHeader` ile başlar (başlık + kısa açıklama + sağda eylem düğmeleri).
+- Boşluklar 4’ün katları: kart içi 20 px (`p-5`), kartlar arası 16–24 px (`gap-4`/`gap-6`).
+- Köşeler: kart `rounded-xl`, düğme/girdi `rounded-lg`, rozet `rounded-md`, avatar ve chip yuvarlak.
+- Gölge yalnızca hover’da ve açılır menülerde; normal durumda kartlar ince kenarlıkla (`border-cizgi`) ayrılır.
 
 ## Hazır parçalar (önce bunları kullan)
-- `@/components/ui` → `Button`, `ButtonLink`, `Card`, `Badge`, `Field`, `Notice`, `inputCls`, `Chip`, `Logo`, `Mono` (küçük gül etiket)
-- `@/components/kit` → `PageHeader`, `FormKutulari`, `SectionCard`, `EmptyState`, `Avatar`, `Skeleton`, `SideLink`, `CevapSirasi`, `SartListesi`, `hoverKart`
-- `@/components/motion` → `Isaret` (imza daire), `FadeIn`, `Stagger` + `StaggerItem`, `ScoreRing`, `ProgressBar`, `CountUp` (yalnızca biçim), `EASE`, `DUR`, `MotionRoot`
-- İkonlar `lucide-react`, 16–20 px.
+- `@/components/ui` → `Button`, `ButtonLink`, `Card`, `Badge`, `Field`, `inputCls`, `Chip`, `Logo`, `Mono`
+- `@/components/kit` → `PageHeader`, `StatCard`, `SectionCard`, `EmptyState`, `Avatar`, `Skeleton`, `SideLink`, `hoverKart`
+- `@/components/motion` → `FadeIn`, `Stagger` + `StaggerItem`, `CountUp`, `ScoreRing`, `ProgressBar`, `EASE`, `DUR`
+- İkonlar `lucide-react`, 16–20 px, çizgi kalınlığı varsayılan.
 
-Burada olmayan bir parça lazımsa kendi `src/features/<alanın>/` klasörüne yaz. Üç panelde birden lazım olacaksa Ömer'e söyle, ortak parçaya eklensin.
+Burada olmayan bir parça lazımsa kendi `src/features/<alanın>/` klasörüne yaz. Üç panelde birden lazım olacaksa Ömer’e söyle, ortak parçaya eklensin.
 
 ## Hareket
-- Sayfa başına tek hareket anı: işaret dairesinin dolması. Sıralı dolmalarda daireler arası 40–100 ms gecikme.
-- Sayfa girişi `FadeIn` (0,35 sn), sekme ve açılır içerik `AnimatePresence` (0,2–0,35 sn, eğri `EASE`). Zıplama yok.
-- Sayaç animasyonu, kaydırınca beliren kartlar ve her bölüme aynı giriş efekti kullanılmaz.
-- "Hareketi azalt" ayarı kökteki `MotionRoot` ile uygulanır. Render sırasında `useReducedMotion` ile farklı içerik çizme (sunucu ve istemci uyuşmaz).
+- Sayfa girişi: `FadeIn` (0,35 sn). Listeler ve kart ızgaraları: `Stagger` + `StaggerItem`.
+- Sayılar `CountUp`, puanlar `ScoreRing` / `ProgressBar` ile dolar.
+- Sekme, adım ve açılır içerik geçişleri `AnimatePresence` ile; süre 0,2–0,35 sn, eğri `EASE`. Daha uzun ve zıplayan animasyon yok.
+- Tıklanabilir her kart `hoverKart` sınıfını alır; düğmeler ve bağlantıların hover rengi zaten var.
+- Hepsi “hareketi azalt” ayarına uyar; kendi yazdığın animasyonda `useReducedMotion` kullan.
 
 ## Durumlar
-- **Boş:** `EmptyState`, ne olmadığını ve ne yapılacağını söyler.
-- **Yükleniyor:** `Skeleton`.
-- **Hata:** `Notice tone="hata"` veya `role="alert"` + `text-hata`; ne olduğunu ve nasıl düzeleceğini söyler, özür dilemez.
-- **Eksik bilgi:** amber (`eksik`), hata değildir.
+- **Boş:** `EmptyState` — ne olmadığını ve ne yapılacağını söyler (“Henüz ilanın yok. İlk ilanını oluştur.”).
+- **Yükleniyor:** `Skeleton` ile 300–800 ms’lik iskelet (örnek veriyle bile, gerçek ürün hissi için).
+- **Hata/uyarı:** turuncu kenarlı kutu, ne olduğunu ve nasıl düzeleceğini söyler; özür dilemez.
 
 ## Erişilebilirlik ve mobil
-- Her etkileşimli öğe klavyeyle ulaşılabilir; odak halkası gül ve görünür.
-- Daireler dekoratiftir (`aria-hidden`); anlamı yanındaki metin veya `sr-only` taşır.
-- 390 px genişlikte yatay kaydırma olmamalı.
+- Her etkileşimli öğe klavyeyle ulaşılabilir, odak halkası görünür (global stil hazır).
+- İkon tek başına düğmeyse `aria-label` ver.
+- 390 px genişlikte yatay kaydırma olmamalı; tablolar mobilde kart listesine dönüşür veya kendi içinde kayar.
 
 ## Yapma
-- Yeni renk veya font ekleme, emoji ikon, degrade metin, cam efekti, tek kenarda renkli şerit, sert ofsetli gölge.
-- Gerçek kişi, kurum veya marka adı; sahte istatistik veya kullanıcı yorumu. Örnek veriler "(örnek)" etiketli.
+- Yeni renk, yeni font, emoji ikon ekleme. Panel ekranlarında gradyan arka plan kullanma; yalnızca açılış, giriş/kayıt, kısa sorular ve plan sayfalarında köşeden gelen çok hafif fosfor/petrol ışığı (radial gradyan) olabilir.
+- Tarayıcı penceresi çizimindeki üç renkli nokta tek istisnadır.
+- Gerçek kişi, kurum veya marka adı kullanma; örnek veriler “(örnek)” etiketli.
 - Ortak dosyaları (`src/lib`, `src/components`, `src/data`, `globals.css`, `layout.tsx`, `package.json`) değiştirme.

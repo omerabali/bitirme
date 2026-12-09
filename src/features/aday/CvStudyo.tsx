@@ -144,7 +144,7 @@ export function CvStudyo({ userId, overview, selected, justSaved, jobTitles }: {
                   return (
                     <li key={c.id}>
                       <Link href={latestId ? `/aday/cv?surum=${latestId}` : "/aday/cv"} aria-current={on ? "page" : undefined}
-                        className={`block rounded-md border px-3 py-2 text-sm transition ${on ? "border-kursun bg-kursun-acik" : "border-transparent hover:border-cizgi hover:bg-kagit"}`}>
+                        className={`block rounded-lg border px-3 py-2 text-sm transition ${on ? "border-petrol bg-petrol-acik" : "border-transparent hover:border-cizgi hover:bg-kagit"}`}>
                         <span className="block font-semibold">{c.label}</span>
                         <span className="block text-xs text-soluk">
                           {c.isMain ? "Ana CV" : `İlana özel${c.jobId && jobTitles[c.jobId] ? " · " + jobTitles[c.jobId] : ""}`} · {c.latestVersion} sürüm
@@ -160,9 +160,9 @@ export function CvStudyo({ userId, overview, selected, justSaved, jobTitles }: {
                 {versions.map((v) => {
                   const on = v.id === selected.id;
                   return (
-                    <li key={v.id} className={`rounded-md border px-3 py-2 text-sm ${on ? "border-kursun bg-kursun-acik" : "border-cizgi"}`}>
+                    <li key={v.id} className={`rounded-lg border px-3 py-2 text-sm ${on ? "border-petrol bg-petrol-acik" : "border-cizgi"}`}>
                       <div className="flex items-center justify-between gap-2">
-                        <Link href={`/aday/cv?surum=${v.id}`} className="font-semibold hover:underline decoration-form/50 hover:decoration-form underline-offset-4" aria-current={on ? "true" : undefined}>
+                        <Link href={`/aday/cv?surum=${v.id}`} className="font-semibold hover:text-petrol hover:underline underline-offset-4" aria-current={on ? "true" : undefined}>
                           Sürüm {v.versionNo}
                         </Link>
                         <Badge>{REASON[v.reason] ?? v.reason}</Badge>
@@ -197,9 +197,9 @@ export function CvStudyo({ userId, overview, selected, justSaved, jobTitles }: {
           </div>
           <div className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="kursun">{selected.label} · sürüm {selected.version}</Badge>
+              <Badge tone="petrol">{selected.label} · sürüm {selected.version}</Badge>
               {isLatest ? <Badge tone="uyum">En güncel</Badge> : <Badge tone="eksik">Eski sürüm · değiştirilemez</Badge>}
-              {!cv?.isMain && <Badge tone="isaret">İlana özel</Badge>}
+              {!cv?.isMain && <Badge tone="fosfor">İlana özel</Badge>}
             </div>
             <CvPreview cv={selected} highlight={highlight} />
           </div>
@@ -229,8 +229,8 @@ function FilesCard({ overview, busyId, pending, act, setNotice }: {
       {overview.files.length ? (
         <ul className="grid gap-2">
           {overview.files.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 rounded-md border border-cizgi p-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-eksik-acik text-eksik"><FileText size={17} aria-hidden /></span>
+            <li key={f.id} className="flex items-center gap-3 rounded-lg border border-cizgi p-2.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-eksik-acik text-eksik"><FileText size={17} aria-hidden /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold" title={f.fileName}>{f.fileName}</p>
                 <p className="text-xs text-soluk">{fmtSize(f.sizeBytes)} · {fmtDateTime(f.createdAt)} · Saklanıyor</p>

@@ -1,10 +1,10 @@
 "use client";
 // Ortak animasyon parçaları. Bütün panellerde aynı süre ve eğriler kullanılsın diye buradan alın.
 // Hepsi "hareketi azalt" ayarına uyar.
-import { motion, MotionConfig, useReducedMotion, type HTMLMotionProps } from "motion/react";
-import type { ReactNode } from "react";
+import { animate, motion, MotionConfig, useInView, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import { useEffect, useRef, type ReactNode } from "react";
 
-/** Kök: "hareketi azalt" ayarında konum/ölçek animasyonları kapanır, sunucu ve istemci aynı çizer */
+/** Kök: "hareketi azalt" ayarında konum/ölçek animasyonları kapanır; sunucu ve istemci aynı çizer */
 export function MotionRoot({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
@@ -51,11 +51,29 @@ export function StaggerItem({ children, ...rest }: HTMLMotionProps<"div">) {
   );
 }
 
-/** Sayı: tabular rakamla yazılır. (Sayma animasyonu kaldırıldı: sayfa başına tek bir hareket anı ilkesi, DESIGN.md) */
-export function CountUp({ value, suffix = "" }: { value: number; suffix?: string; duration?: number }) {
+/** Görünür olunca 0'dan hedefe sayan sayı */
+export function CountUp({ value, suffix = "", duration = 0.9 }: { value: number; suffix?: string; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      if (ref.current) ref.current.textContent = `${value}${suffix}`;
+      return;
+    }
+    const c = animate(0, value, {
+      duration,
+      ease: EASE,
+      onUpdate: (v) => {
+        if (ref.current) ref.current.textContent = `${Math.round(v)}${suffix}`;
+      },
+    });
+    return () => c.stop();
+  }, [inView, value, duration, reduce, suffix]);
   return (
-    <span className="tabular-nums">
-      {value}
+    <span ref={ref} className="tabular-nums">
+      {0}
       {suffix}
     </span>
   );
@@ -65,7 +83,7 @@ export function CountUp({ value, suffix = "" }: { value: number; suffix?: string
 export function ScoreRing({ value, size = 96, stroke = 9, label }: { value: number; size?: number; stroke?: number; label?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const color = value >= 75 ? "var(--color-uyum)" : value >= 50 ? "var(--color-kursun)" : "var(--color-eksik)";
+  const color = value >= 75 ? "var(--color-uyum)" : value >= 50 ? "var(--color-petrol)" : "var(--color-eksik)";
   return (
     <div className="relative inline-grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
@@ -85,7 +103,7 @@ export function ScoreRing({ value, size = 96, stroke = 9, label }: { value: numb
         />
       </svg>
       <div className="absolute text-center">
-        <div className="font-display text-2xl font-extrabold leading-none">
+        <div className="font-display text-2xl font-bold leading-none">
           <CountUp value={value} />
         </div>
         {label && <div className="mt-0.5 text-[11px] text-soluk">{label}</div>}
@@ -94,28 +112,11 @@ export function ScoreRing({ value, size = 96, stroke = 9, label }: { value: numb
   );
 }
 
-/** İşaret dairesi: ProofCV’nin imzası. Boşken form gülü bir halka; dolunca kurşun kalemle doldurulmuş gibi
- *  içten dışa dolar. Bir ilan şartı CV’de kanıtlandığında, bir aşama geçildiğinde veya menüde seçili sayfada kullanılır. */
-export function Isaret({ dolu, size = 16, soluk = false, delay = 0, className = "" }: { dolu: boolean; size?: number; soluk?: boolean; delay?: number; className?: string }) {
-  const reduce = useReducedMotion();
-  const ring = soluk ? "border-kursun-cizgi" : dolu ? "border-murekkep" : "border-form";
-  return (
-    <span aria-hidden className={`relative inline-grid shrink-0 place-items-center rounded-full border-[1.5px] transition-colors duration-200 ${ring} ${className}`} style={{ width: size, height: size }}>
-      <motion.span
-        className="absolute inset-[1.5px] rounded-full bg-murekkep"
-        initial={false}
-        animate={{ scale: dolu ? 1 : 0, opacity: dolu ? 1 : 0 }}
-        transition={reduce ? { duration: 0 } : { duration: 0.32, ease: EASE, delay: dolu ? delay : 0 }}
-      />
-    </span>
-  );
-}
-
 /** Dolan yatay çubuk */
-export function ProgressBar({ value, tone = "kursun" }: { value: number; tone?: "kursun" | "uyum" | "eksik" }) {
-  const bg = { kursun: "bg-kursun", uyum: "bg-uyum", eksik: "bg-eksik" }[tone];
+export function ProgressBar({ value, tone = "petrol" }: { value: number; tone?: "petrol" | "uyum" | "eksik" }) {
+  const bg = { petrol: "bg-petrol", uyum: "bg-uyum", eksik: "bg-eksik" }[tone];
   return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-kursun-acik" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-2 overflow-hidden rounded-full bg-kagit" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
       <motion.div
         className={`h-full rounded-full ${bg}`}
         initial={{ width: 0 }}

@@ -8,8 +8,8 @@ Staj ve ilk iş arayanlar için Türkçe, iki taraflı CV ve ilan platformu (Kı
 ## Okunacaklar
 - **Önce `docs/00-baslangic.md`** — proje rehberi, okuma sırası, görev bulma ve koordinasyon. Güncel durum, akışlar, teknik tasarım, sürüm planları ve karar kaydı `docs/01`–`docs/07` dosyalarında; çelişkide bunlar geçerlidir.
 - `docs/PLAN.md` — 7 Aralık hazırlığının planı (tarihî kayıt; güncel plan `docs/04` ve `docs/05`)
-- `PRODUCT.md` ve `DESIGN.md` — ürün bağlamı ve görsel dil ("Optik form"); tasarım işinden önce oku
-- `docs/TASARIM.md` — görsel kuralların kısa uygulama rehberi, hazır bileşenler, hareket kuralları
+- `PRODUCT.md` ve `DESIGN.md` — ürün bağlamı ve sabit görsel kimlik; tasarım işinden önce oku
+- `docs/TASARIM.md` — görsel kurallar, hazır bileşenler, animasyon kuralları
 - `CONTRIBUTING.md` — dal, PR ve kod kuralları
 - `docs/promptlar/` — kişi başı görev tanımları
 - `.claude/skills/` — proje skill’leri: impeccable, taste-skill, Emil Kowalski’nin hareket skill’leri, frontend-design, theme-factory, webapp-testing; ne zaman kullanılacağı `.claude/skills/README.md`’de

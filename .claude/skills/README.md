@@ -37,4 +37,4 @@ Kaynak: [emilkowalski/skills](https://github.com/emilkowalski/skills) · MIT (he
 ## Notlar
 
 - `impeccable` başlatıcısı (`scripts/impeccable`) ilk çalıştırmada bir ikili dosya indirir. Kendi makinende çalıştırmak istersen önce kaynağı incele; ajan bunu sormadan çalıştırmaz. Tasarım kancaları (hooks) kapalıdır.
-- Hareket kuralı: sayfa başına tek bir yazılmış hareket anı. ProofCV'de bu an "işaret dairesinin dolması"dır (`DESIGN.md`).
+- ProofCV'nin görsel kimliği sabittir (`DESIGN.md`): skill'ler yeni bir görünüm kurmak için değil, bu kimlik içinde iyileştirme için kullanılır.

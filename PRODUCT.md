@@ -18,7 +18,6 @@ Bir ilanın zorunlu şartları tek tek adayın CV satırlarıyla karşılaştır
 - Aday ve işveren panelleri: **Operate**
 
 ## Marka sözleri
-- Ana cümle: "İlan sorar, CV'n cevaplar."
 - Ses: sade, doğrudan, ikinci tekil ("sen"). Eylemler fiille adlandırılır ("Kaydet · yeni sürüm"). Hatalar sorunu ve çözümü söyler, özür dilemez.
 
 ## Kesin kurallar

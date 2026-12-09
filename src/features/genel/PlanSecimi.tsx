@@ -2,7 +2,7 @@
 // SAHİBİ: Kişi 1 (Ömer) · Plan seçimi (S-05, G2-06). "Ücretsiz devam et" her zaman belirgin. Bu sürümde ödeme alınmaz.
 // Dönem korunur: yükseltme hemen, düşürme dönem sonunda (K-14).
 import { motion, useReducedMotion } from "motion/react";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2, Minus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -16,8 +16,8 @@ import type { CreditFeature, PlanId, UsageSummary } from "@/lib/types";
 type Limits = Record<PlanId, Partial<Record<CreditFeature, number>>>;
 
 function Cell({ v }: { v: string }) {
-  if (v === "✓") return <span role="img" aria-label="Var" className="mx-auto block h-3.5 w-3.5 rounded-full bg-murekkep" />;
-  if (v === "—") return <span role="img" aria-label="Yok" className="mx-auto block h-3.5 w-3.5 rounded-full border-[1.5px] border-form" />;
+  if (v === "✓") return <Check size={18} className="mx-auto text-uyum" aria-label="Var" />;
+  if (v === "—") return <Minus size={18} className="mx-auto text-cizgi" aria-label="Yok" />;
   return <span className="font-semibold">{v}</span>;
 }
 
@@ -60,11 +60,11 @@ export function PlanSecimi({ usage, limits }: { usage: UsageSummary | null; limi
         <Link href="/" aria-label="ProofCV ana sayfa">
           <Logo />
         </Link>
-        <span className="ml-auto text-xs font-semibold text-form-murekkep">Son adım</span>
+        <span className="ml-auto font-mono text-[11px] uppercase tracking-wider text-soluk">Son adım</span>
       </header>
       <main className="mx-auto max-w-5xl px-5 pb-20">
         <motion.div {...anim(0)} className="text-center">
-          <h1 className="font-display text-[40px] font-black leading-none tracking-[-0.03em] [font-stretch:76%] sm:text-[56px]">{usage ? "Planını değiştir" : "Planını seç"}</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{usage ? "Planını değiştir" : "Planını seç"}</h1>
           <p className="mx-auto mt-3 max-w-xl text-lg text-soluk">
             {usage
               ? `Dönemin ${fmtDate(usage.periodEnd)} tarihinde yenilenir. Yükseltme hemen geçerli olur; düşürme dönem sonunda uygulanır, kullandığın haklar korunur.`
@@ -80,19 +80,19 @@ export function PlanSecimi({ usage, limits }: { usage: UsageSummary | null; limi
               <motion.div
                 key={p.id}
                 {...anim(0.1 + i * 0.08)}
-                className={`relative flex flex-col rounded-[12px] p-7 ${
-                  pro ? "bg-kursun text-white shadow-[0_30px_60px_-36px_rgba(30,29,36,.7)]" : "border-[1.5px] border-murekkep bg-yuzey"
+                className={`relative flex flex-col rounded-3xl p-7 transition duration-200 hover:-translate-y-1 ${
+                  pro ? "bg-petrol text-white shadow-[0_30px_60px_-30px_rgba(31,78,95,.8)]" : "border-2 border-petrol bg-yuzey"
                 }`}
               >
-                <span className={`absolute right-6 top-6 rounded-[5px] px-2 py-0.5 text-xs font-semibold ${pro ? "bg-white/15" : "border border-isaret-cizgi bg-isaret-acik text-form-murekkep"}`}>
+                <span className={`absolute right-6 top-6 rounded-full px-3 py-1 text-[12px] font-bold ${pro ? "bg-white/15" : "bg-fosfor text-murekkep"}`}>
                   {usage?.plan === p.id ? "Şu anki planın" : pro ? "Örnek plan" : "Önerilen başlangıç"}
                 </span>
-                <p className="font-display text-[28px] font-extrabold tracking-[-0.02em]">{pro ? "Pro" : p.name}</p>
+                <p className="font-display text-2xl font-bold">{pro ? "Pro" : p.name}</p>
                 <p className={`mt-1 ${pro ? "text-white/70" : "text-soluk"}`}>{pro ? "Fiyat yakında belli olacak" : "0 ₺ · süresiz"}</p>
                 <ul className="mt-6 flex-1 space-y-2.5">
                   {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-3">
-                      <span aria-hidden className={`mt-1 h-3.5 w-3.5 shrink-0 rounded-full ${pro ? "bg-white" : "bg-murekkep"}`} /> {f}
+                    <li key={f} className="flex items-center gap-2.5">
+                      <Check size={16} className={pro ? "text-fosfor" : "text-uyum"} aria-hidden /> {f}
                     </li>
                   ))}
                 </ul>
@@ -103,7 +103,7 @@ export function PlanSecimi({ usage, limits }: { usage: UsageSummary | null; limi
                   onClick={() => pick(p.id)}
                   disabled={pending}
                   aria-busy={picking === p.id}
-                  className={`mt-8 inline-flex items-center justify-center gap-2 rounded-md py-3.5 font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-60 ${pro ? "bg-white text-murekkep hover:bg-isaret" : "bg-kursun text-white hover:bg-kursun-koyu"}`}
+                  className={`mt-8 inline-flex items-center justify-center gap-2 rounded-full py-3.5 font-semibold transition disabled:opacity-60 ${pro ? "bg-white text-petrol hover:bg-fosfor hover:text-murekkep" : "bg-petrol text-white hover:bg-petrol-koyu"}`}
                 >
                   {picking === p.id && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden />}
                   {usage?.plan === p.id
@@ -119,10 +119,10 @@ export function PlanSecimi({ usage, limits }: { usage: UsageSummary | null; limi
           })}
         </div>
 
-        <motion.div {...anim(0.3)} className="mx-auto mt-12 max-w-3xl overflow-x-auto rounded-[12px] border border-cizgi bg-yuzey">
+        <motion.div {...anim(0.3)} className="mx-auto mt-12 max-w-3xl overflow-x-auto rounded-2xl border border-cizgi bg-yuzey">
           <table className="w-full min-w-[340px] text-sm">
             <thead>
-              <tr className="border-b border-form-cizgi bg-form-acik/60 text-left text-form-murekkep">
+              <tr className="border-b border-cizgi bg-kagit/60 text-left">
                 <th className="px-5 py-3 font-semibold">Karşılaştır</th>
                 <th className="w-24 px-3 py-3 text-center font-semibold sm:w-28 sm:px-5">Ücretsiz</th>
                 <th className="w-24 px-3 py-3 text-center font-semibold sm:w-28 sm:px-5">Pro</th>
