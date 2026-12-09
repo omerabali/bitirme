@@ -3,7 +3,7 @@
 Bu dosya Claude Code ve benzeri ajanların projeyi her oturumda baştan öğrenmesine gerek kalmasın diye var. Önce bunu, sonra aşağıdaki belgeleri oku.
 
 ## Proje
-Staj ve ilk iş arayanlar için Türkçe, iki taraflı CV ve ilan platformu (Kırklareli Üniversitesi bitirme projesi, 3 kişi). Aday CV’sini hazırlar, analiz alır, ona uyan ilanları gerekçesiyle görür, ilana özel CV sürümü hazırlar, başvurularını takip eder. İşveren ücretsiz ilan yayımlar. Ürün referansı JobStep.io’nun aday akışı; ad, tasarım ve metinler bize ait. Her meslek için çalışır (demo örneği: Ankara’da ebelik stajı).
+Staj ve ilk iş arayanlar için Türkçe, iki taraflı CV ve ilan platformu (Kırklareli Üniversitesi bitirme projesi, 3 kişi). Aday CV’sini hazırlar, analiz alır, ona uyan ilanları gerekçesiyle görür, ilana özel CV sürümü hazırlar, başvurularını takip eder. İşveren ücretsiz ilan yayımlar. Ürün referansı JobStep.io’nun aday akışı; ad, tasarım ve metinler bize ait. Her meslek için çalışır; örnek veri 24 sektörde 43 ilan içerir (`src/data/seed.ts` → `supabase/seed.sql`, uçtan uca test örneği: Ankara’da ebelik stajı). Arayüz metinleri tek bir mesleği öne çıkarmaz.
 
 ## Okunacaklar
 - **Önce `docs/00-baslangic.md`** — proje rehberi, okuma sırası, görev bulma ve koordinasyon. Güncel durum, akışlar, teknik tasarım, sürüm planları ve karar kaydı `docs/01`–`docs/07` dosyalarında; çelişkide bunlar geçerlidir.

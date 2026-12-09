@@ -70,4 +70,4 @@ export const ROLE_GROUPS = [
   { group: "Tasarım", roles: ["Grafik tasarımcı", "Ürün tasarımcısı"] },
 ] as const;
 
-export const CITIES = ["Ankara", "İstanbul", "İzmir", "Bursa", "Kırklareli"] as const;
+export const CITIES = ["Ankara", "İstanbul", "İzmir", "Bursa", "Antalya", "Kocaeli", "Konya", "Eskişehir", "Gaziantep", "Trabzon", "Kırklareli"] as const;

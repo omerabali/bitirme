@@ -252,7 +252,7 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
           <Section id="ozet" icon={Sparkles} title="Özet" hint="2–4 cümle: hedef rolün ve en güçlü deneyimin.">
             <Field label="Kısa özet" hint={`${cv.summary.length}/${CV_LIMITS.summary}`} error={err("summary")}>
               <textarea className={inputCls} data-alan="summary" rows={4} maxLength={CV_LIMITS.summary} value={cv.summary} aria-invalid={!!err("summary") || undefined}
-                onChange={(e) => update((c) => ({ ...c, summary: e.target.value }))} placeholder="Örneğin: Ankara’da ebelik stajı arayan 4. sınıf öğrencisiyim; doğumhane stajında hasta kabulü ve vital bulgu takibi yaptım." />
+                onChange={(e) => update((c) => ({ ...c, summary: e.target.value }))} placeholder="Örneğin: İzmir’de mimarlık stajı arayan 3. sınıf öğrencisiyim; yaz stajımda konut projelerinin uygulama çizimlerine destek oldum." />
             </Field>
           </Section>
 
@@ -285,7 +285,7 @@ export function CvEditor({ initial, cvId, jobId, label, nextVersion, context }: 
                         <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-petrol" aria-hidden />
                         <div className="min-w-0 flex-1">
                           <textarea className={inputCls} rows={2} maxLength={CV_LIMITS.bullet} value={b} data-alan={`experience.${i}.bullets.${j}`} aria-label={`Deneyim ${i + 1}, madde ${j + 1}`}
-                            onChange={(e) => setExp(i, { bullets: x.bullets.map((y, k) => (k === j ? e.target.value : y)) })} placeholder="Örneğin: Hasta kabulünde kimlik ve randevu bilgilerini sisteme girdim." />
+                            onChange={(e) => setExp(i, { bullets: x.bullets.map((y, k) => (k === j ? e.target.value : y)) })} placeholder="Örneğin: Haftalık stok sayımlarını Excel’de raporladım." />
                           {err(`experience.${i}.bullets.${j}`) && <p role="alert" className="mt-1 text-xs text-eksik">{err(`experience.${i}.bullets.${j}`)}</p>}
                         </div>
                         <button type="button" className="mt-2 rounded-md p-1.5 text-soluk hover:bg-eksik-acik hover:text-eksik" onClick={() => setExp(i, { bullets: x.bullets.filter((_, k) => k !== j) })} aria-label={`Madde ${j + 1}’i sil`}>

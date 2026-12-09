@@ -165,7 +165,24 @@ body {
   to { transform: scaleX(1); }
 }
 
+/* Yatay kayan meslek şeridi (içerik iki kez yazılır) */
+.kayan-x {
+  animation: kayan-x 60s linear infinite;
+}
+.kayan-x.ters {
+  animation-direction: reverse;
+}
+.kayan-kap:hover .kayan-x {
+  animation-play-state: paused;
+}
+@keyframes kayan-x {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .kayan-x { animation: none; }
   .vurgu-ciz { animation: none; background-size: 100% 100%; }
   .parilti::after, .tarama, .yaziyor span { animation: none; }
   .tarama { display: none; }

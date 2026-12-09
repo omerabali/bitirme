@@ -15,15 +15,18 @@ import { runMatch, tokens } from "@/lib/match";
 import { saveOnboarding } from "@/lib/server/profil";
 import type { CandidateProfile, Goal, Job, SearchStatus, WorkType } from "@/lib/types";
 
+// Listede yoksa aday kendi yazar; bu liste yalnızca hız içindir. Hiçbir meslek öne çıkarılmaz.
 const MESLEKLER: [string, string[]][] = [
+  ["Mühendislik", ["İnşaat mühendisi", "Makine mühendisi", "Elektrik-elektronik mühendisi", "Endüstri mühendisi", "Gıda mühendisi", "Ziraat mühendisi"]],
+  ["İş, finans ve yönetim", ["Muhasebe", "İnsan kaynakları", "Satış temsilcisi", "Mağaza yöneticisi", "Dış ticaret", "Lojistik"]],
+  ["Hukuk ve kamu", ["Avukat", "Hukuk stajyeri", "Sosyal hizmet uzmanı"]],
+  ["Sağlık", ["Hemşire", "Ebe", "Fizyoterapist", "Eczacı", "Diyetisyen", "Veteriner hekim"]],
+  ["Eğitim ve psikoloji", ["Okul öncesi öğretmeni", "Sınıf öğretmeni", "İngilizce öğretmeni", "Psikolog"]],
   ["Yazılım ve veri", ["Frontend geliştirici", "Backend geliştirici", "Veri analisti", "Mobil geliştirici"]],
-  ["İş, finans ve yönetim", ["Muhasebe", "İnsan kaynakları", "Lojistik", "Satış temsilcisi", "Pazarlama"]],
-  ["Mühendislik", ["Makine mühendisi", "İnşaat mühendisi", "Elektrik-elektronik mühendisi", "Endüstri mühendisi"]],
-  ["Eğitim", ["Okul öncesi öğretmeni", "Sınıf öğretmeni", "İngilizce öğretmeni"]],
-  ["Tasarım ve iletişim", ["Grafik tasarımcı", "UI/UX tasarımcı", "İçerik editörü"]],
-  ["Sağlık", ["Hemşire", "Ebe", "Fizyoterapist", "Diyetisyen"]],
+  ["Tasarım, medya ve iletişim", ["Grafik tasarımcı", "Mimar", "İç mimar", "Muhabir", "Dijital pazarlama", "İçerik editörü"]],
+  ["Turizm, gıda ve hizmet", ["Ön büro", "Aşçı", "Otomotiv teknisyeni", "Kasiyer"]],
 ];
-const SEHIRLER = ["Ankara", "İstanbul", "İzmir", "Bursa", "Kırklareli", "Antalya"];
+const SEHIRLER = ["Ankara", "İstanbul", "İzmir", "Bursa", "Antalya", "Kocaeli", "Konya", "Eskişehir", "Gaziantep", "Trabzon", "Kırklareli"];
 
 type Answers = { durum: SearchStatus | ""; role: string; types: WorkType[]; city: string; remote: boolean; hedef: Goal[] };
 const DRAFT_KEY = "proofcv-kisa-sorular";
@@ -212,7 +215,7 @@ export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfi
                 setQ(e.target.value);
                 set({ role: e.target.value });
               }}
-              placeholder="Örneğin: Muhasebe, Frontend geliştirici, Öğretmen"
+              placeholder="Mesleğini veya pozisyonu yaz: Avukat, Aşçı, İnşaat mühendisi…"
               className="w-full rounded-2xl border border-cizgi bg-yuzey py-4 pl-11 pr-4 text-base shadow-sm focus:border-petrol focus:outline-none focus:ring-2 focus:ring-petrol/20"
               aria-label="Meslek veya pozisyon"
             />

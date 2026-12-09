@@ -237,6 +237,38 @@ function Hero() {
   );
 }
 
+/* ---------- Meslek şeridi: her meslekten aday ---------- */
+
+const MESLEK_SERIT = [
+  ["Hukuk stajyeri", "İnşaat mühendisi", "Aşçı yardımcısı", "Ebe", "Mimar", "Muhabir", "Veteriner hekim", "Muhasebe", "Ön büro", "Frontend geliştirici", "Fizyoterapist", "Ziraat mühendisi"],
+  ["Psikolog", "Dış ticaret", "Makine mühendisi", "Okul öncesi öğretmeni", "Eczacı", "Dijital pazarlama", "Otomotiv teknisyeni", "Sosyal hizmet uzmanı", "Gıda mühendisi", "Mağaza yöneticisi", "İç mimar", "Veri analisti"],
+];
+
+function Meslekler() {
+  return (
+    <section aria-labelledby="meslekler-baslik" className="pt-20">
+      <div className={`${W} text-center`}>
+        <h2 id="meslekler-baslik" className="font-display text-2xl font-bold tracking-tight sm:text-[28px]">
+          Tek bir meslek için değil. <Vurgu>Senin mesleğin için.</Vurgu>
+        </h2>
+        <p className="mx-auto mt-2 max-w-xl text-[15px] text-soluk">Hukuktan mühendisliğe, mutfaktan kliniğe: şartlar ilandan, kanıt CV’nden gelir. Mesleğin listede yoksa kendin yazarsın.</p>
+      </div>
+      <div className="kayan-kap mt-8 space-y-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]" aria-hidden>
+        {MESLEK_SERIT.map((satir, k) => (
+          <div key={k} className={`kayan-x flex w-max gap-3 ${k === 1 ? "ters" : ""}`}>
+            {[...satir, ...satir].map((m, i) => (
+              <span key={i} className="whitespace-nowrap rounded-full border border-cizgi bg-yuzey px-4 py-2 text-sm font-medium text-murekkep shadow-[0_1px_2px_rgba(19,35,46,.05)]">
+                {m}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="sr-only">Örnek meslekler: {MESLEK_SERIT.flat().join(", ")}.</p>
+    </section>
+  );
+}
+
 /* ---------- 4 adım: yan yana kartlar ---------- */
 
 function AdimGorsel({ k }: { k: number }) {
@@ -383,12 +415,13 @@ function AsistanAkisi() {
 }
 
 const ONERILER = [
-  ["İnsan Kaynakları Stajyeri", "Ostim Mali Müşavirlik (örnek)", "1/1"],
-  ["İşe Alım Asistanı", "Bornova Lojistik (örnek)", "2/3"],
-  ["İK ve Eğitim Stajı", "Çankaya Eğitim Kurumları (örnek)", "1/2"],
-  ["Muhasebe Stajyeri", "Ostim Mali Müşavirlik (örnek)", "2/2"],
+  ["Hukuk Stajyeri", "Kızılay Hukuk Bürosu (örnek)", "2/2"],
+  ["İnşaat Mühendisi Stajyer (Saha)", "Marmara Yapı İnşaat (örnek)", "1/2"],
+  ["Ön Büro Stajyeri", "Konyaaltı Sahil Oteli (örnek)", "2/2"],
   ["Ebelik Stajı (Doğumhane)", "Çankaya Doğum Merkezi (örnek)", "2/3"],
-  ["Frontend Geliştirici Stajyer", "Kuzey Yazılım (örnek)", "2/2"],
+  ["Mimarlık Stajyeri", "Alsancak Mimarlık Atölyesi (örnek)", "2/2"],
+  ["Gıda Mühendisi Stajyer", "Lüleburgaz Gıda (örnek)", "1/2"],
+  ["Dijital Pazarlama Stajyeri", "Moda Dijital Pazarlama (örnek)", "2/2"],
 ] as const;
 
 /** Sürekli yukarı kayan öneri listesi; üstüne gelince durur, "hareketi azalt"ta sabit */
@@ -641,6 +674,7 @@ export function Landing() {
       <Header />
       <main>
         <Hero />
+        <Meslekler />
         <Adimlar />
         <Ozellikler />
         <Isveren />
