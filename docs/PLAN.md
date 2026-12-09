@@ -1,5 +1,7 @@
 # ProofCV — Proje planı (3 aşama)
 
+> **Tarihî kayıt.** Bu belge 7 Aralık 2026 hazırlığı için yazıldı. Güncel plan: [04 · 25 Aralık sürümü](04-surum-25-aralik.md) ve [05 · Mayıs 2027 yol haritası](05-yol-haritasi-mayis-2027.md); giriş: [00 · Başlangıç](00-baslangic.md). Final hedefi Haziran’dan Mayıs başına alındı ([07 · K-22](07-karar-kaydi.md)).
+
 Proje iki dönemlik. Bu dönemin sonunda (25 Aralık) projenin yaklaşık **%40–50’si** bitmiş olacak.
 
 | Aşama | Tarih | Ne çalışıyor | Yüzde |

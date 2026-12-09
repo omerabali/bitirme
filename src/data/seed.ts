@@ -1,5 +1,5 @@
 // Demo verisi. Tüm kişi, kurum ve ilanlar örnektir; `demo: true` ile işaretlenir.
-import type { Company, CvAnalysis, CvData, DemoState, Job, PlanDef } from "@/lib/types";
+import type { Company, CvAnalysis, CvData, Job, PlanDef } from "@/lib/types";
 
 const T0 = "2026-12-01T09:00:00.000Z";
 
@@ -9,14 +9,14 @@ export const PLANS: PlanDef[] = [
     name: "Ücretsiz",
     priceLabel: "0 ₺",
     monthlyMatchRuns: 3,
-    features: ["CV’n ve analiz özeti", "İlan listesi ve kaydetme", "Başvuru takibi", "Ayda 3 eşleştirme çalıştırması"],
+    features: ["CV formu ve sürümler", "İlan listesi, kaydetme ve platform başvurusu", "Başvuru takibi", "Ayda 3 eşleştirme çalıştırması"],
   },
   {
     id: "pro",
     name: "Pro (örnek)",
     priceLabel: "Fiyat belirlenmedi",
     monthlyMatchRuns: 15,
-    features: ["Ücretsiz plandaki her şey", "Ayda 15 eşleştirme çalıştırması", "İlana özel CV ve ön yazı", "Ask AI ve Fix AI"],
+    features: ["Ücretsiz plandaki her şey", "Ayda 15 eşleştirme çalıştırması", "Yakında: daha fazla CV analizi, Fix AI, ilana özel CV ve ön yazı"],
   },
 ];
 
@@ -363,14 +363,5 @@ export const SAMPLE_ANALYSIS: CvAnalysis = {
   demo: true,
 };
 
-export function createSeedState(): DemoState {
-  return {
-    schema: 1,
-    employerCompanyId: EMPLOYER_COMPANY.id,
-    companies: structuredClone(companies),
-    jobs: structuredClone(jobs),
-    cv: structuredClone(SAMPLE_CV),
-    analysis: structuredClone(SAMPLE_ANALYSIS),
-    tracking: [],
-  };
-}
+/** Örnek veri: supabase/seed.sql bu listelerden üretilir (scripts/seed-sql.mjs). */
+export const SEED = { companies, jobs };

@@ -6,23 +6,29 @@ Bu dosya Claude Code ve benzeri ajanların projeyi her oturumda baştan öğrenm
 Staj ve ilk iş arayanlar için Türkçe, iki taraflı CV ve ilan platformu (Kırklareli Üniversitesi bitirme projesi, 3 kişi). Aday CV’sini hazırlar, analiz alır, ona uyan ilanları gerekçesiyle görür, ilana özel CV sürümü hazırlar, başvurularını takip eder. İşveren ücretsiz ilan yayımlar. Ürün referansı JobStep.io’nun aday akışı; ad, tasarım ve metinler bize ait. Her meslek için çalışır (demo örneği: Ankara’da ebelik stajı).
 
 ## Okunacaklar
-- `docs/PLAN.md` — 3 aşama (7 Aralık prototip, 25 Aralık veritabanı, ikinci dönem yapay zekâ) ve iş bölümü
+- **Önce `docs/00-baslangic.md`** — proje rehberi, okuma sırası, görev bulma ve koordinasyon. Güncel durum, akışlar, teknik tasarım, sürüm planları ve karar kaydı `docs/01`–`docs/07` dosyalarında; çelişkide bunlar geçerlidir.
+- `docs/PLAN.md` — 7 Aralık hazırlığının planı (tarihî kayıt; güncel plan `docs/04` ve `docs/05`)
 - `docs/TASARIM.md` — görsel kurallar, hazır bileşenler, animasyon kuralları
 - `CONTRIBUTING.md` — dal, PR ve kod kuralları
 - `docs/promptlar/` — kişi başı görev tanımları
 - `.claude/skills/` — proje skill’leri (frontend-design, webapp-testing, theme-factory); ne zaman kullanılacağı `.claude/skills/README.md`’de
 
 ## Teknik
-- Next.js 16 App Router + TypeScript + Tailwind CSS v4. Bu Next.js sürümü eğitim verinden yeni olabilir; şüphede `node_modules/next/dist/docs/` belgelerine bak (bkz. `AGENTS.md`).
-- `useParams` kullanan sayfa: `page.tsx` Suspense sarmalayıcısı, içerik `Client.tsx`.
-- Veri şimdilik tarayıcıda: `useDemo()` ile oku, `update(s => islem(s, ...))` ile değiştir; işlemler `src/lib/actions.ts`, testleri `actions.test.ts`.
-- Animasyon `motion/react`, ikon `lucide-react`. Ortak parçalar: `src/components/ui.tsx`, `kit.tsx`, `motion.tsx`.
+- Next.js 16 App Router + TypeScript + Tailwind CSS v4 + `cacheComponents`. Bu Next.js sürümü eğitim verinden yeni olabilir; şüphede `node_modules/next/dist/docs/` belgelerine bak (bkz. `AGENTS.md`). Ara katman dosyası `src/proxy.ts`.
+- **Veri Supabase’te (v0.2).** Şema, RLS ve işlemler `supabase/migrations/`; kurulum `supabase/README.md`. Tarayıcı içi depo (`useDemo`) kaldırıldı.
+- Sayfa deseni: `page.tsx` senkron kalır ve `<Suspense>` içinde bir `async function Data()` çizer; `Data` oturumu (`src/lib/session.ts`: `requireCandidateReady`, `requireCompany`) ve veriyi (`serverDb()` + panelin `veri.ts`’i) okuyup istemci bileşenine props verir. `params`/`searchParams` yalnızca `Data` içinde beklenir.
+- Yazma: yalnızca sunucu işlemleri (`"use server"`): ortaklar `src/lib/server/`, panele özgüler `src/features/<panel>/sunucu.ts`. Sonuç biçimi `Result` (`src/lib/errors.ts`); veritabanı hata kodları orada Türkçeye çevrilir. Kullanıcı kimliği istemciden alınmaz.
+- Hak harcayan veya tekrarı zararlı işlemler (eşleştirme, CV kaydı, başvuru, ilan oluşturma) tarayıcıda üretilen **istek kimliği** taşır; yeniden deneme aynı kimliği kullanır.
+- Satırlar ekrana `src/lib/mappers.ts` dönüştürücüleriyle çevrilir; ekran tipleri `src/lib/types.ts`, veritabanı tipleri `src/lib/database.types.ts` (üretilir, elle düzenlenmez).
+- Gizli/servis anahtarı hiçbir yerde kullanılmaz; yalnızca publishable anahtar.
+- Animasyon `motion/react`, ikon `lucide-react`. Ortak parçalar: `src/components/ui.tsx` (Button, Field+error, Notice…), `kit.tsx`, `motion.tsx`, `CvPreview.tsx`.
+- Testler: `npm test` (birim), `npm run test:yetki` (RLS senaryoları), `npm run test:e2e` (Playwright, U1–U12).
 
 ## Sahiplik
 - Kişi 1 (Ömer, `omerabali`): açılış, giriş/kayıt, kısa sorular, plan (`src/app/page.tsx`, `giris`, `kayit`, `baslangic`, `plan`, `src/features/genel/`, `src/mocks/genel.ts`) ve ortak dosyalar.
 - Kişi 2 (Kerem, `yldz1kerem`): `src/app/aday/`, `src/features/aday/`, `src/mocks/aday.ts`.
 - Kişi 3 (Murat, `murataydogan`): `src/app/isveren/`, `src/features/isveren/`, `src/mocks/isveren.ts`.
-- Ortak (yalnızca Ömer): `src/lib/`, `src/data/seed.ts`, `src/components/`, `src/app/globals.css`, `src/app/layout.tsx`, `package.json`.
+- Ortak (yalnızca Ömer): `supabase/`, `src/lib/`, `src/proxy.ts`, `src/data/seed.ts`, `src/components/`, `src/app/globals.css`, `src/app/layout.tsx`, `package.json`.
 
 ## Kurallar
 - Kendi alanın dışına yazma; `main`’de çalışma.

@@ -6,14 +6,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { Avatar } from "@/components/kit";
 import { EASE } from "@/components/motion";
-import { Logo } from "@/components/ui";
-import { setProfile } from "@/lib/actions";
+import { Logo, Notice } from "@/components/ui";
+import { emptyCv } from "@/lib/cv";
 import { runMatch, tokens } from "@/lib/match";
-import { update } from "@/lib/store";
-import type { CandidateProfile, DemoState, WorkType } from "@/lib/types";
+import { saveOnboarding } from "@/lib/server/profil";
+import type { CandidateProfile, Goal, Job, SearchStatus, WorkType } from "@/lib/types";
 
 const MESLEKLER: [string, string[]][] = [
   ["Yazılım ve veri", ["Frontend geliştirici", "Backend geliştirici", "Veri analisti", "Mobil geliştirici"]],
@@ -25,7 +25,8 @@ const MESLEKLER: [string, string[]][] = [
 ];
 const SEHIRLER = ["Ankara", "İstanbul", "İzmir", "Bursa", "Kırklareli", "Antalya"];
 
-type Answers = { durum: string; role: string; types: WorkType[]; city: string; remote: boolean; hedef: string[] };
+type Answers = { durum: SearchStatus | ""; role: string; types: WorkType[]; city: string; remote: boolean; hedef: Goal[] };
+const DRAFT_KEY = "proofcv-kisa-sorular";
 
 function Option({ icon: Icon, title, sub, on, onClick, multi }: { icon: typeof Check; title: string; sub?: string; on: boolean; onClick: () => void; multi?: boolean }) {
   return (
@@ -52,11 +53,11 @@ function Option({ icon: Icon, title, sub, on, onClick, multi }: { icon: typeof C
   );
 }
 
-function Hazirlaniyor({ a, state }: { a: Answers; state: DemoState }) {
+function Hazirlaniyor({ a, jobs: published }: { a: Answers; jobs: Job[] }) {
   const reduce = useReducedMotion();
-  const p: CandidateProfile = { fullName: "", email: "", targetRole: a.role, city: a.city, workTypes: a.types, remoteOk: a.remote };
+  const p = { targetRole: a.role, city: a.city, workTypes: a.types, remoteOk: a.remote };
   // Hak harcamaz: yalnızca önizleme için sıralar, sonucu kaydetmez
-  const all = runMatch(state.jobs, p, state.cv).map((r) => state.jobs.find((j) => j.id === r.jobId)!);
+  const all = runMatch(published, p, emptyCv()).map((r) => published.find((j) => j.id === r.jobId)!);
   // Önizlemede önce seçilen meslekle örtüşen ilanlar gelir ("Ebe" ~ "Ebelik", "Öğretmen" ~ "Öğretmenliği")
   const roleTok = tokens(a.role);
   const roleHit = (t: string) => {
@@ -113,35 +114,63 @@ function Hazirlaniyor({ a, state }: { a: Answers; state: DemoState }) {
   );
 }
 
-export function Onboarding({ initial, hasPlan, state }: { initial?: CandidateProfile; hasPlan: boolean; state: DemoState }) {
+export function Onboarding({ initial, hasPlan, jobs }: { initial: CandidateProfile; hasPlan: boolean; jobs: Job[] }) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [q, setQ] = useState("");
+  const [saving, startSaving] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const [a, setA] = useState<Answers>({
-    durum: "",
-    role: initial?.targetRole ?? "",
-    types: initial?.workTypes ?? [],
-    city: initial?.city ?? "",
-    remote: initial?.remoteOk ?? false,
-    hedef: [],
+    durum: initial.searchStatus ?? "",
+    role: initial.targetRole,
+    types: initial.workTypes,
+    city: initial.city,
+    remote: initial.remoteOk,
+    hedef: initial.goals,
   });
   const set = (p: Partial<Answers>) => setA((x) => ({ ...x, ...p }));
 
+  // Ara adımlar tarayıcıda tutulur: sayfa yenilenirse kaldığı adımdan devam eder
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as { a: Answers; step: number };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- tarayıcı taslağı yalnızca istemcide okunabilir
+      setA(d.a);
+      setStep(Math.min(d.step, 5));
+    } catch {
+      /* bozuk taslak yok sayılır */
+    }
+  }, []);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ a, step }));
+    } catch {
+      /* gizli pencere */
+    }
+  }, [a, step]);
+
   const finish = () => {
-    const reg = JSON.parse(sessionStorage.getItem("proofcv-kayit") ?? "{}");
-    update((s) =>
-      setProfile(s, {
-        fullName: reg.fullName ?? s.profile?.fullName ?? s.cv.personal.fullName,
-        email: reg.email ?? s.profile?.email ?? s.cv.personal.email,
+    setError(null);
+    startSaving(async () => {
+      const r = await saveOnboarding({
+        searchStatus: a.durum as SearchStatus,
         targetRole: a.role.trim(),
         city: a.city.trim(),
         workTypes: a.types,
         remoteOk: a.remote,
-      }),
-    );
-    router.push(hasPlan ? "/aday" : "/plan");
+        goals: a.hedef,
+      });
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      sessionStorage.removeItem(DRAFT_KEY);
+      router.push(hasPlan ? "/aday?tercih=degisti" : "/plan");
+    });
   };
 
   const filtered = useMemo(() => {
@@ -156,12 +185,14 @@ export function Onboarding({ initial, hasPlan, state }: { initial?: CandidatePro
       auto: true,
       body: (
         <div className="space-y-3" role="radiogroup">
-          {[
-            [Send, "Evet, aktif başvuruyorum", "Bu hafta başvuru yapacağım."],
-            [Compass, "Bakınıyorum", "Ne var ne yok görmek istiyorum."],
-            [Hourglass, "Henüz değil", "Mezuniyete ya da staj dönemine hazırlanıyorum."],
-          ].map(([I, t, s]) => (
-            <Option key={t as string} icon={I as typeof Check} title={t as string} sub={s as string} on={a.durum === t} onClick={() => { set({ durum: t as string }); go(1); }} />
+          {(
+            [
+              ["aktif", Send, "Evet, aktif başvuruyorum", "Bu hafta başvuru yapacağım."],
+              ["bakiniyor", Compass, "Bakınıyorum", "Ne var ne yok görmek istiyorum."],
+              ["henuz-degil", Hourglass, "Henüz değil", "Mezuniyete ya da staj dönemine hazırlanıyorum."],
+            ] as const
+          ).map(([k, I, t, s]) => (
+            <Option key={k} icon={I} title={t} sub={s} on={a.durum === k} onClick={() => { set({ durum: k }); go(1); }} />
           ))}
         </div>
       ),
@@ -169,7 +200,7 @@ export function Onboarding({ initial, hasPlan, state }: { initial?: CandidatePro
     {
       title: "Hangi meslekte veya pozisyonda çalışmak istiyorsun?",
       sub: "Listede yoksa kendin yaz.",
-      valid: !!a.role.trim(),
+      valid: a.role.trim().length >= 2 && a.role.trim().length <= 80,
       body: (
         <div>
           <label className="relative block">
@@ -231,7 +262,7 @@ export function Onboarding({ initial, hasPlan, state }: { initial?: CandidatePro
     },
     {
       title: "Hangi şehirde çalışmak istiyorsun?",
-      valid: !!a.city.trim(),
+      valid: a.city.trim().length >= 2 && a.city.trim().length <= 60,
       body: (
         <div>
           <label className="relative block">
@@ -260,7 +291,7 @@ export function Onboarding({ initial, hasPlan, state }: { initial?: CandidatePro
     {
       title: "İlanlara senin için baktık",
       valid: true,
-      body: <Hazirlaniyor a={a} state={state} />,
+      body: <Hazirlaniyor a={a} jobs={jobs} />,
     },
     {
       title: "ProofCV sana en çok nerede yardım etsin?",
@@ -271,13 +302,13 @@ export function Onboarding({ initial, hasPlan, state }: { initial?: CandidatePro
         <div className="space-y-3">
           {(
             [
-              [Search, "Bana uyan ilanları bulmak"],
-              [FileText, "CV’mi güçlendirmek"],
-              [Send, "Başvurularımı düzenli tutmak"],
-              [MessagesSquare, "Mülakata hazırlanmak"],
+              ["ilan-bulmak", Search, "Bana uyan ilanları bulmak"],
+              ["cv-guclendirmek", FileText, "CV’mi güçlendirmek"],
+              ["basvuru-duzeni", Send, "Başvurularımı düzenli tutmak"],
+              ["mulakat-hazirlik", MessagesSquare, "Mülakata hazırlanmak"],
             ] as const
-          ).map(([I, t]) => (
-            <Option key={t} multi icon={I} title={t} on={a.hedef.includes(t)} onClick={() => set({ hedef: a.hedef.includes(t) ? a.hedef.filter((x) => x !== t) : [...a.hedef, t] })} />
+          ).map(([k, I, t]) => (
+            <Option key={k} multi icon={I} title={t} on={a.hedef.includes(k)} onClick={() => set({ hedef: a.hedef.includes(k) ? a.hedef.filter((x) => x !== k) : [...a.hedef, k] })} />
           ))}
         </div>
       ),
@@ -337,6 +368,7 @@ export function Onboarding({ initial, hasPlan, state }: { initial?: CandidatePro
             <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">{cur.title}</h1>
             {cur.sub && <p className="mt-2 text-soluk">{cur.sub}</p>}
             <div className="mt-7">{cur.body}</div>
+            {error && step === steps.length - 1 && <Notice tone="hata" className="mt-5">{error}</Notice>}
           </motion.section>
         </AnimatePresence>
       </main>
@@ -345,10 +377,11 @@ export function Onboarding({ initial, hasPlan, state }: { initial?: CandidatePro
         <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-kagit via-kagit/95 to-transparent px-5 pb-6 pt-10">
           <button
             onClick={() => go(1)}
-            disabled={!cur.valid}
+            disabled={!cur.valid || saving}
+            aria-busy={saving}
             className="mx-auto block w-full max-w-sm rounded-full bg-petrol py-4 text-base font-semibold text-white shadow-[0_10px_30px_-12px_rgba(31,78,95,.8)] transition hover:bg-petrol-koyu disabled:cursor-not-allowed disabled:bg-petrol/35 disabled:shadow-none"
           >
-            {cur.cta ?? "Devam et"}
+            {saving ? "Kaydediliyor…" : (cur.cta ?? "Devam et")}
           </button>
         </div>
       )}

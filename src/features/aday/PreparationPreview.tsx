@@ -1,57 +1,64 @@
 "use client";
-
-import { useState } from "react";
+// SAHİBİ: Kişi 2 (Kerem) · "Başvuru hazırla" (S-25, A2-06). v0.2'de öneri akışı örnektir (model v0.5'te);
+// kabul edilen öneri ilana özel CV'nin YENİ sürümü olarak kaydedilir, ana CV değişmez.
+import { FilePenLine } from "lucide-react";
+import { useRef, useState } from "react";
 import { SectionCard } from "@/components/kit";
-import { Badge, Button, ButtonLink } from "@/components/ui";
-import { update, useDemo } from "@/lib/store";
-import type { Job } from "@/lib/types";
-import { cvOnerileri, ilanCvOrnegi } from "@/mocks/aday";
-import { cvVersionLabel, getCvDrafts, saveApplicationDraft } from "./candidateCv";
+import { Badge, ButtonLink, Notice } from "@/components/ui";
+import { saveCvVersion } from "@/lib/server/cv";
+import type { CvData, CvRecord, Job } from "@/lib/types";
 import { CvFindingFlow } from "./CvFindingFlow";
 import { OnYaziOrnegi } from "./OnYaziOrnegi";
 
-export function PreparationPreview({ job }: { job: Job }) {
-  const { state } = useDemo();
-  const [editing, setEditing] = useState(false);
+export function PreparationPreview({ job, base, tailored }: { job: Job; base: CvData | null; tailored?: CvRecord }) {
   const [attempt, setAttempt] = useState(0);
-  const targeted = job.sector === "Sağlık" && job.city === "Ankara" && /ebe|doğumhane/i.test(job.title);
-  const draft = getCvDrafts(state)[job.id];
-  const base = draft ?? state.cv;
-  const recordId = targeted ? ilanCvOrnegi.recordId : undefined;
-  const experience = base.experience.find((entry) => entry.id === recordId) ?? base.experience[0];
-  const before = experience?.bullets[0] ?? base.summary;
+  const [saved, setSaved] = useState<string | null>(null);
+  const requestId = useRef<string | null>(null);
+  const experience = base?.experience[0];
+  const before = experience?.bullets[0] ?? base?.summary ?? "";
 
-  function accept(text: string) {
-    let accepted = false;
-    update((current) => {
-      const currentDraft = getCvDrafts(current)[job.id];
-      if (currentDraft?.version !== draft?.version) return current;
-      if (!draft && (current.cv.id !== base.id || current.cv.version !== base.version)) return current;
-      const next = saveApplicationDraft(current, job.id, targeted ? ilanCvOrnegi.label : job.title + " CV", text, recordId);
-      accepted = next !== current;
-      return next;
+  async function accept(text: string) {
+    if (!base) return false;
+    const content = experience
+      ? { ...base, experience: base.experience.map((e) => (e.id === experience.id ? { ...e, bullets: [text, ...e.bullets.slice(1)] } : e)) }
+      : { ...base, summary: text };
+    requestId.current ??= crypto.randomUUID();
+    const r = await saveCvVersion({
+      content,
+      requestId: requestId.current,
+      cvId: tailored?.id,
+      jobId: tailored ? undefined : job.id,
+      reason: "oneri",
     });
-    if (accepted) setEditing(false);
-    return accepted;
+    requestId.current = null;
+    if (r.ok) setSaved(`${r.data.label} sürüm ${r.data.versionNo}`);
+    return r.ok;
   }
 
   return (
-    <SectionCard title="Başvuru hazırla">
-      <p className="text-sm text-soluk">Cevabını kullanarak bu ilana özel bir CV taslağı oluştur.</p>
-      {draft && !editing ? (
-        <div className="mt-3 grid gap-2 text-sm">
-          <p role="status"><Badge tone="uyum">Kabul edildi · {cvVersionLabel(draft)}</Badge></p>
-          <p className="break-words text-petrol">{before}</p>
-          <Button variant="ikincil" onClick={() => setEditing(true)}>Taslağı düzenle</Button>
-        </div>
+    <SectionCard title="Başvuru hazırla" action={<Badge>Öneri akışı örnek</Badge>}>
+      <p className="text-sm text-soluk">
+        Bu ilana özel bir CV hazırla. Ana CV’n değişmez; ilana özel CV’nin her kaydı ayrı bir sürümdür ve başvururken seçebilirsin.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <ButtonLink href={tailored ? `/aday/cv/duzenle?cv=${tailored.id}` : `/aday/cv/duzenle?ilan=${job.id}`}>
+          <FilePenLine size={16} aria-hidden /> {tailored ? `“${tailored.label}” düzenle` : "İlana özel CV’yi elle hazırla"}
+        </ButtonLink>
+      </div>
+      {saved && <Notice tone="basari" className="mt-3">Kaydedildi · {saved}. Başvururken bu sürümü seçebilirsin.</Notice>}
+      {base ? (
+        <CvFindingFlow
+          key={attempt}
+          before={before}
+          question="Bu ilandaki görevlerle ilgili hangi deneyimini öne çıkarmak istersin?"
+          onAccept={accept}
+          onRetry={() => setAttempt((n) => n + 1)}
+          acceptedMessage="Kabul edildi. Öneri ilana özel CV’nin yeni sürümü olarak kaydedildi."
+        />
       ) : (
-        <CvFindingFlow key={attempt} before={before}
-          question={targeted ? "Doğumhane stajında hasta kabulüyle ilgili hangi işleri yaptın?" : "Bu ilandaki görevlerle ilgili hangi deneyimini öne çıkarmak istersin?"}
-          exampleAnswer={targeted ? cvOnerileri["f-2"].exampleAnswer : undefined}
-          onAccept={accept} onRetry={() => setAttempt((previous) => previous + 1)} acceptedMessage="Kabul edildi. Öneri ilana özel CV taslağına eklendi." />
+        <Notice tone="uyari" className="mt-3">Öneri için önce ana CV’ni oluştur.</Notice>
       )}
-      {draft && <ButtonLink href="/aday/basvurular" className="mt-3" variant="sade">Başvurularım’a git</ButtonLink>}
-      <OnYaziOrnegi job={job} cv={base} />
+      {base && <OnYaziOrnegi job={job} cv={base} />}
     </SectionCard>
   );
 }

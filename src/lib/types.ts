@@ -1,17 +1,38 @@
-// Ortak veri sözleşmesi. Aday ve işveren ekranları yalnızca bu tipler üzerinden konuşur.
-// Supabase’e geçişte tablolar bu tiplere göre kurulacak (bkz. proje ana dokümanı, veri modeli bölümü).
+// Ortak veri sözleşmesi (G2-04). Aday ve işveren ekranları yalnızca bu tipler üzerinden konuşur.
+// Veritabanı satırları src/lib/mappers.ts'teki dönüştürücülerle bu tiplere çevrilir; ekran kodu satır tipini görmez.
+// Alan eklemek veya anlamını değiştirmek yalnızca Ömer'in PR'ıyla olur (K-19).
+import type { Enums } from "./database.types";
 
-export type WorkType = "staj" | "tam-zamanli" | "yari-zamanli";
-export type WorkMode = "yerinde" | "hibrit" | "uzaktan";
-export type JobStatus = "taslak" | "yayinda" | "kapali";
+export type Role = Enums<"user_role">;
+export type WorkType = Enums<"work_type">;
+export type WorkMode = Enums<"work_mode">;
+export type JobStatus = Enums<"job_status">;
 /** platform: işveren burada yayımladı · dis-manuel: aday bağlantıyla ekledi · dis-otomatik: kaynak entegrasyonu */
-export type JobSource = "platform" | "dis-manuel" | "dis-otomatik";
+export type JobSource = Enums<"job_source">;
+export type TrackStatus = Enums<"track_status">;
+export type ApplicationStage = Enums<"application_stage">;
+export type ApplicationResult = Enums<"application_result">;
+export type PlanId = Enums<"plan_id">;
+export type CreditFeature = Enums<"credit_feature">;
+export type SearchStatus = Enums<"search_status">;
+export type CvVersionReason = Enums<"cv_version_reason">;
+export type FileStatus = Enums<"file_status">;
+export type Goal = "ilan-bulmak" | "cv-guclendirmek" | "basvuru-duzeni" | "mulakat-hazirlik";
+
+export interface Viewer {
+  id: string;
+  role: Role;
+  fullName: string;
+  email: string;
+}
 
 export interface Company {
   id: string;
   name: string;
   sector: string;
   city: string;
+  about?: string;
+  website?: string;
   demo?: boolean;
 }
 
@@ -33,27 +54,34 @@ export interface Job {
   sourceUrl?: string;
   externalId?: string;
   status: JobStatus;
+  publishedAt?: string; // ISO, ilk yayın
   createdAt: string; // ISO
   updatedAt: string;
   demo?: boolean;
 }
 
+/** İlan formu (sihirbaz) alanları */
+export type JobDraft = Pick<Job, "title" | "sector" | "city" | "workType" | "workMode" | "tasks" | "requirements" | "preferred" | "deadline">;
+
 export interface CandidateProfile {
   fullName: string;
   email: string;
-  /** İlk soru: "Hangi meslekte veya pozisyonda çalışmak istiyorsun?" — serbest metin */
+  searchStatus?: SearchStatus;
+  /** "Hangi meslekte veya pozisyonda çalışmak istiyorsun?" — serbest metin */
   targetRole: string;
   city: string;
   workTypes: WorkType[];
   remoteOk: boolean;
+  goals: Goal[];
+  onboardingDone: boolean;
 }
 
 export interface CvExperience {
   id: string;
   company: string;
   title: string;
-  start: string;
-  end?: string;
+  start: string; // YYYY-MM
+  end?: string; // YYYY-MM; boşsa devam ediyor
   bullets: string[];
 }
 
@@ -73,18 +101,55 @@ export interface CvCertificate {
   year?: string;
 }
 
-/** Şablondan bağımsız CV içeriği. Yükleme ve sıfırdan oluşturma aynı yapıya çıkar. */
-export interface CvData {
-  id: string;
-  version: number;
-  label: string; // ör. "Ana CV" veya "Ankara Ebelik CV"
-  personal: { fullName: string; email: string; phone?: string; city: string };
+export type CvTemplate = "varsayilan" | "kompakt" | "vurgulu";
+
+/** Şablondan bağımsız CV içeriği (cv_versions.content). Yükleme ve sıfırdan oluşturma aynı yapıya çıkar. */
+export interface CvContent {
+  personal: { fullName: string; email: string; phone?: string; city: string; link?: string };
   summary: string;
   experience: CvExperience[];
   education: CvEducation[];
   skills: string[];
   certificates: CvCertificate[];
+  template?: CvTemplate;
+}
+
+/** Ekranda gösterilen CV: içerik + hangi CV'nin hangi sürümü olduğu */
+export interface CvData extends CvContent {
+  id: string; // sürüm kimliği (örnek veride metin)
+  cvId?: string;
+  version: number;
+  label: string; // ör. "Ana CV" veya "Ebelik Stajı CV"
+  createdAt?: string;
+  reason?: CvVersionReason;
   demo?: boolean;
+}
+
+export interface CvRecord {
+  id: string;
+  label: string;
+  isMain: boolean;
+  jobId?: string;
+  latestVersion: number;
+  updatedAt: string;
+}
+
+export interface CvVersionSummary {
+  id: string;
+  cvId: string;
+  versionNo: number;
+  label: string;
+  reason: CvVersionReason;
+  createdAt: string;
+}
+
+export interface CvFile {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  status: FileStatus;
+  storagePath: string;
+  createdAt: string;
 }
 
 export type CvSectionKey = "ozet" | "deneyim" | "egitim" | "beceriler" | "sertifikalar" | "genel";
@@ -112,20 +177,53 @@ export interface CvAnalysis {
   demo?: boolean;
 }
 
-export type TrackStatus = "kaydedildi" | "hazirlaniyor" | "basvuruldu" | "mulakat" | "sonuclandi";
-
 export interface TrackingRecord {
   id: string;
   jobId: string;
   status: TrackStatus;
   /** Gönderilen sürüm değişmez kayıttır; sonradan yeni sürüm oluşsa bile bu alan değişmez. */
+  cvVersionId?: string;
+  /** Ekranda: "Ana CV sürüm 1" */
   cvVersionLabel?: string;
+  applicationId?: string;
   interviewAt?: string;
+  note?: string;
+  archived: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
-export type PlanId = "ucretsiz" | "pro";
+/** Ortak başvuru tanımı: aday tarafı takip üzerinden, işveren tarafı bu kayıt üzerinden okur (docs/03 bölüm 7.7). */
+export interface JobSnapshot {
+  title: string;
+  companyName: string;
+  sector: string;
+  city: string;
+  workType: WorkType;
+  workMode: WorkMode;
+  tasks: string[];
+  requirements: string[];
+  preferred: string[];
+  deadline?: string | null;
+  capturedAt: string;
+}
+
+export interface Application {
+  id: string;
+  jobId: string;
+  candidateId: string;
+  candidateName: string;
+  cvVersionId: string;
+  cv?: CvData; // yalnızca gönderilen sürüm
+  coverLetter?: string;
+  stage: ApplicationStage;
+  result?: ApplicationResult;
+  interviewAt?: string;
+  reasons: string[];
+  job: JobSnapshot;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface PlanDef {
   id: PlanId;
@@ -135,13 +233,20 @@ export interface PlanDef {
   features: string[];
 }
 
-export interface Usage {
-  planId: PlanId;
-  periodStart: string; // ISO
-  periodEnd: string; // ISO, yenilenme tarihi
-  matchRunsUsed: number;
-  /** Aynı istek iki kez düşülmesin diye işlenen istek kimlikleri */
-  processedRequests: string[];
+export interface FeatureUsage {
+  feature: CreditFeature;
+  limit: number;
+  used: number;
+  remaining: number;
+}
+
+/** Aktif dönem ve özellik başına kalan haklar (S-06) */
+export interface UsageSummary {
+  plan: PlanId;
+  nextPlan?: PlanId;
+  periodStart: string;
+  periodEnd: string; // yenilenme tarihi
+  features: FeatureUsage[];
 }
 
 export type RequirementState = "cv-de-var" | "bilgi-eksik";
@@ -153,21 +258,18 @@ export interface MatchResult {
   requirements: { text: string; state: RequirementState; evidence?: string }[];
 }
 
-export interface MatchRun {
-  requestId: string;
-  ranAt: string;
-  results: MatchResult[];
+export interface MatchPreferences {
+  targetRole: string;
+  city: string;
+  workTypes: WorkType[];
+  remoteOk: boolean;
 }
 
-export interface DemoState {
-  schema: 1;
-  profile?: CandidateProfile;
-  usage?: Usage;
-  employerCompanyId: string;
-  companies: Company[];
-  jobs: Job[];
-  cv: CvData;
-  analysis: CvAnalysis;
-  tracking: TrackingRecord[];
-  lastMatch?: MatchRun;
+export interface MatchRun {
+  id: string;
+  requestId: string;
+  ranAt: string;
+  cvVersionId?: string;
+  preferences: MatchPreferences;
+  results: MatchResult[];
 }

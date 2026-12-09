@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/kit";
 import { EASE, ScoreRing } from "@/components/motion";
+import { browserDb } from "@/lib/supabase/client";
 import { Logo } from "@/components/ui";
 import { FAQ } from "@/mocks/genel";
 import { BrowserFrame, MiniAnaliz, MiniIlan, MiniIsveren, MiniSoru, MiniTakip } from "./UrunEkranlari";
@@ -49,9 +50,29 @@ function SectionHead({ title, sub }: { title: ReactNode; sub?: string }) {
 
 const W = "mx-auto w-full max-w-5xl px-5";
 
+/** Giriş yapmış kullanıcı için "Panoma git" (sayfa statik kalır; oturum tarayıcıda okunur) */
+function useDashboardHref() {
+  const [href, setHref] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    browserDb()
+      .auth.getSession()
+      .then(({ data }) => {
+        const role = (data.session?.user.user_metadata as { role?: string } | undefined)?.role;
+        if (alive && data.session) setHref(role === "isveren" ? "/isveren" : "/aday");
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return href;
+}
+
 function Header() {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
+  const dashboard = useDashboardHref();
   return (
     <header className="sticky top-0 z-40 px-3 pt-3">
       <div className="mx-auto flex h-14 max-w-6xl items-center rounded-2xl border border-cizgi/80 bg-yuzey/90 px-4 shadow-[0_8px_30px_-18px_rgba(19,35,46,.35)] backdrop-blur-md">
@@ -66,12 +87,20 @@ function Header() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Link href="/giris" className="rounded-full border border-cizgi px-4 py-1.5 text-sm font-medium transition hover:border-murekkep">
-            Giriş yap
-          </Link>
-          <Link href="/kayit" className="rounded-full bg-petrol px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-petrol-koyu">
-            Ücretsiz başla
-          </Link>
+          {dashboard ? (
+            <Link href={dashboard} className="rounded-full bg-petrol px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-petrol-koyu">
+              Panoma git
+            </Link>
+          ) : (
+            <>
+              <Link href="/giris" className="rounded-full border border-cizgi px-4 py-1.5 text-sm font-medium transition hover:border-murekkep">
+                Giriş yap
+              </Link>
+              <Link href="/kayit" className="rounded-full bg-petrol px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-petrol-koyu">
+                Ücretsiz başla
+              </Link>
+            </>
+          )}
         </div>
         <button className="ml-auto rounded-lg p-2 md:hidden" aria-label={open ? "Menüyü kapat" : "Menüyü aç"} onClick={() => setOpen(!open)}>
           {open ? <X size={20} /> : <Menu size={20} />}
@@ -91,10 +120,14 @@ function Header() {
                 {l}
               </a>
             ))}
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Link href="/giris" className="rounded-full border border-cizgi py-2.5 text-center text-sm font-medium">Giriş yap</Link>
-              <Link href="/kayit" className="rounded-full bg-petrol py-2.5 text-center text-sm font-semibold text-white">Ücretsiz başla</Link>
-            </div>
+            {dashboard ? (
+              <Link href={dashboard} className="mt-2 block rounded-full bg-petrol py-2.5 text-center text-sm font-semibold text-white">Panoma git</Link>
+            ) : (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link href="/giris" className="rounded-full border border-cizgi py-2.5 text-center text-sm font-medium">Giriş yap</Link>
+                <Link href="/kayit" className="rounded-full bg-petrol py-2.5 text-center text-sm font-semibold text-white">Ücretsiz başla</Link>
+              </div>
+            )}
           </motion.nav>
         )}
       </AnimatePresence>
@@ -417,7 +450,7 @@ function Isveren() {
                   </li>
                 ))}
               </ul>
-              <Link href="/isveren" className="group mt-7 inline-flex h-12 items-center gap-2 rounded-lg bg-fosfor px-6 font-semibold text-murekkep transition hover:bg-white">
+              <Link href="/kayit?rol=isveren" className="group mt-7 inline-flex h-12 items-center gap-2 rounded-lg bg-fosfor px-6 font-semibold text-murekkep transition hover:bg-white">
                 İlan yayımla <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
               </Link>
             </div>

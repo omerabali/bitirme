@@ -26,7 +26,7 @@ export function CvAnalysisPanel({ cv, analysis, onHighlight, onAccept, onUpload 
   cv: CvData;
   analysis: CvAnalysis;
   onHighlight: (finding: CvFinding) => void;
-  onAccept: (finding: CvFinding, before: string, text: string) => boolean;
+  onAccept: (finding: CvFinding, before: string, text: string) => boolean | Promise<boolean>;
   onUpload: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export function CvAnalysisPanel({ cv, analysis, onHighlight, onAccept, onUpload 
               );
             })}
           </Stagger>
-        ) : <EmptyState icon={ClipboardCheck} title="Henüz bulgu yok" text="Örnek analizi görmek için bir dosya seç." action={<Button onClick={onUpload}>CV yükle</Button>} />}
+        ) : <EmptyState icon={ClipboardCheck} title="Henüz bulgu yok" text="Analiz sonraki sürümde açılacak." action={<Button onClick={onUpload}>PDF yükle</Button>} />}
       </SectionCard>
     </div>
   );

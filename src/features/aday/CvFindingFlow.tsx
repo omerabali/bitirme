@@ -11,7 +11,8 @@ type Props = {
   question?: string;
   exampleAnswer?: string;
   suggested?: string;
-  onAccept: (text: string) => boolean;
+  /** Kabul: yeni sürüm kaydedilirse true (sunucu işlemi olabilir) */
+  onAccept: (text: string) => boolean | Promise<boolean>;
   onRetry?: () => void;
   acceptedMessage: string;
 };
@@ -20,6 +21,7 @@ export function CvFindingFlow({ before, question, exampleAnswer, suggested, onAc
   const reduce = useReducedMotion();
   const [answer, setAnswer] = useState("");
   const [savingError, setSavingError] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [step, setStep] = useState<"ask" | "fix" | "accepted" | "skipped">(question ? "ask" : "fix");
   const cleaned = answer.trim().replace(/\s+/g, " ");
   const sentence = cleaned ? cleaned[0].toLocaleUpperCase("tr-TR") + cleaned.slice(1) : "";
@@ -59,7 +61,13 @@ export function CvFindingFlow({ before, question, exampleAnswer, suggested, onAc
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => { if (onAccept(proposal)) setStep("accepted"); else setSavingError(true); }}>Kabul et</Button>
+                <Button disabled={saving} aria-busy={saving} onClick={async () => {
+                  setSaving(true);
+                  setSavingError(false);
+                  const accepted = await onAccept(proposal);
+                  setSaving(false);
+                  if (accepted) setStep("accepted"); else setSavingError(true);
+                }}>{saving ? "Kaydediliyor…" : "Kabul et"}</Button>
                 <Button variant="ikincil" onClick={() => setStep("skipped")}>Atla</Button>
                 {question && <Button variant="sade" onClick={() => setStep("ask")}>Cevabı düzenle</Button>}
               </div>
@@ -67,7 +75,7 @@ export function CvFindingFlow({ before, question, exampleAnswer, suggested, onAc
           )}
           {step === "fix" && savingError && (
             <div role="alert" className="rounded-lg border border-eksik p-3 text-sm text-eksik">
-              Kayıt güncellendi veya ilan kapandı. Öneriyi yeniden açıp geçerli bilgileri kontrol et.
+              Öneri kaydedilemedi: CV başka bir yerde güncellenmiş veya ilan kapanmış olabilir. Öneriyi yeniden açıp tekrar dene.
               {onRetry && <Button variant="sade" onClick={onRetry}>Öneriye dön</Button>}
             </div>
           )}

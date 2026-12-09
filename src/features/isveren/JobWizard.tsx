@@ -3,14 +3,15 @@
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Plus, Sparkles, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DUR, EASE, ProgressBar } from "@/components/motion";
-import { Badge, Button, Card, Chip, Field, Mono, inputCls } from "@/components/ui";
-import { type JobDraft, createJob, sampleJobDraft, setJobStatus, updateJob } from "@/lib/actions";
+import { Badge, Button, Card, Chip, Field, Mono, Notice, inputCls } from "@/components/ui";
+import { SAMPLE_EMPLOYER_JOB } from "@/data/seed";
 import { WORK_MODE, WORK_TYPE, fmtDate } from "@/lib/labels";
-import { update, useDemo } from "@/lib/store";
-import type { Job, WorkMode, WorkType } from "@/lib/types";
-import { useEmployerState } from "./EmployerStateContext";
+import type { Job, JobDraft, WorkMode, WorkType } from "@/lib/types";
+import { createJob, updateJob } from "./sunucu";
+
+const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
 
 const STEPS = [
   { id: 1, title: "Temel bilgiler" },
@@ -113,16 +114,17 @@ function ListEditor({
   );
 }
 
-export function JobWizard({ editing }: { editing?: Job }) {
+export function JobWizard({ editing, companyName, applicationCount = 0 }: { editing?: Job; companyName: string; applicationCount?: number }) {
   const router = useRouter();
   const reduce = useReducedMotion();
-  const { state } = useDemo();
-  const { companyProfile } = useEmployerState();
-  const company = state.companies.find((c) => c.id === state.employerCompanyId);
+  const draftKey = `proofcv-ilan-taslak:${editing?.id ?? "yeni"}`;
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState<"taslak" | "yayinda" | null>(null);
+  const [restored, setRestored] = useState(false);
+  const requestId = useRef<string | null>(null);
 
   const [draft, setDraft] = useState<JobDraft>(() =>
     editing
@@ -140,18 +142,49 @@ export function JobWizard({ editing }: { editing?: Job }) {
       : emptyDraft,
   );
 
+  // Sihirbaz taslağı tarayıcıda tutulur; sayfa kapansa da geri yüklenir
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (raw) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- tarayıcı taslağı yalnızca istemcide okunabilir
+        setDraft(JSON.parse(raw) as JobDraft);
+        setRestored(true);
+      }
+    } catch {
+      /* bozuk taslak yok sayılır */
+    }
+  }, [draftKey]);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+    } catch {
+      /* kota */
+    }
+    requestId.current = null;
+  }, [draft, draftKey]);
+
   const cleanTasks = draft.tasks.map((t) => t.trim()).filter(Boolean);
   const cleanRequirements = draft.requirements.map((r) => r.trim()).filter(Boolean);
   const cleanPreferred = draft.preferred.map((p) => p.trim()).filter(Boolean);
 
   const fillSample = () => {
-    const sample = sampleJobDraft();
+    const s = SAMPLE_EMPLOYER_JOB;
     setDraft({
-      ...sample,
-      deadline: sample.deadline ?? "",
+      title: s.title, sector: s.sector, city: s.city, workType: s.workType, workMode: s.workMode,
+      tasks: [...s.tasks], requirements: [...s.requirements], preferred: [...s.preferred],
+      deadline: s.deadline && s.deadline >= today() ? s.deadline : "",
     });
     setError(null);
   };
+  const changedAfterApplications =
+    !!editing && applicationCount > 0 &&
+    (JSON.stringify(cleanTasks) !== JSON.stringify(editing.tasks) || JSON.stringify(cleanRequirements) !== JSON.stringify(editing.requirements));
 
   const goToStep = (next: 1 | 2 | 3) => {
     setError(null);
@@ -164,12 +197,17 @@ export function JobWizard({ editing }: { editing?: Job }) {
         setError("Önizlemeye geçmek için en az bir görev ve bir zorunlu şart ekleyin.");
         return;
       }
+      if (next === 3 && draft.deadline && draft.deadline < today()) {
+        setError("Son başvuru tarihi bugünden önce olamaz.");
+        return;
+      }
     }
     setDirection(next > step ? 1 : -1);
     setStep(next);
   };
 
-  const handleSave = (publish: boolean) => {
+  const handleSave = async (publish: boolean) => {
+    setError(null);
     const payload: JobDraft = {
       ...draft,
       title: draft.title.trim(),
@@ -181,15 +219,25 @@ export function JobWizard({ editing }: { editing?: Job }) {
       deadline: draft.deadline || undefined,
     };
 
-    if (editing) {
-      update((s) => {
-        const updated = updateJob(s, editing.id, payload);
-        return publish ? setJobStatus(updated, editing.id, "yayinda") : updated;
-      });
-    } else {
-      update((s) => createJob(s, payload, publish ? "yayinda" : "taslak").state);
+    const status = publish ? "yayinda" : editing && editing.status !== "taslak" ? editing.status : "taslak";
+    setSaving(publish ? "yayinda" : "taslak");
+    requestId.current ??= crypto.randomUUID();
+    try {
+      const r = editing
+        ? await updateJob(editing.id, payload, publish ? "yayinda" : undefined)
+        : await createJob(payload, status === "yayinda" ? "yayinda" : "taslak", requestId.current);
+      if (!r.ok) {
+        setError(r.error);
+        requestId.current = null;
+        return;
+      }
+      localStorage.removeItem(draftKey);
+      router.push(`/isveren/ilanlar?kaydedildi=${publish ? "yayinda" : "taslak"}`);
+    } catch {
+      setError("Bağlantı kesildi. Girdiklerin bu tarayıcıda duruyor; tekrar dene, ilan iki kez oluşmaz.");
+    } finally {
+      setSaving(null);
     }
-    router.push("/isveren/ilanlar");
   };
 
   const progress = Math.round((step / 3) * 100);
@@ -236,6 +284,12 @@ export function JobWizard({ editing }: { editing?: Job }) {
         </div>
       </div>
 
+      {restored && (
+        <Notice tone="uyari">
+          Kaydetmediğin bir taslak geri yüklendi.{" "}
+          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => { localStorage.removeItem(draftKey); window.location.reload(); }}>Taslağı sil</button>
+        </Notice>
+      )}
       {error && (
         <div
           role="alert"
@@ -261,7 +315,7 @@ export function JobWizard({ editing }: { editing?: Job }) {
                   <Mono>Adım 1 / 3</Mono>
                   <h2 className="font-display text-lg font-bold">Temel bilgiler</h2>
                 </div>
-                <Badge tone="petrol">{companyProfile.name || company?.name}</Badge>
+                <Badge tone="petrol">{companyName}</Badge>
               </div>
 
               <Field label="Pozisyon adı *">
@@ -364,9 +418,10 @@ export function JobWizard({ editing }: { editing?: Job }) {
                 onChange={(preferred) => setDraft({ ...draft, preferred })}
               />
 
-              <Field label="Son başvuru tarihi" hint="İsteğe bağlı">
+              <Field label="Son başvuru tarihi" hint="İsteğe bağlı · bugünden önce olamaz">
                 <input
                   type="date"
+                  min={today()}
                   className={inputCls}
                   value={draft.deadline ?? ""}
                   onChange={(e) => setDraft({ ...draft, deadline: e.target.value })}
@@ -405,7 +460,7 @@ export function JobWizard({ editing }: { editing?: Job }) {
                 <div>
                   <h2 className="font-display text-2xl font-bold text-murekkep">{draft.title}</h2>
                   <p className="mt-1 text-sm text-soluk">
-                    {companyProfile.name || company?.name} · {draft.city} · {WORK_TYPE[draft.workType]} ·{" "}
+                    {companyName} · {draft.city} · {WORK_TYPE[draft.workType]} ·{" "}
                     {WORK_MODE[draft.workMode]}
                     {draft.deadline ? ` · Son başvuru ${fmtDate(draft.deadline)}` : ""}
                   </p>
@@ -445,18 +500,32 @@ export function JobWizard({ editing }: { editing?: Job }) {
                 </p>
               </Card>
 
+              {changedAfterApplications && (
+                <Notice tone="uyari">
+                  Bu ilana {applicationCount} kişi başvurdu ve ilanın eski hâlini gördü. Başvurular, başvuru anındaki görev ve şartları saklamaya devam eder.
+                </Notice>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 <Button type="button" variant="ikincil" onClick={() => goToStep(2)}>
                   <ArrowLeft size={16} aria-hidden />
                   Düzenlemeye dön
                 </Button>
                 <div className="ml-auto flex flex-wrap gap-2">
-                  <Button type="button" variant="ikincil" onClick={() => handleSave(false)}>
-                    Taslak olarak kaydet
-                  </Button>
-                  <Button type="button" onClick={() => handleSave(true)}>
-                    Yayımla
-                  </Button>
+                  {(!editing || editing.status === "taslak") && (
+                    <Button type="button" variant="ikincil" disabled={!!saving} aria-busy={saving === "taslak"} onClick={() => handleSave(false)}>
+                      {saving === "taslak" ? "Kaydediliyor…" : "Taslak olarak kaydet"}
+                    </Button>
+                  )}
+                  {editing && editing.status !== "taslak" && (
+                    <Button type="button" variant={editing.status === "yayinda" ? "birincil" : "ikincil"} disabled={!!saving} onClick={() => handleSave(false)}>
+                      {saving === "taslak" ? "Kaydediliyor…" : "Değişiklikleri kaydet"}
+                    </Button>
+                  )}
+                  {(!editing || editing.status !== "yayinda") && (
+                    <Button type="button" disabled={!!saving} aria-busy={saving === "yayinda"} onClick={() => handleSave(true)}>
+                      {saving === "yayinda" ? "Yayımlanıyor…" : editing?.status === "kapali" ? "Yeniden yayımla" : "Yayımla"}
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>

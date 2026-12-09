@@ -37,18 +37,37 @@ export function Badge({ tone = "notr", children }: { tone?: Tone; children: Reac
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-soluk">{hint}</span>}
+      {error ? (
+        <span role="alert" className="mt-1 block text-xs font-medium text-eksik">{error}</span>
+      ) : (
+        hint && <span className="mt-1 block text-xs text-soluk">{hint}</span>
+      )}
     </label>
   );
 }
 
+/** Bilgi, uyarı ve hata kutusu. Hata metni ne olduğunu ve ne yapılacağını söyler; özür dilemez. */
+export function Notice({ tone = "bilgi", children, className = "" }: { tone?: "bilgi" | "uyari" | "hata" | "basari"; children: ReactNode; className?: string }) {
+  const cls = {
+    bilgi: "border-petrol-cizgi bg-petrol-acik text-petrol",
+    uyari: "border-fosfor-cizgi bg-fosfor-acik text-murekkep",
+    hata: "border-eksik-cizgi bg-eksik-acik text-eksik",
+    basari: "border-uyum-cizgi bg-uyum-acik text-uyum",
+  }[tone];
+  return (
+    <div role={tone === "hata" ? "alert" : "status"} className={`rounded-lg border px-3.5 py-2.5 text-sm font-medium ${cls} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
 export const inputCls =
-  "w-full rounded-lg border border-cizgi bg-yuzey px-3 py-2.5 text-sm placeholder:text-soluk/70 focus:border-petrol focus:outline-none";
+  "w-full rounded-lg border border-cizgi bg-yuzey px-3 py-2.5 text-sm placeholder:text-soluk/70 focus:border-petrol focus:outline-none aria-[invalid=true]:border-eksik";
 
 export function Chip({ on, ...p }: ComponentProps<"button"> & { on: boolean }) {
   return (

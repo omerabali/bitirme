@@ -1,6 +1,6 @@
 // İlk prototip eşleştirmesi: tercihlere göre filtrele, anahtar kelimeyle sırala, gerekçe üret.
 // Gerçek üründe sıralama pgvector ile anlamsal karşılaştırmaya geçecek; arayüz bu çıktı tipini kullanmaya devam eder.
-import type { CandidateProfile, CvData, Job, MatchResult } from "./types";
+import type { CvContent, Job, MatchPreferences, MatchResult } from "./types";
 
 const STOP = new Set([
   "ve", "ile", "veya", "bir", "bu", "için", "olarak", "en", "az", "de", "da", "olmak", "olan", "gibi",
@@ -29,7 +29,7 @@ function overlap(a: string[], b: Set<string>): number {
   return n;
 }
 
-export function filterJobs(jobs: Job[], profile: CandidateProfile): Job[] {
+export function filterJobs(jobs: Job[], profile: MatchPreferences): Job[] {
   const city = profile.city.trim().toLocaleLowerCase("tr-TR");
   return jobs.filter((j) => {
     if (j.status !== "yayinda") return false;
@@ -39,7 +39,7 @@ export function filterJobs(jobs: Job[], profile: CandidateProfile): Job[] {
   });
 }
 
-function cvLines(cv: CvData): string[] {
+function cvLines(cv: CvContent): string[] {
   return [
     cv.summary,
     ...cv.experience.flatMap((e) => [e.title, ...e.bullets]),
@@ -49,7 +49,17 @@ function cvLines(cv: CvData): string[] {
   ].filter(Boolean);
 }
 
-export function scoreJob(job: Job, profile: CandidateProfile, cv: CvData): MatchResult {
+/** Zorunlu şart, CV'de şartla en az 2 ortak kök içeren bir satır varsa "CV’de var" (kanıt satırıyla) */
+export function checkRequirements(requirements: string[], cv: CvContent): MatchResult["requirements"] {
+  const lines = cvLines(cv);
+  return requirements.map((text) => {
+    const rt = new Set(tokens(text));
+    const ev = lines.find((l) => overlap(tokens(l), rt) >= 2);
+    return ev ? { text, state: "cv-de-var" as const, evidence: ev } : { text, state: "bilgi-eksik" as const };
+  });
+}
+
+export function scoreJob(job: Job, profile: MatchPreferences, cv: CvContent): MatchResult {
   const lines = cvLines(cv);
   const cvTok = new Set(lines.flatMap(tokens));
   const roleTok = tokens(profile.targetRole);
@@ -77,16 +87,12 @@ export function scoreJob(job: Job, profile: CandidateProfile, cv: CvData): Match
   }
   if (best) reasons.push(`CV’ndeki “${best.line}” maddesi ilan görevlerinden biriyle örtüşüyor.`);
 
-  const requirements = job.requirements.map((text) => {
-    const rt = new Set(tokens(text));
-    const ev = lines.find((l) => overlap(tokens(l), rt) >= 2);
-    return ev ? { text, state: "cv-de-var" as const, evidence: ev } : { text, state: "bilgi-eksik" as const };
-  });
+  const requirements = checkRequirements(job.requirements, cv);
 
   return { jobId: job.id, score, reasons, requirements };
 }
 
-export function runMatch(jobs: Job[], profile: CandidateProfile, cv: CvData): MatchResult[] {
+export function runMatch(jobs: Job[], profile: MatchPreferences, cv: CvContent): MatchResult[] {
   return filterJobs(jobs, profile)
     .map((j) => scoreJob(j, profile, cv))
     .sort((a, b) => b.score - a.score);

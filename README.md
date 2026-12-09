@@ -2,34 +2,29 @@
 
 Staj ve ilk iş arayanlar için iki taraflı CV ve ilan platformu. Aday CV'sini hazırlar, analiz ve iyileştirme alır, ona uyan ilanları görür, ilana özel CV sürümü hazırlar ve başvurularını takip eder. İşveren ücretsiz ilan yayımlar ve başvuruları kendi panelinden yönetir. İlk pazar Türkiye, arayüz Türkçe, her meslek için çalışır (demo örneği: Ankara ebelik stajı).
 
-> Şu anki sürüm **7 Aralık 2026 ön prototipidir**. Veriler tarayıcıda (localStorage) tutulur; gerçek veritabanı, OpenAI, ödeme ve dış ilan kaynağı bağlı değildir. Ekrandaki tüm kişi, kurum ve ilanlar örnektir.
+> Şu anki kod **v0.2 (25 Aralık) gerçek veri sürümüdür**: gerçek hesaplar, Supabase PostgreSQL, satır düzeyinde güvenlik, kalıcı CV sürümleri, platform içi başvuru ve işveren paneli. CV analizi, Ask/Fix AI ve ödeme bu sürümde “Örnek” rozetiyle kalır. Örnek kurum ve ilanların adı “(örnek)” etiketlidir.
 
 ## Çalıştırma
 
-Gereken: Node.js 22 veya üstü.
+Gereken: Node.js 22.18 veya üstü ve ortak Supabase projesinin bağlantı bilgileri.
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-```
+1. Kurulum adımları: [supabase/README.md](supabase/README.md). Proje bir kez kurulur; anahtarları Ömer paylaşır.
+2. `.env.example` dosyasını `.env.local` olarak kopyala ve iki değeri doldur (proje adresi ve publishable anahtar).
+3. Bağımlılıkları kur ve geliştirme modunda başlat; uygulama `http://localhost:3000` adresinde açılır. Sunumda üretim derlemesi kullanılır.
 
-Sunumda daha hızlı ve kararlı açılış için:
+Komutlar (package.json): `dev`, `build`, `start`, `lint`, `test` (birim testleri), `test:yetki` (Y1–Y20 yetki senaryoları, Supabase projesine karşı), `test:e2e` (U1–U12 tarayıcı senaryosu; uygulama açıkken), `db:seed` (seed.sql'i yeniden üretir).
 
-```bash
-npm run build
-npm start          # http://localhost:3000
-```
+## Sunum akışı (25 Aralık)
 
-Diğer komutlar: `npm test` (ortak mantık testleri), `npm run lint`.
+Üç ayrı tarayıcı profili: İşveren, Aday 1, Aday 2. Ayrıntılı senaryo: [docs/04 · 8.1](docs/04-surum-25-aralik.md).
 
-## Sunum akışı (7 Aralık)
-
-1. Sunumdan önce tarayıcıda F12 → Application → Local Storage → `proofcv-demo-v1` kaydını silip sayfayı yenile. Gizli pencere de aynı işi görür.
-2. Aynı tarayıcıda iki sekme aç: biri aday (`/`), biri işveren (`/isveren`). Veriler sekmeler arasında anında paylaşılır.
-3. Aday: **Başla → Devam et → Ebe, Ankara, Staj → Ücretsiz devam et → Eşleştirmeyi çalıştır**.
-4. İşveren: **Yeni ilan → Örnek ilanı doldur → Önizle → Yayımla**.
-5. Aday: "1 yeni ilan tercihlerine uyuyor" uyarısı → **Eşleştirmeyi yenile** → Ankara ebelik stajı gerekçesiyle ilk sırada → **Kaydet**.
-6. İlanı aç → **Başvuru hazırla** örnek akışı (Ask AI → Fix AI → Kabul et). Plan kartında kalan hak görünür. Sayfayı yenile, kayıt durur.
+1. İşveren: kayıt → kurum profili → **Yeni ilan → Örnek ilanı doldur → Yayımla**.
+2. Aday 1: kayıt → kısa sorular (Ebe, Ankara, Staj) → Ücretsiz plan → **Eşleştirmeyi çalıştır** (hak 3 → 2).
+3. Aday 1: **CV Stüdyosu → CV oluştur → Kaydet** (sürüm 1) → PDF yükle.
+4. Aday 1: ilanı aç → **Başvur → sürüm 1**.
+5. İşveren: Başvurular → aday → gönderilen sürüm 1 → **Mülakat** + tarih + not.
+6. Aday 1: Başvurularım’da “Mülakat”; CV’yi düzenle → sürüm 2; işveren hâlâ sürüm 1’i görür.
+7. Aday 2: giriş → Aday 1’in hiçbir verisi görünmez.
 
 ## Kim nereye yazar
 
@@ -39,10 +34,12 @@ Diğer komutlar: `npm test` (ortak mantık testleri), `npm run lint`.
 | Kişi 2 — Aday paneli | `src/app/aday/`, `src/features/aday/`, `src/mocks/aday.ts` |
 | Kişi 3 — İşveren paneli | `src/app/isveren/`, `src/features/isveren/`, `src/mocks/isveren.ts` |
 
-**Ortak dosyalar** (yalnızca Ömer değiştirir): `src/lib/` (tipler, veri deposu, işlemler, eşleştirme), `src/data/seed.ts` (ilanlar, şirketler, örnek CV), `src/components/` (ortak arayüz), `src/app/globals.css`, `src/app/layout.tsx`, `package.json`.
+**Ortak dosyalar** (yalnızca Ömer değiştirir): `supabase/` (migration, RLS, seed), `src/lib/` (tipler, dönüştürücüler, oturum, ortak sunucu işlemleri, eşleştirme), `src/proxy.ts`, `src/data/seed.ts`, `src/components/` (ortak arayüz), `src/app/globals.css`, `src/app/layout.tsx`, `package.json`.
 
-Plan ve takvim: [docs/PLAN.md](docs/PLAN.md) · Herkesin yapay zekâ promptu: [docs/promptlar/](docs/promptlar/) · Çalışma kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
+Panel klasörlerinde veri iki dosyadan geçer: `veri.ts` (okuma, yalnızca sunucuda) ve `sunucu.ts` (yazma, sunucu işlemleri).
+
+Proje belgeleri: [docs/00-baslangic.md](docs/00-baslangic.md) (buradan başlayın) · 7 Aralık planı: [docs/PLAN.md](docs/PLAN.md) · Herkesin yapay zekâ promptu: [docs/promptlar/](docs/promptlar/) · Çalışma kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Sonraki adımlar
 
-Supabase (PostgreSQL, Auth, pgvector), CV yükleme ve parçalama, Ask AI ve Fix AI (OpenAI), ilana özel belge ve PDF, plan ve ödeme deneme ortamı. Aylık sıra proje ana dokümanında.
+v0.3 PDF’ten CV okuma (Python servisi), v0.4 CV analizi ve Ask/Fix AI, v0.5 anlamsal eşleştirme ve ilana özel belge, v0.9 ödeme ve yayın. Ayrıntı: [docs/05](docs/05-yol-haritasi-mayis-2027.md).
