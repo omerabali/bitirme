@@ -98,8 +98,9 @@ export function ScoreRing({ value, size = 96, stroke = 9, label }: { value: numb
           strokeLinecap="round"
           strokeDasharray={c}
           initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - value / 100) }}
-          transition={{ duration: 1, ease: EASE }}
+          whileInView={{ strokeDashoffset: c * (1 - value / 100) }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 1.1, ease: EASE }}
         />
       </svg>
       <div className="absolute text-center">

@@ -1,8 +1,8 @@
 "use client";
 // Açılış sayfasında ürünü gösteren mini ekranlar. Hepsi örnek veridir.
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from "motion/react";
 import { Briefcase, Check, FileText, HelpCircle, LayoutDashboard, Send, Settings, Sparkles } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/kit";
 import { EASE, ScoreRing } from "@/components/motion";
 import { Logo } from "@/components/ui";
@@ -34,6 +34,46 @@ function Reveal({ delay = 0, children, className = "" }: { delay?: number; child
     >
       {children}
     </motion.div>
+  );
+}
+
+/** Rozet "pop": küçükten gelip yerine oturur (kutlama anları için, kısa ve tek sefer) */
+export function Pop({ delay = 0, children, className = "" }: { delay?: number; children: ReactNode; className?: string }) {
+  return (
+    <motion.span
+      className={`inline-block ${className}`}
+      initial={{ opacity: 0, scale: 0.6 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.5 }}
+      transition={{ type: "spring", stiffness: 420, damping: 18, delay }}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+/** Görünür olduktan sonra adım adım ilerleyen sahne sayacı: 0, 1, 2… (son adımda durur) */
+export function useSahne(adimlar: number[], once = true) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once, amount: 0.4 });
+  const [adim, setAdim] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    const t = adimlar.map((ms, i) => setTimeout(() => setAdim(i + 1), ms));
+    return () => t.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView]);
+  return { ref, adim };
+}
+
+/** "Yazıyor…" üç nokta */
+export function Yaziyor({ className = "" }: { className?: string }) {
+  return (
+    <span className={`yaziyor inline-flex items-center gap-1 ${className}`} aria-label="Yazıyor">
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+    </span>
   );
 }
 
@@ -155,31 +195,45 @@ export function MiniAnaliz() {
 
 /** Adım 2: Ask AI → Fix AI */
 export function MiniSoru() {
+  const { ref, adim } = useSahne([500, 1300, 1900]);
   return (
-    <div className="space-y-3 p-6 text-[13.5px]">
+    <div ref={ref} className="min-h-[300px] space-y-3 p-6 text-[13.5px]">
       <Reveal className="flex gap-2.5">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-petrol text-white">
           <HelpCircle size={16} aria-hidden />
         </span>
         <p className="rounded-2xl rounded-tl-sm bg-kagit px-4 py-2.5">Muhasebe stajında hangi kayıt işlemlerini yaptın?</p>
       </Reveal>
-      <Reveal delay={0.35} className="flex justify-end">
-        <p className="max-w-[80%] rounded-2xl rounded-tr-sm bg-petrol px-4 py-2.5 text-white">Fatura ve fiş kayıtlarını programa girdim, KDV beyannamesi hazırlığına destek oldum.</p>
-      </Reveal>
-      <Reveal delay={0.7}>
-        <div className="rounded-xl border border-cizgi p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-soluk">Önceki</p>
-          <p className="text-soluk line-through decoration-eksik/60">Muhasebe işlemlerine yardımcı oldum</p>
-          <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-petrol">Önerilen</p>
-          <p>
-            <span className="fosfor">Fatura ve fiş kayıtlarını muhasebe programına girdim</span>, KDV beyannamesi hazırlığına destek oldum
-          </p>
-          <div className="mt-3 flex gap-2">
-            <span className="rounded-lg bg-petrol px-3 py-1.5 text-[12px] font-semibold text-white">Kabul et</span>
-            <span className="rounded-lg border border-cizgi px-3 py-1.5 text-[12px] font-semibold">Atla</span>
+      <div className="flex justify-end">
+        <AnimatePresence mode="wait" initial={false}>
+          {adim === 1 && (
+            <motion.p key="y" exit={{ opacity: 0 }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl rounded-tr-sm bg-petrol px-4 py-3 text-white">
+              <Yaziyor />
+            </motion.p>
+          )}
+          {adim >= 2 && (
+            <motion.p key="c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }} className="max-w-[80%] rounded-2xl rounded-tr-sm bg-petrol px-4 py-2.5 text-white">
+              Fatura ve fiş kayıtlarını programa girdim, KDV beyannamesi hazırlığına destek oldum.
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+      {adim >= 3 && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}>
+          <div className="rounded-xl border border-cizgi p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-soluk">Önceki</p>
+            <p className="text-soluk line-through decoration-eksik/60">Muhasebe işlemlerine yardımcı oldum</p>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-petrol">Önerilen</p>
+            <p>
+              <span className="fosfor-anim">Fatura ve fiş kayıtlarını muhasebe programına girdim</span>, KDV beyannamesi hazırlığına destek oldum
+            </p>
+            <div className="mt-3 flex gap-2">
+              <span className="rounded-lg bg-petrol px-3 py-1.5 text-[12px] font-semibold text-white">Kabul et</span>
+              <span className="rounded-lg border border-cizgi px-3 py-1.5 text-[12px] font-semibold">Atla</span>
+            </div>
           </div>
-        </div>
-      </Reveal>
+        </motion.div>
+      )}
     </div>
   );
 }
@@ -195,16 +249,19 @@ export function MiniIlan() {
           <p className="text-[13px] text-soluk">Çankaya Eğitim Kurumları (örnek) · Ankara · Staj</p>
         </div>
       </div>
-      <div className="mt-4 space-y-2 text-[13px]">
+      <div className="relative mt-4 space-y-2 text-[13px]">
+        <span aria-hidden className="tarama" />
         {[
           ["Okul öncesi öğretmenliği öğrencisi olmak", true],
           ["Sınıf içi etkinlik deneyimi", true],
           ["Drama veya müzik etkinliği deneyimi", false],
         ].map(([t, ok], i) => (
           <Reveal key={String(t)} delay={0.15 * i} className="flex items-start gap-2">
-            <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${ok ? "bg-uyum-acik text-uyum" : "bg-eksik-acik text-eksik"}`}>
-              {ok ? <Check size={12} aria-hidden /> : "?"}
-            </span>
+            <Pop delay={0.55 + 0.45 * i} className="mt-0.5 shrink-0">
+              <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold ${ok ? "bg-uyum-acik text-uyum" : "bg-eksik-acik text-eksik"}`}>
+                {ok ? <Check size={12} aria-hidden /> : "?"}
+              </span>
+            </Pop>
             <span>
               {t}
               {!ok && <span className="block text-[12px] text-eksik">CV’nde bu bilgi yok, sana soracağız.</span>}
@@ -212,7 +269,7 @@ export function MiniIlan() {
           </Reveal>
         ))}
       </div>
-      <Reveal delay={0.5}>
+      <Reveal delay={1.9}>
         <p className="mt-4 rounded-lg bg-fosfor-acik px-3 py-2 text-[12.5px]">
           <Sparkles size={13} className="mr-1 inline text-petrol" aria-hidden />
           Ankara ve staj tercihlerine uyuyor. Pozisyon hedeflediğin “Öğretmen” ile örtüşüyor.
@@ -222,33 +279,37 @@ export function MiniIlan() {
   );
 }
 
-/** Adım 4: takip panosu */
+/** Adım 4: takip panosu. Bir başvuru, işveren mülakata çağırınca kendi sütununa geçer. */
 export function MiniTakip() {
-  const cols = [
-    ["Kaydedildi", [["Sosyal Medya Tasarım Stajı", "ProofCV"]]],
-    ["Başvuruldu", [["Junior Grafik Tasarımcı", "Portfolyo CV · sürüm 2"], ["İçerik Editörü", "Ana CV · sürüm 1"]]],
-    ["Mülakat", [["UI Tasarım Stajı", "Ana CV · sürüm 1"]]],
-  ] as const;
+  const { ref, adim } = useSahne([1400]);
+  const tasindi = adim >= 1;
+  const kart = (t: string, v: string, vurgu = false) => (
+    <motion.div layout="position" layoutId={t} transition={{ duration: 0.55, ease: EASE }} key={t}>
+      <div className={`rounded-lg border bg-yuzey p-2.5 transition-colors duration-500 ${vurgu ? "border-uyum-cizgi bg-uyum-acik" : "border-cizgi"}`}>
+        <p className="font-semibold leading-tight">{t}</p>
+        <p className="mt-1 text-[11px] text-soluk">{v}</p>
+        {vurgu && <Pop delay={0.35} className="mt-1.5"><span className="rounded-md bg-uyum px-1.5 py-0.5 text-[10.5px] font-bold text-white">Mülakat daveti</span></Pop>}
+      </div>
+    </motion.div>
+  );
+  const cols: [string, ReactNode[]][] = [
+    ["Kaydedildi", [kart("Sosyal Medya Tasarım Stajı", "Kaydedildi")]],
+    ["Başvuruldu", [...(tasindi ? [] : [kart("Junior Grafik Tasarımcı", "Portfolyo CV · sürüm 2")]), kart("İçerik Editörü", "Ana CV · sürüm 1")]],
+    ["Mülakat", [kart("UI Tasarım Stajı", "Ana CV · sürüm 1"), ...(tasindi ? [kart("Junior Grafik Tasarımcı", "Portfolyo CV · sürüm 2", true)] : [])]],
+  ];
   return (
-    <div className="grid grid-cols-3 gap-3 p-5 text-[12px]">
-      {cols.map(([h, items], ci) => (
-        <div key={h} className="rounded-xl bg-kagit p-2.5">
-          <p className="mb-2 flex items-center justify-between font-semibold text-soluk">
-            {h} <span className="rounded-full bg-yuzey px-1.5">{items.length}</span>
-          </p>
-          <div className="space-y-2">
-            {items.map(([t, v], i) => (
-              <Reveal key={t} delay={0.1 * ci + 0.12 * i}>
-                <div className="rounded-lg border border-cizgi bg-yuzey p-2.5">
-                  <p className="font-semibold leading-tight">{t}</p>
-                  <p className="mt-1 text-[11px] text-soluk">{v}</p>
-                </div>
-              </Reveal>
-            ))}
+    <LayoutGroup>
+      <div ref={ref} className="grid grid-cols-3 items-start gap-3 p-5 text-[12px]">
+        {cols.map(([h, items]) => (
+          <div key={h} className="rounded-xl bg-kagit p-2.5">
+            <p className="mb-2 flex items-center justify-between font-semibold text-soluk">
+              {h} <span className="rounded-full bg-yuzey px-1.5 tabular-nums">{items.length}</span>
+            </p>
+            <div className="space-y-2">{items}</div>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </LayoutGroup>
   );
 }
 

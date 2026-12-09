@@ -10,7 +10,7 @@ import { EASE, ScoreRing } from "@/components/motion";
 import { browserDb } from "@/lib/supabase/client";
 import { Logo } from "@/components/ui";
 import { FAQ } from "@/mocks/genel";
-import { BrowserFrame, MiniAnaliz, MiniIlan, MiniIsveren, MiniSoru, MiniTakip } from "./UrunEkranlari";
+import { BrowserFrame, MiniAnaliz, MiniIlan, MiniIsveren, MiniSoru, MiniTakip, Pop, useSahne, Yaziyor } from "./UrunEkranlari";
 
 const NAV = [
   ["#adimlar", "Nasıl çalışır"],
@@ -182,8 +182,11 @@ function UrunPenceresi() {
               key={x.n}
               onClick={() => setI(k)}
               aria-label={`${x.n}: ${x.h}`}
-              className={`h-2 rounded-full transition-all duration-300 ${k === i ? "w-6 bg-petrol" : "w-2 bg-cizgi hover:bg-soluk"}`}
-            />
+              aria-current={k === i ? "step" : undefined}
+              className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${k === i ? "w-10 bg-petrol/25" : "w-2 bg-cizgi hover:bg-soluk"}`}
+            >
+              {k === i && <span key={`${i}-${play}`} className="sure absolute inset-0 rounded-full bg-petrol" style={{ animationDuration: play && !reduce ? "4200ms" : "0ms" }} />}
+            </button>
           ))}
         </div>
       </div>
@@ -208,7 +211,7 @@ function Hero() {
         <motion.h1 {...fade(0.08)} className="mx-auto mt-6 max-w-4xl font-display text-[40px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[60px]">
           Başvuruyorsun, bekliyorsun.
           <br />
-          <Vurgu>Cevap gelmiyor.</Vurgu>
+          <span className="vurgu-ciz rounded-md px-1.5 [box-decoration-break:clone]">Cevap gelmiyor.</span>
         </motion.h1>
         <motion.p {...fade(0.16)} className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-soluk">
           ProofCV CV’ni güçlendirir, sana uyan ilanları bulur ve başvuru belgelerini her ilana göre uyarlar. Yazmadığın hiçbir şeyi eklemez.
@@ -216,7 +219,7 @@ function Hero() {
         <motion.div {...fade(0.24)} className="mt-8">
           <Link
             href="/kayit"
-            className="group inline-flex h-14 items-center gap-2 rounded-lg bg-petrol px-8 text-lg font-semibold text-white shadow-[0_12px_30px_-12px_rgba(31,78,95,.8)] transition hover:-translate-y-0.5 hover:bg-petrol-koyu"
+            className="parilti group inline-flex h-14 items-center gap-2 rounded-lg bg-petrol px-8 text-lg font-semibold text-white shadow-[0_12px_30px_-12px_rgba(31,78,95,.8)] transition hover:-translate-y-0.5 hover:bg-petrol-koyu"
           >
             Ücretsiz başla <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
@@ -237,35 +240,70 @@ function Hero() {
 /* ---------- 4 adım: yan yana kartlar ---------- */
 
 function AdimGorsel({ k }: { k: number }) {
+  const { ref, adim } = useSahne(k === 1 ? [500, 1200, 1700] : k === 2 ? [400, 800, 1200, 1600] : [1300]);
   if (k === 0)
     return (
-      <div className="relative">
+      <div ref={ref} className="relative">
         <ScoreRing value={87} size={110} label="güçlü" />
+        <Pop delay={1.1} className="absolute -right-3 -top-1">
+          <span className="rounded-full border border-uyum-cizgi bg-uyum-acik px-2 py-0.5 text-[11px] font-bold text-uyum">↑ +23</span>
+        </Pop>
       </div>
     );
   if (k === 1)
     return (
-      <div className="w-[85%] space-y-1.5 text-[11px]">
+      <div ref={ref} className="flex h-[118px] w-[85%] flex-col justify-start gap-1.5 text-[11px]">
         <div className="rounded-xl rounded-tl-sm bg-yuzey px-3 py-2 shadow-sm">Stajında hangi kayıtları tuttun?</div>
-        <div className="ml-auto w-[85%] rounded-xl rounded-tr-sm bg-petrol px-3 py-2 text-white">Fatura kayıtlarını girdim…</div>
-        <div className="rounded-lg border border-uyum/40 bg-uyum-acik px-3 py-1.5 font-semibold text-uyum">✓ Madde güncellendi</div>
+        {adim === 1 && <div className="ml-auto rounded-xl rounded-tr-sm bg-petrol px-3 py-2.5 text-white"><Yaziyor /></div>}
+        {adim >= 2 && (
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="ml-auto w-[85%] rounded-xl rounded-tr-sm bg-petrol px-3 py-2 text-white">
+            Fatura kayıtlarını girdim…
+          </motion.div>
+        )}
+        {adim >= 3 && (
+          <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 18 }} className="rounded-lg border border-uyum/40 bg-uyum-acik px-3 py-1.5 font-semibold text-uyum">
+            ✓ Madde güncellendi
+          </motion.div>
+        )}
       </div>
     );
   if (k === 2)
     return (
-      <div className="w-[85%] rounded-xl bg-yuzey p-3 shadow-sm">
+      <div ref={ref} className="w-[85%] rounded-xl bg-yuzey p-3 shadow-sm">
         <div className="flex items-center gap-2">
           <Avatar name="Ostim Mali Müşavirlik (örnek)" size={28} />
           <p className="text-[12px] font-semibold leading-tight">Muhasebe Stajyeri</p>
         </div>
-        <span className="mt-2 inline-block rounded-md bg-fosfor px-2 py-0.5 text-[11px] font-bold">✓ 2/3 şart CV’nde</span>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {["Ankara", "Staj", "Excel"].map((t, i) => (
+            <span key={t} className={`rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold transition-colors duration-500 ${adim > i ? "border-fosfor-cizgi bg-fosfor text-murekkep" : "border-cizgi bg-kagit text-soluk"}`}>
+              {t}
+            </span>
+          ))}
+        </div>
+        {adim >= 4 && (
+          <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 16 }} className="mt-2 inline-block rounded-md bg-uyum-acik px-2 py-0.5 text-[11px] font-bold text-uyum">
+            ✓ 2/3 şart CV’nde
+          </motion.span>
+        )}
       </div>
     );
   return (
-    <div className="w-[85%] rounded-xl bg-yuzey p-3 text-[11px] shadow-sm">
+    <div ref={ref} className="w-[85%] rounded-xl bg-yuzey p-3 text-[11px] shadow-sm">
       <p className="font-semibold">Junior Grafik Tasarımcı</p>
       <p className="text-soluk">Portfolyo CV · sürüm 2</p>
-      <span className="mt-2 inline-block rounded-md bg-uyum-acik px-2 py-0.5 font-bold text-uyum">Mülakat</span>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={adim >= 1 ? "m" : "b"}
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ type: "spring", stiffness: 420, damping: 18 }}
+          className={`mt-2 inline-block rounded-md px-2 py-0.5 font-bold ${adim >= 1 ? "bg-uyum-acik text-uyum" : "bg-petrol-acik text-petrol"}`}
+        >
+          {adim >= 1 ? "Mülakat" : "Başvuruldu"}
+        </motion.span>
+      </AnimatePresence>
     </div>
   );
 }
@@ -324,6 +362,70 @@ function Bento({ etiket, h, p, gorsel, genis = false, delay = 0 }: { etiket: str
   );
 }
 
+function AsistanAkisi() {
+  const { ref, adim } = useSahne([400, 1100, 1800]);
+  const satirlar = ["Özet bölümü inceleniyor", "1 madde için soru soruldu", "✓ Önerilen madde kabul edildi"];
+  return (
+    <div ref={ref} className="min-h-[148px] space-y-2 rounded-xl border border-cizgi bg-kagit/50 p-4 text-[12.5px]">
+      {satirlar.slice(0, adim).map((t, k) => (
+        <motion.div
+          key={t}
+          initial={{ opacity: 0, x: -8 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.35, ease: EASE }}
+          className={`flex items-center gap-2 rounded-lg px-3 py-2 ${k === 2 ? "bg-uyum-acik font-semibold text-uyum" : "bg-yuzey"}`}
+        >
+          {k < 2 && <span className={`h-2 w-2 rounded-full bg-petrol ${k === adim - 1 && adim < 3 ? "animate-pulse" : ""}`} />} {t}
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+const ONERILER = [
+  ["İnsan Kaynakları Stajyeri", "Ostim Mali Müşavirlik (örnek)", "1/1"],
+  ["İşe Alım Asistanı", "Bornova Lojistik (örnek)", "2/3"],
+  ["İK ve Eğitim Stajı", "Çankaya Eğitim Kurumları (örnek)", "1/2"],
+  ["Muhasebe Stajyeri", "Ostim Mali Müşavirlik (örnek)", "2/2"],
+  ["Ebelik Stajı (Doğumhane)", "Çankaya Doğum Merkezi (örnek)", "2/3"],
+  ["Frontend Geliştirici Stajyer", "Kuzey Yazılım (örnek)", "2/2"],
+] as const;
+
+/** Sürekli yukarı kayan öneri listesi; üstüne gelince durur, "hareketi azalt"ta sabit */
+function KayanIlanlar() {
+  const satir = ([t, c, s]: (typeof ONERILER)[number], k: string) => (
+    <div key={k} className="flex items-center gap-3 rounded-xl border border-cizgi bg-yuzey p-3">
+      <Avatar name={c} size={34} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[13.5px] font-semibold">{t}</p>
+        <p className="truncate text-[12px] text-soluk">{c}</p>
+      </div>
+      <span className="rounded-md bg-uyum-acik px-2 py-0.5 text-[11px] font-bold text-uyum">✓ {s}</span>
+    </div>
+  );
+  return (
+    <div className="kayan-kap relative h-[212px] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]">
+      <div className="kayan">
+        <div className="space-y-2 pb-2">{ONERILER.map((o) => satir(o, o[0]))}</div>
+        <div aria-hidden className="space-y-2 pb-2">{ONERILER.map((o) => satir(o, o[0] + "-2"))}</div>
+      </div>
+    </div>
+  );
+}
+
+function Uyarlama() {
+  const { ref, adim } = useSahne([1500]);
+  return (
+    <div ref={ref} className="relative overflow-hidden rounded-xl border border-cizgi bg-kagit/50 p-4 text-[12.5px]">
+      {adim === 0 && <span aria-hidden className="tarama" />}
+      <p className={`transition-colors duration-500 ${adim >= 1 ? "text-soluk line-through" : ""}`}>Depo işlerinde çalıştım</p>
+      <p className="mt-2 min-h-[1.5em]">
+        {adim >= 1 && <span className="fosfor-anim">Depo stok sayımlarını ve sevkiyat kayıtlarını düzenli tuttum</span>}
+      </p>
+    </div>
+  );
+}
+
 function Ozellikler() {
   return (
     <section id="ozellikler" className="scroll-mt-24 pb-24">
@@ -357,15 +459,7 @@ function Ozellikler() {
             h="Kişisel CV asistanın"
             p="Belirsiz maddeleri sana sorarak netleştirir, sadece senin verdiğin bilgiyle yeniden yazar. Her değişikliği sen onaylarsın."
             delay={0.06}
-            gorsel={
-              <div className="space-y-2 rounded-xl border border-cizgi bg-kagit/50 p-4 text-[12.5px]">
-                {["Özet bölümü inceleniyor", "1 madde için soru soruldu", "✓ Önerilen madde kabul edildi"].map((t, k) => (
-                  <div key={t} className={`flex items-center gap-2 rounded-lg px-3 py-2 ${k === 2 ? "bg-uyum-acik font-semibold text-uyum" : "bg-yuzey"}`}>
-                    {k < 2 && <span className="h-2 w-2 rounded-full bg-petrol" />} {t}
-                  </div>
-                ))}
-              </div>
-            }
+            gorsel={<AsistanAkisi />}
           />
           <Bento
             genis
@@ -373,24 +467,7 @@ function Ozellikler() {
             h="Sana uyan ilanlar, gerekçesiyle"
             p="İlanlar şehrine, çalışma türüne ve mesleğine göre süzülür. Her ilanda hangi şartı karşıladığın ve hangisinde bilgin eksik olduğu yazar."
             delay={0.1}
-            gorsel={
-              <div className="space-y-2">
-                {[
-                  ["İnsan Kaynakları Stajyeri", "Ostim Mali Müşavirlik (örnek)", "1/1"],
-                  ["İşe Alım Asistanı", "Bornova Lojistik (örnek)", "2/3"],
-                  ["İK ve Eğitim Stajı", "Çankaya Eğitim Kurumları (örnek)", "1/2"],
-                ].map(([t, c, s]) => (
-                  <div key={t} className="flex items-center gap-3 rounded-xl border border-cizgi p-3 transition hover:border-petrol/40">
-                    <Avatar name={c} size={34} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-semibold">{t}</p>
-                      <p className="truncate text-[12px] text-soluk">{c}</p>
-                    </div>
-                    <span className="rounded-md bg-uyum-acik px-2 py-0.5 text-[11px] font-bold text-uyum">✓ {s}</span>
-                  </div>
-                ))}
-              </div>
-            }
+            gorsel={<KayanIlanlar />}
           />
           <Bento
             genis
@@ -405,12 +482,7 @@ function Ozellikler() {
             h="CV’ni ilana göre uyarla"
             p="İlanla ilgili deneyimlerin öne çıkar; değişiklikler yalnızca ilgili bölümlere uygulanır ve ana CV’n değişmez."
             delay={0.14}
-            gorsel={
-              <div className="rounded-xl border border-cizgi bg-kagit/50 p-4 text-[12.5px]">
-                <p className="text-soluk line-through">Depo işlerinde çalıştım</p>
-                <p className="mt-2"><span className="fosfor">Depo stok sayımlarını ve sevkiyat kayıtlarını düzenli tuttum</span></p>
-              </div>
-            }
+            gorsel={<Uyarlama />}
           />
           <Bento
             etiket="Ön yazı"
@@ -421,7 +493,14 @@ function Ozellikler() {
               <div className="space-y-2 rounded-xl border border-cizgi bg-kagit/50 p-4">
                 <p className="text-[12.5px] font-semibold">Sayın işe alım ekibi,</p>
                 {[100, 92, 96, 60].map((w, k) => (
-                  <div key={k} className="h-2 rounded-full bg-cizgi" style={{ width: `${w}%` }} />
+                  <motion.div
+                    key={k}
+                    className="h-2 rounded-full bg-cizgi"
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${w}%` }}
+                    viewport={{ once: true, amount: 0.6 }}
+                    transition={{ duration: 0.7, ease: EASE, delay: 0.3 + k * 0.35 }}
+                  />
                 ))}
               </div>
             }

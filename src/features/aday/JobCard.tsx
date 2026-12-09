@@ -58,7 +58,7 @@ export function JobCard({ job, match, tracking, details = false }: { job: Job; m
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1 text-sm text-soluk"><MapPin size={16} aria-hidden />{job.city}</span>
         <Badge>{WORK_TYPE[job.workType]}</Badge><Badge>{WORK_MODE[job.workMode]}</Badge><Badge>{job.sector}</Badge>
-        {match && !closed && <Badge tone="fosfor">Eşleşme</Badge>}
+        {match && !closed && <Badge tone="fosfor">{match.requirements.length ? `${match.requirements.filter((r) => r.state === "cv-de-var").length}/${match.requirements.length} şart CV’nde` : "Eşleşme"}</Badge>}
         {tracking?.applicationId && <Badge tone="uyum">Başvurdun</Badge>}
         {closed && <Badge tone="eksik">Kapandı</Badge>}
         {job.deadline && !closed && <span className="text-xs text-soluk">Son başvuru {fmtDate(job.deadline)}</span>}
