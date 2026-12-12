@@ -1,0 +1,195 @@
+.alan {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.sahne {
+  position: relative;
+  aspect-ratio: 520 / 440;
+  --tilt: rotateX(-7deg) rotateY(10deg) rotateZ(-6deg);
+  --golge: color-mix(in srgb, var(--color-murekkep) 17%, transparent);
+}
+
+.zemin, .sayfa {
+  position: absolute;
+  left: 15cqw;
+  top: 7.88cqw;
+  width: 53.08cqw;
+  height: 68.85cqw;
+  transform: var(--tilt);
+}
+
+.zemin {
+  background: var(--color-petrol);
+  border-radius: 2.2cqw;
+  box-shadow: 0 1cqw var(--color-petrol-koyu), 0 5cqw 7cqw -2cqw var(--golge);
+}
+
+.zemin::before, .zemin::after {
+  content: "";
+  position: absolute;
+  inset: 3cqw 2.3cqw;
+  border-radius: .8cqw;
+  background: var(--color-yuzey);
+}
+
+.zemin::after {
+  inset: .65cqw 17cqw auto;
+  height: 6cqw;
+  border: .8cqw solid var(--color-soluk);
+  background: var(--color-cizgi);
+}
+
+.sayfa {
+  padding: 10cqw 7cqw 0;
+  font-size: 3cqw;
+  line-height: 1.25;
+}
+
+.baslik, .kart {
+  display: flex;
+  align-items: center;
+  gap: 2.3cqw;
+}
+
+.baslik {
+  font-size: 4.6cqw;
+  border-bottom: .25cqw solid var(--color-cizgi);
+  padding-bottom: 2.6cqw;
+}
+
+.baslik p, .etiket {
+  font-size: 2.15cqw;
+}
+
+.avatar, .kart svg {
+  width: 8.5cqw;
+  height: 8.5cqw;
+  padding: 1.65cqw;
+  border-radius: 50%;
+  color: var(--color-petrol);
+  background: var(--color-petrol-acik);
+}
+
+.etiket {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  margin: 3.1cqw 0 1.4cqw;
+  color: var(--color-petrol);
+}
+
+.satirlar, .satirlar::after {
+  display: block;
+  height: 1.2cqw;
+  border-radius: 1cqw;
+  background: var(--color-cizgi);
+}
+
+.satirlar {
+  width: 90%;
+  margin: 1.8cqw 0 5cqw;
+}
+
+.satirlar::after {
+  content: "";
+  width: 70%;
+  transform: translateY(2.7cqw);
+}
+
+.vurgu {
+  position: relative;
+  display: inline-block;
+  padding: .25cqw 1cqw;
+}
+
+.vurgu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-fosfor);
+  transform: rotate(-2deg);
+  transform-origin: left;
+}
+
+.kart {
+  position: absolute;
+  right: 1cqw;
+  top: 17cqw;
+  padding: 2.6cqw 3.6cqw 2.6cqw 2.6cqw;
+  background: var(--color-yuzey);
+  border: 1px solid var(--color-cizgi);
+  border-radius: 2.7cqw;
+  box-shadow: 0 2cqw 5cqw -1cqw var(--golge);
+  font-size: 2.8cqw;
+  line-height: 1.45;
+  font-weight: 600;
+  transform: rotate(4deg);
+  --ton: var(--color-uyum);
+  --zemin: var(--color-uyum-acik);
+}
+
+.kart strong {
+  color: var(--ton);
+  display: block;
+  font-size: 3.15cqw;
+}
+
+.kart svg {
+  background: var(--zemin);
+  color: var(--ton);
+}
+
+.eksik {
+  top: 54cqw;
+  right: 4cqw;
+  transform: rotate(-3deg);
+  --ton: var(--color-eksik);
+  --zemin: var(--color-eksik-acik);
+}
+
+.bag {
+  position: absolute;
+  inset: 0;
+  stroke: var(--color-uyum);
+  stroke-width: 2.5;
+}
+
+.bag circle { fill: var(--color-uyum); }
+
+@container (max-width: 440px) {
+  .bag {
+    transform-origin: 68% 30%;
+    transform: scaleX(.6);
+  }
+}
+
+.alan canvas { visibility: hidden; }
+
+.alan[data-ready][data-scene="active"] {
+  .sahne { --tilt: var(--donus); }
+  canvas { visibility: visible; }
+  .zemin { background: transparent; box-shadow: 0 5cqw 7cqw -2cqw var(--golge); }
+  .zemin::before, .zemin::after { display: none; }
+  .bag path { stroke-dasharray: 1; animation: bagla 6s ease-in-out infinite; }
+  .vurgu::before { animation: isaret 6s ease-in-out infinite; }
+  .kart { animation: suzul 5s ease-in-out infinite; }
+  .eksik { animation-delay: -2s; }
+}
+
+@keyframes bagla {
+  0%, 75%, 100% { stroke-dashoffset: 0; }
+  85% { stroke-dashoffset: -1; }
+}
+
+@keyframes isaret {
+  0%, 74%, 100% { scale: 1 1; }
+  82%, 88% { scale: 0 1; }
+}
+
+@keyframes suzul {
+  50% { translate: 0 -1.2cqw; }
+}

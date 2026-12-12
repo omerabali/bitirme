@@ -12,6 +12,8 @@ import { Logo } from "@/components/ui";
 import { FAQ } from "@/mocks/genel";
 import { BrowserFrame, MiniAnaliz, MiniIlan, MiniIsveren, MiniSoru, MiniTakip, Pop, useSahne, Yaziyor } from "./UrunEkranlari";
 
+import { HeroBelge } from "./hero3d/HeroBelge";
+
 const NAV = [
   ["#adimlar", "Nasıl çalışır"],
   ["#ozellikler", "Özellikler"],
@@ -196,34 +198,23 @@ function UrunPenceresi() {
 
 function Hero() {
   const reduce = useReducedMotion();
-  const fade = (d: number) => (reduce ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: EASE, delay: d } });
   return (
     <section className="relative">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[720px] bg-[radial-gradient(1000px_520px_at_80%_0%,rgba(255,225,90,.32),transparent_65%)]" />
-      <div className={`${W} pt-14 text-center sm:pt-20`}>
-        <motion.p {...fade(0)} className="inline-flex items-center gap-2 rounded-full border border-cizgi bg-yuzey px-3.5 py-1.5 text-[13px] text-soluk">
-          <span className="font-semibold text-murekkep">Her meslek için</span>
-          <span className="h-1 w-1 rounded-full bg-soluk/50" />
-          Staj ve ilk iş arayanlara
-          <span className="h-1 w-1 rounded-full bg-soluk/50" />
-          Türkçe
-        </motion.p>
-        <motion.h1 {...fade(0.08)} className="mx-auto mt-6 max-w-4xl font-display text-[40px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[60px]">
-          Başvuruyorsun, bekliyorsun.
-          <br />
-          <span className="vurgu-ciz rounded-md px-1.5 [box-decoration-break:clone]">Cevap gelmiyor.</span>
-        </motion.h1>
-        <motion.p {...fade(0.16)} className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-soluk">
-          ProofCV CV’ni güçlendirir, sana uyan ilanları bulur ve başvuru belgelerini her ilana göre uyarlar. Yazmadığın hiçbir şeyi eklemez.
-        </motion.p>
-        <motion.div {...fade(0.24)} className="mt-8">
-          <Link
-            href="/kayit"
-            className="parilti group inline-flex h-14 items-center gap-2 rounded-lg bg-petrol px-8 text-lg font-semibold text-white shadow-[0_12px_30px_-12px_rgba(31,78,95,.8)] transition hover:-translate-y-0.5 hover:bg-petrol-koyu"
-          >
+      <div className="mx-auto grid max-w-6xl items-center gap-5 px-5 pt-12 text-center sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pt-10 lg:text-left">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-petrol">Staj ve ilk iş arayanlara</p>
+          <h1 className="mt-5 font-display text-[clamp(2.35rem,5vw,3.9rem)] font-bold leading-[1.06] tracking-[-0.035em]">
+            Başvuruyorsun, bekliyorsun.<br />
+            <span className="text-petrol">Cevap gelmiyor.</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-soluk lg:mx-0">
+            İlan şartlarını CV’nle karşılaştır. Hangi şartları karşıladığını, nerede bilgi eksik olduğunu başvurmadan önce gör.
+          </p>
+          <Link href="/kayit" className="parilti group mt-7 inline-flex h-14 items-center gap-2 rounded-lg bg-petrol px-8 text-lg font-semibold text-yuzey transition hover:bg-petrol-koyu">
             Ücretsiz başla <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
-        </motion.div>
+        </div>
+        <HeroBelge />
       </div>
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 50 }}
