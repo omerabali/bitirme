@@ -12,6 +12,7 @@ import { Logo } from "@/components/ui";
 import { FAQ } from "@/mocks/genel";
 import { BrowserFrame, MiniAnaliz, MiniIlan, MiniIsveren, MiniSoru, MiniTakip, Pop, useSahne, Yaziyor } from "./UrunEkranlari";
 
+import styles from "./hero3d/belge.module.css";
 import { HeroBelge } from "./hero3d/HeroBelge";
 
 const NAV = [
@@ -193,38 +194,6 @@ function UrunPenceresi() {
         </div>
       </div>
     </BrowserFrame>
-  );
-}
-
-function Hero() {
-  const reduce = useReducedMotion();
-  return (
-    <section className="relative">
-      <div className="mx-auto grid max-w-6xl items-center gap-5 px-5 pt-12 text-center sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pt-10 lg:text-left">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-petrol">Staj ve ilk iş arayanlara</p>
-          <h1 className="mt-5 font-display text-[clamp(2.35rem,5vw,3.9rem)] font-bold leading-[1.06] tracking-[-0.035em]">
-            Başvuruyorsun, bekliyorsun.<br />
-            <span className="text-petrol">Cevap gelmiyor.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-soluk lg:mx-0">
-            İlan şartlarını CV’nle karşılaştır. Hangi şartları karşıladığını, nerede bilgi eksik olduğunu başvurmadan önce gör.
-          </p>
-          <Link href="/kayit" className="parilti group mt-7 inline-flex h-14 items-center gap-2 rounded-lg bg-petrol px-8 text-lg font-semibold text-yuzey transition hover:bg-petrol-koyu">
-            Ücretsiz başla <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
-          </Link>
-        </div>
-        <HeroBelge />
-      </div>
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
-        className={`${W} mt-14`}
-      >
-        <UrunPenceresi />
-      </motion.div>
-    </section>
   );
 }
 
@@ -661,10 +630,13 @@ function Footer() {
 
 export function Landing() {
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className={styles.sayfa}>
       <Header />
       <main>
-        <Hero />
+        <HeroBelge />
+        <section id="demo">
+          <div className={W}><UrunPenceresi /></div>
+        </section>
         <Meslekler />
         <Adimlar />
         <Ozellikler />
