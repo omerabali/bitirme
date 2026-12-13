@@ -50,32 +50,17 @@
 .ufuk::after {
   background:linear-gradient(90deg,var(--color-murekkep),transparent 65%),linear-gradient(transparent 74%,var(--color-murekkep));
 }
-.gunes {
+.manzara {
   position:absolute;
-  width:min(39vw,63vh);
-  aspect-ratio:1;
-  border-radius:50%;
-  top:48%;
-  left:73%;
-  translate:-50% -50%;
-  background:linear-gradient(160deg,var(--color-petrol-acik),transparent 79%);
-  opacity:.48;
-  box-shadow:0 0 100px color-mix(in srgb,var(--color-petrol-acik) 30%,transparent);
+  inset:-3%;
+  background:url("./ufuk.webp") 70% center/cover no-repeat;
+  translate: calc(sin(var(--yol,0) * .6) * 2%) 0;
+  animation: ufuk 23s ease-in-out infinite alternate;
 }
-.dag {
-  position:absolute;
-  width:120%;
-  left:-10%;
-  bottom:-10%;
-  height:62%;
+@keyframes ufuk {
+  from {transform:scale(1.01) translateX(-1.2%)}
+  to {transform:scale(1.09) translateX(1.2%)}
 }
-.dag path {
-  fill: color-mix(in srgb, var(--color-murekkep) var(--c),var(--color-petrol-cizgi));
-  translate: calc(sin(var(--yol,0) * .6) * var(--i) * 1%) 0;
-  animation: ak 26s ease-in-out infinite alternate;
-  animation-delay:calc(-3s * var(--i));
-}
-@keyframes ak { from { transform: translateX(-5%); } to {transform: translateX(5%);} }
 .ucak {
   position:absolute;
   width:min(44vw,66vh);
@@ -171,9 +156,9 @@
   .etiket,.kontrol a { font-size:10px; }
   .basla { margin-top:20px; padding:14px 21px; }
   .kontrol { bottom:19px; }
-  .gunes,.ucak { top:29%; left:53%; width:min(72vw,37svh); }
+  .ucak { top:29%; left:53%; width:min(72vw,37svh); }
   .film { background:radial-gradient(ellipse 85% 44% at 54% 32%,var(--color-petrol-cizgi),var(--color-petrol) 60%,var(--color-murekkep)); }
-  .dag { bottom:11%; height:48%; }
+  .manzara { bottom:24%; background-position:79% center; }
   .ufuk::after { background:linear-gradient(transparent 32%,var(--color-murekkep) 69%); }
   .sayfa main>section:not(.giris) { border-radius:22px; margin-bottom:8vh; }
 }
@@ -213,7 +198,7 @@
   .sayfa main>section:nth-child(7) :global(.md\:grid-cols-3) { grid-template-columns:1fr; }
 }
 @media(max-height:780px) and (max-width:799px) {
-  .gunes,.ucak { top:26%; }
+  .ucak { top:26%; }
   .metin h1 { font-size:clamp(40px,11vw,52px); }
   .giris { padding-bottom:82px; }
 }

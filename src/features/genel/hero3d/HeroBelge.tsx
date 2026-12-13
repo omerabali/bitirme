@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./belge.module.css";
 
 const Sahne = dynamic(() => import("./Sahne"), { ssr: false });
@@ -11,25 +11,13 @@ const Sahne = dynamic(() => import("./Sahne"), { ssr: false });
 function Ufuk() {
   return (
     <div className={styles.ufuk}>
-      <div className={styles.gunes} />
+      <div className={styles.manzara} />
       <svg className={styles.gok} viewBox="0 0 1000 540">
         {Array.from({length:80}, (_,i) =>
           <circle key={i} cx={(i*313)%1000} cy={(i*i*37)%530} r={i%3*.45+.3} opacity={.24+i%5*.12} />
         )}
         <path d="M-80 470 Q340 508 1080 40" />
         <path d="M-80 470 Q340 508 1080 40" pathLength="1" />
-      </svg>
-      <svg className={styles.dag} viewBox="0 0 1440 540" preserveAspectRatio="none">
-        {Array.from({ length: 8 }, (_, i) => {
-          const y = 100 + i * 47;
-          const d = Array.from({ length: 181 }, (_, j) => {
-            const x = j * 8;
-            const v = y + 64 * Math.sin(j * .045 + i * 1.43) + 24 * Math.cos(j * .093 + i) +
-              9 * Math.sin(j * .27 + i * 9) + 2 * Math.sin(j * 3 + i) - .0003 * (x - 720) ** 2;
-            return (j ? "L" : "M") + x + " " + Math.round(v);
-          }).join(" ");
-          return <path key={i} d={d + " V800 H0 Z"} style={{ "--c": (i * 12 + 15) + "%", "--i": i } as CSSProperties} />;
-        })}
       </svg>
     </div>
   );
