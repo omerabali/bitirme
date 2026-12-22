@@ -1,15 +1,15 @@
 "use client";
-// Açılışın ilk ekranı: CV'deki işaretli satır yola dönüşür, yol her meslekten iş yerine çıkar.
-// Resimler Higgsfield ile üretildi (gorsel/README.md). Resmin üstündeki etiketler, satır ve kart gerçek HTML'dir.
+// Açılışın ilk ekranı: gece CV'deki satır ışıldar, ışık yola dönüşür, yol her meslekten iş yerine çıkar ve gün doğar.
+// Film ve sahne GirisSahnesi'nde. Resmin üstündeki etiketler, satır ve kart gerçek HTML'dir.
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { ArrowRight, Check, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, FastForward, Moon, Pause, Play, RotateCcw, Sun } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Avatar } from "@/components/kit";
 import { EASE } from "@/components/motion";
 import styles from "./acilis.module.css";
-import { CV, MAHALLE, RH, RW, SAHNE_BOYU } from "./gorsel";
-import { GirisSahnesi } from "./GirisSahnesi";
+import { BINALAR, RH, RW } from "./gorsel";
+import { GirisSahnesi, type SahneKolu } from "./GirisSahnesi";
 import { karsilanan, MESLEKLER, type Meslek } from "./veri";
 
 /** Etiketlerin resimdeki yeri (iş yerinin çatısı) */
@@ -21,6 +21,12 @@ const YER: Record<Meslek["id"], [number, number]> = {
   santiye: [1968, 366],
   ofis: [2022, 508],
   kuafor: [2352, 776],
+};
+
+/** Etiketin, binanın yere bastığı çizgiden yüksekliği (genişliğin yüzdesi): bina yatınca etiket de onunla kayar */
+const yukseklik = (id: Meslek["id"]) => {
+  const [, y, , boy] = BINALAR.find((b) => b.id === id)!.kutu;
+  return ((y + boy * 0.88 - YER[id][1]) / RW) * 100;
 };
 
 /* İşaretli satırdan iş yerlerine giden yollar (resim pikseli) */
@@ -90,31 +96,46 @@ function IlanKarti({ m }: { m: Meslek }) {
 
 export function Giris() {
   const bolum = useRef<HTMLElement>(null);
+  const kol = useRef<SahneKolu>(null);
+  const surgu = useRef<HTMLInputElement>(null);
   const [asama, setAsama] = useState<"basla" | "hazir">("basla");
+  const [gece, setGece] = useState(true); // yazıların rengi; sahnenin saati GirisSahnesi'nde akar
   const [tur, setTur] = useState(0); // "yeniden izle" sayacı
   const [yerlesti, setYerlesti] = useState(false);
   const [secili, setSecili] = useState(0); // CV satırı ve yoldaki ışık
+  const [adim, setAdim] = useState(0); // kaç kez meslek değişti; 0 iken satır filmden kalan yazıdır
   const [varan, setVaran] = useState(0); // ışığın ulaştığı iş yeri: etiket ve kart
   const [akiyor, setAkiyor] = useState(true);
   const gorunur = useInView(bolum, { amount: 0.25 });
+  const menuAltinda = useInView(bolum, { margin: "0px 0px -92% 0px", initial: true });
+  const hazir = asama === "hazir";
 
   const bitti = useCallback(() => setAsama("hazir"), []);
+  const saatDegisti = useCallback((v: number) => {
+    setGece(v < 0.27);
+    const s = surgu.current;
+    if (!s) return;
+    s.value = String(Math.round(v * 100));
+    s.setAttribute("aria-valuetext", v < 0.3 ? "Gece" : v < 0.7 ? "Gün doğumu" : "Gündüz");
+  }, []);
 
   // Etiketler sırayla çıktıktan sonra gecikme kalkar; seçim anında yanıt verir
   useEffect(() => {
-    if (asama !== "hazir") return;
+    if (!hazir) return;
     const t = setTimeout(() => setYerlesti(true), 1300);
     return () => clearTimeout(t);
-  }, [asama]);
+  }, [hazir]);
 
   // Meslekler sırayla gezilir; kullanıcı seçim yapınca, durdurunca ya da "hareketi azalt" açıksa gezilmez
   useEffect(() => {
-    if (asama !== "hazir" || !akiyor || !gorunur || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!hazir || !akiyor || !gorunur || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
-      if (!document.hidden) setSecili((x) => (x + 1) % MESLEKLER.length);
+      if (document.hidden) return;
+      setSecili((x) => (x + 1) % MESLEKLER.length);
+      setAdim((n) => n + 1);
     }, SURE);
     return () => clearInterval(t);
-  }, [asama, akiyor, gorunur]);
+  }, [hazir, akiyor, gorunur]);
 
   useEffect(() => {
     if (varan === secili) return;
@@ -122,57 +143,70 @@ export function Giris() {
     return () => clearTimeout(t);
   }, [secili, varan]);
 
+  const yenidenIzle = () => {
+    if (bolum.current) bolum.current.dataset.vakit = "gece";
+    setAsama("basla");
+    setGece(true);
+    setYerlesti(false);
+    setSecili(0);
+    setAdim(0);
+    setVaran(0);
+    setAkiyor(true);
+    setTur(tur + 1);
+  };
+
   return (
-    <section ref={bolum} className={styles.giris} data-asama={asama} data-yerlesti={yerlesti || undefined}>
+    <section
+      ref={bolum}
+      className={styles.giris}
+      data-asama={asama}
+      data-vakit="gece"
+      data-isik={gece ? "gece" : "gunduz"}
+      data-menu={menuAltinda || undefined}
+      data-yerlesti={yerlesti || undefined}
+      data-duruyor={!akiyor || !gorunur || undefined}
+    >
+      <noscript>
+        {/* JavaScript yoksa film oynamaz: ışıkları yanmış gece sahnesi durur */}
+        <style>{`.${styles.kamera}{transform:none!important}.${styles.geceZemin},.${styles.yapiIc},.${styles.etiket},.${styles.kart}{opacity:1!important}.${styles.etiket}{transform:translate(-50%,-100%)!important}.${styles.satirMetin}{clip-path:none!important}.${styles.bant}{stroke-dashoffset:0!important}.${styles.metin}::before,.${styles.satirSoluk},.${styles.dugmeler}{display:none!important}`}</style>
+      </noscript>
       <div className={styles.kare}>
         <div className={styles.metin}>
           <h1 className={styles.baslik}>
-            İşe giden yol <span className={styles.isaret}>CV’nden</span> başlar.
+            İşe giden yol <span className={styles.isaret}><span className={styles.isaretYazi}>CV’nden</span></span> başlar.
           </h1>
           <p className={styles.alt}>
             ProofCV, CV’ni ilandaki şartlarla satır satır karşılaştırır. Karşıladığını işaretler, eksik kalanı sana sorar, başvurunu ilana göre hazırlar.
           </p>
           <div className={`${styles.eylem} flex flex-wrap items-center gap-x-6 gap-y-3`}>
-            <Link
-              href="/kayit"
-              className="parilti group inline-flex h-14 items-center gap-2 rounded-xl bg-petrol px-7 text-[17px] font-semibold text-white shadow-[0_16px_30px_-14px_rgba(31,78,95,.85)] transition hover:-translate-y-0.5 hover:bg-petrol-koyu active:translate-y-0"
-            >
+            <Link href="/kayit" className={`${styles.anaDugme} parilti group inline-flex h-14 items-center gap-2 rounded-xl px-7 text-[17px] font-semibold hover:-translate-y-0.5 active:translate-y-0`}>
               Ücretsiz başla <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
-            <a href="#adimlar" className="text-[15px] font-semibold text-petrol underline-offset-4 hover:underline">
+            <a href="#adimlar" className={`${styles.ikinci} text-[15px] font-semibold underline-offset-4 hover:underline`}>
               Nasıl çalışır?
             </a>
           </div>
         </div>
 
-        <div className={styles.sahne} data-sahne>
-          {/* İlk kare boş CV'dir; canlandırma bitince (ya da oynatılamazsa) mahalle resmi görünür */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...CV} sizes={SAHNE_BOYU} alt="" width={RW} height={RH} className={styles.resim} fetchPriority="high" />
-          <GirisSahnesi key={tur} onBitti={bitti} secili={asama === "hazir" ? secili : null} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            {...MAHALLE}
-            sizes={SAHNE_BOYU}
-            alt="Bir CV sayfasındaki sarı işaretli satır yola dönüşüyor; yol klinik, fırın, oto servis, anaokulu, şantiye, ofis ve kuaför olan küçük bir mahalleye çıkıyor."
-            width={RW}
-            height={RH}
-            className={`${styles.resim} ${styles.son}`}
-          />
-          <noscript>
-            <style>{`.${styles.son}{opacity:1!important}`}</style>
-          </noscript>
-
-          <svg className={`${styles.cizim} ${styles.ustCizim}`} viewBox={`0 0 ${RW} ${RH}`} aria-hidden>
-            <line x1="566" y1="1321" x2="1006" y2="1171" className={styles.bant} />
-            {asama === "hazir" && <path key={`${tur}-${secili}`} d={YOL[MESLEKLER[secili].id]} pathLength={1} className={styles.isik} />}
-          </svg>
-          {asama === "hazir" && (
-            <p className={styles.satir} aria-hidden>
-              <span key={secili} className={styles.satirMetin}>{MESLEKLER[secili].kisa}</span>
+        <GirisSahnesi
+          key={tur}
+          kol={kol}
+          hazir={hazir}
+          akiyor={akiyor}
+          gorunur={gorunur}
+          secili={hazir ? MESLEKLER[secili].id : null}
+          onBitti={bitti}
+          onSaat={saatDegisti}
+          ustCizim={hazir && <path key={secili} d={YOL[MESLEKLER[secili].id]} pathLength={1} className={styles.isik} />}
+          satir={
+            <p className={styles.satir}>
+              {!hazir && <span className={styles.satirSoluk}>{MESLEKLER[0].kisa}</span>}
+              <span key={adim} data-satir-yazi className={styles.satirMetin} data-yeni={adim > 0 || undefined}>
+                {MESLEKLER[secili].kisa}
+              </span>
             </p>
-          )}
-
+          }
+        >
           <div className={styles.etiketler} role="group" aria-label="Meslek seç, eşleşmeyi gör">
             {MESLEKLER.map((x, i) => (
               <button
@@ -180,8 +214,10 @@ export function Giris() {
                 type="button"
                 className={styles.etiket}
                 aria-pressed={i === varan}
-                tabIndex={asama === "hazir" ? 0 : -1}
+                tabIndex={hazir ? 0 : -1}
+                data-boy={yukseklik(x.id).toFixed(2)}
                 onClick={() => {
+                  if (i !== secili) setAdim(adim + 1);
                   setSecili(i);
                   setVaran(i);
                   setAkiyor(false);
@@ -193,26 +229,31 @@ export function Giris() {
             ))}
           </div>
           <div className={styles.dugmeler}>
-            <button type="button" onClick={() => setAkiyor(!akiyor)} className="grid h-9 w-9 place-items-center rounded-full bg-murekkep text-white transition hover:bg-petrol" aria-label={akiyor ? "Durdur" : "Oynat"}>
-              {akiyor ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAsama("basla");
-                setYerlesti(false);
-                setSecili(0);
-                setVaran(0);
-                setAkiyor(true);
-                setTur(tur + 1);
-              }}
-              className="grid h-9 w-9 place-items-center rounded-full border border-cizgi bg-yuzey text-murekkep transition hover:border-murekkep"
-              aria-label="Girişi yeniden izle"
-            >
-              <RotateCcw size={14} aria-hidden />
-            </button>
+            {hazir ? (
+              <>
+                <div className={styles.saat}>
+                  <button type="button" onClick={() => kol.current?.saatGit(0)} aria-label="Geceye çevir">
+                    <Moon size={15} aria-hidden />
+                  </button>
+                  <input ref={surgu} type="range" min={0} max={100} defaultValue={gece ? 0 : 100} aria-label="Günün saati" aria-valuetext={gece ? "Gece" : "Gündüz"} onInput={(e) => kol.current?.saatYaz(Number(e.currentTarget.value) / 100)} />
+                  <button type="button" onClick={() => kol.current?.saatGit(1)} aria-label="Gündüze çevir">
+                    <Sun size={15} aria-hidden />
+                  </button>
+                </div>
+                <button type="button" onClick={() => setAkiyor(!akiyor)} className={`${styles.yuvarlak} ${styles.dolu}`} aria-label={akiyor ? "Durdur" : "Oynat"}>
+                  {akiyor ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}
+                </button>
+                <button type="button" onClick={yenidenIzle} className={styles.yuvarlak} aria-label="Girişi yeniden izle">
+                  <RotateCcw size={14} aria-hidden />
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => kol.current?.gec()} className={styles.gec}>
+                Geç <FastForward size={13} aria-hidden />
+              </button>
+            )}
           </div>
-        </div>
+        </GirisSahnesi>
         <div className={styles.kart}>
           <IlanKarti m={MESLEKLER[varan]} />
         </div>

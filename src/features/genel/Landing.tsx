@@ -45,7 +45,7 @@ function UstMenu() {
   const dashboard = useDashboardHref();
   return (
     <header className="sticky top-0 z-40 h-[76px] px-3 pt-3">
-      <div className="mx-auto flex h-14 max-w-6xl items-center rounded-2xl border border-cizgi/70 bg-yuzey/90 pl-5 pr-2.5 shadow-[0_14px_34px_-24px_rgba(19,35,46,.5)] backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center rounded-2xl border border-cizgi/70 bg-yuzey pl-5 pr-2.5 shadow-[0_14px_34px_-24px_rgba(19,35,46,.5)]">
         <Link href="/" aria-label="ProofCV ana sayfa">
           <Logo />
         </Link>
@@ -114,7 +114,7 @@ function UstMenu() {
 
 function AltBilgi() {
   return (
-    <footer className="relative z-[2] border-t border-cizgi bg-yuzey">
+    <footer className={`${styles.altGece} relative z-[2] border-t border-cizgi bg-yuzey`}>
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-8 text-[14px] text-soluk">
         <Logo />
         <span>Kırklareli Üniversitesi · Yazılım Mühendisliği bitirme projesi</span>

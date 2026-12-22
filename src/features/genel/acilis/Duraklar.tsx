@@ -282,7 +282,10 @@ function useYol(bolum: RefObject<HTMLElement | null>) {
     ro.observe(b);
     const birak = mezunDinle((sure) => {
       gorunur = sure !== null;
-      if (sure && scrollY <= 40) giris = { bas: performance.now(), sure };
+      if (sure && scrollY <= 40) {
+        giris = { bas: performance.now(), sure };
+        simdi = ev * 0.06;
+      }
       if (!giris) simdi = hedef();
       ciz();
       uyan();

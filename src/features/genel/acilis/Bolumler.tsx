@@ -1,15 +1,16 @@
 "use client";
 // Açılışın alt bölümleri: özellikler, işverenler, güven, sık sorulanlar ve yolun sonu.
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { ArrowRight, Check, Lock, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { EASE } from "@/components/motion";
 import { FAQ } from "@/mocks/genel";
 import { BrowserFrame, MiniIsveren, MiniTakip, useSahne } from "../UrunEkranlari";
 import styles from "./acilis.module.css";
-import { RH, RW, VARIS } from "./gorsel";
+import { SAHNE_BOYU, VARIS } from "./gorsel";
 import ofis from "./gorsel/yer-ofis.webp";
+import { saatiIsle, sinir } from "./saat";
 
 const W = "mx-auto w-full max-w-6xl px-5";
 
@@ -277,27 +278,80 @@ export function Sss() {
 
 /* ---------- Yolun sonu ---------- */
 
+/** Sayfa bir gün sürer: son sahneye inerken güneş batar, kapının ve pencerelerin ışığı yanar. Geri çıkınca yeniden gündüz olur. */
+function useAksam(bolum: RefObject<HTMLElement | null>, onGece: (gece: boolean) => void) {
+  useEffect(() => {
+    const b = bolum.current;
+    if (!b || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let simdi = -1;
+    let kare = 0;
+    let onceki = 0;
+    const hedef = () => {
+      const r = b.getBoundingClientRect();
+      return sinir(0, ((innerHeight - r.top) / r.height - 0.44) / 0.5, 1);
+    };
+    const yaz = (v: number) => {
+      simdi = v;
+      saatiIsle(b, 1 - v);
+      onGece(v > 0.73);
+    };
+    const dongu = (an: number) => {
+      const h = hedef();
+      const yon = 1 - Math.exp(-(an - onceki) / 130); // kare hızından bağımsız yumuşama
+      onceki = an;
+      yaz(Math.abs(h - simdi) < 0.004 ? h : simdi + (h - simdi) * yon);
+      kare = simdi === h ? 0 : requestAnimationFrame(dongu);
+    };
+    const uyan = () => {
+      if (kare) return;
+      onceki = performance.now();
+      kare = requestAnimationFrame(dongu);
+    };
+    yaz(hedef());
+    addEventListener("scroll", uyan, { passive: true });
+    addEventListener("resize", uyan);
+    return () => {
+      removeEventListener("scroll", uyan);
+      removeEventListener("resize", uyan);
+      cancelAnimationFrame(kare);
+    };
+  }, [bolum, onGece]);
+}
+
 export function Varis() {
   const ref = useRef<HTMLElement>(null);
   const [geldi, setGeldi] = useState(false);
+  const [gece, setGece] = useState(false);
+  const menuAltinda = useInView(ref, { margin: "0px 0px -92% 0px" });
+  useAksam(ref, setGece);
   useEffect(() => {
     const o = new IntersectionObserver(([e]) => e.isIntersecting && setGeldi(true), { threshold: 0.35 });
     if (ref.current) o.observe(ref.current);
     return () => o.disconnect();
   }, []);
   return (
-    <section ref={ref} className={`${styles.varis} relative z-[2] bg-kagit pt-8`}>
+    <section ref={ref} className={`${styles.varis} relative z-[2] bg-kagit`} data-vakit="gunduz" data-isik={gece ? "gece" : "gunduz"} data-menu={menuAltinda || undefined}>
+      <div className={styles.varisGok} aria-hidden>
+        <div className={`${styles.gokGece} ${styles.geceKat}`} />
+        <div data-safak className={`${styles.gokSafak} ${styles.gokAksam}`} />
+      </div>
       <div className={styles.varisMetin}>
         <h2 className="font-display text-[clamp(36px,4.1cqw,76px)] font-bold leading-[1.05] tracking-[-0.032em]">
           Sıradaki durak: <span className={`${styles.isaret} !ml-[0.04em] ${geldi ? styles.isaretli : styles.isaretsiz}`}>işin</span>.
         </h2>
-        <p className="mt-4 max-w-[30em] text-[clamp(16px,1.2cqw,21px)] leading-relaxed text-soluk max-[1080px]:mx-auto">Birkaç soruya cevap ver, CV’ni yükle, yolunu gör. Başlamak ücretsiz.</p>
-        <Link href="/kayit" className="parilti group mt-7 inline-flex h-14 items-center gap-2 rounded-xl bg-petrol px-7 text-[17px] font-semibold text-white shadow-[0_16px_30px_-14px_rgba(31,78,95,.85)] transition hover:-translate-y-0.5 hover:bg-petrol-koyu active:translate-y-0">
+        <p className={`${styles.varisAlt} mt-4 max-w-[30em] text-[clamp(16px,1.2cqw,21px)] leading-relaxed max-[1080px]:mx-auto`}>Birkaç soruya cevap ver, CV’ni yükle, yolunu gör. Başlamak ücretsiz.</p>
+        <Link href="/kayit" className={`${styles.anaDugme} parilti group mt-7 inline-flex h-14 items-center gap-2 rounded-xl px-7 text-[17px] font-semibold hover:-translate-y-0.5 active:translate-y-0`}>
           Ücretsiz başla <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
         </Link>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img {...VARIS} sizes="(max-width: 700px) 178vw, min(100vw, 1900px)" width={RW} height={RH} loading="lazy" alt="Sarı yol açık bir iş yeri kapısında bitiyor. Mezun kapıda yöneticisiyle tokalaşıyor, iki çalışan el sallıyor." className={styles.varisResim} />
+      <div className={styles.varisSahne} role="img" aria-label="Sarı yol açık bir iş yeri kapısında bitiyor. Mezun kapıda yöneticisiyle tokalaşıyor, iki çalışan el sallıyor.">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img {...VARIS.gunduz} sizes={SAHNE_BOYU} loading="lazy" alt="" className={styles.gunKat} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img {...VARIS.gece} sizes={SAHNE_BOYU} loading="lazy" alt="" className={styles.geceKat} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img data-safak {...VARIS.aksam} sizes={SAHNE_BOYU} loading="lazy" alt="" className={styles.varisAksam} />
+      </div>
     </section>
   );
 }
