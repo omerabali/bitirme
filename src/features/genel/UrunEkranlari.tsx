@@ -1,11 +1,10 @@
 "use client";
 // Açılış sayfasında ürünü gösteren mini ekranlar. Hepsi örnek veridir.
-import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from "motion/react";
-import { Briefcase, Check, FileText, HelpCircle, LayoutDashboard, Send, Settings, Sparkles } from "lucide-react";
+import { LayoutGroup, motion, useInView } from "motion/react";
+import { Check, HelpCircle, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/kit";
 import { EASE, ScoreRing } from "@/components/motion";
-import { Logo } from "@/components/ui";
 
 /** Tarayıcı penceresi çerçevesi */
 export function BrowserFrame({ url, children, className = "" }: { url: string; children: ReactNode; className?: string }) {
@@ -23,11 +22,10 @@ export function BrowserFrame({ url, children, className = "" }: { url: string; c
 }
 
 function Reveal({ delay = 0, children, className = "" }: { delay?: number; children: ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.45, ease: EASE, delay }}
@@ -77,81 +75,6 @@ export function Yaziyor({ className = "" }: { className?: string }) {
   );
 }
 
-const JOBS = [
-  { t: "Frontend Geliştirici Stajyer", c: "Kuzey Yazılım (örnek)", m: "Ankara · Staj · Hibrit", ok: 2, all: 2, yeni: true },
-  { t: "Veri Analizi Stajyeri", c: "Kuzey Yazılım (örnek)", m: "Uzaktan · Staj", ok: 1, all: 2 },
-  { t: "Backend Geliştirici Stajyer", c: "Kuzey Yazılım (örnek)", m: "Ankara · Staj · Hibrit", ok: 1, all: 2 },
-];
-
-/** Hero: aday panosunun küçük hâli */
-export function MiniPano() {
-  const side = [
-    [LayoutDashboard, "Panom"],
-    [Briefcase, "İlanlar"],
-    [FileText, "CV Stüdyosu"],
-    [Send, "Başvurularım"],
-    [Settings, "Ayarlar"],
-  ] as const;
-  return (
-    <div className="grid min-h-[420px] grid-cols-1 md:grid-cols-[190px_1fr]">
-      <aside className="hidden border-r border-cizgi bg-kagit/50 p-4 md:block">
-        <Logo className="text-lg" />
-        <nav className="mt-6 space-y-1">
-          {side.map(([I, l], i) => (
-            <div key={l} className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] ${i === 0 ? "bg-petrol text-white" : "text-soluk"}`}>
-              <I size={15} aria-hidden /> {l}
-            </div>
-          ))}
-        </nav>
-      </aside>
-      <div className="p-5 sm:p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-display text-xl font-bold">Merhaba Deniz</p>
-            <p className="text-[13px] text-soluk">Frontend geliştirici · Ankara · Staj</p>
-          </div>
-          <span className="rounded-full bg-kagit px-3 py-1 text-[12px] font-semibold text-petrol">2 / 3 hak</span>
-        </div>
-        <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_200px]">
-          <div className="space-y-2.5">
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-soluk">Sana uyan ilanlar</p>
-            {JOBS.map((j, i) => (
-              <Reveal key={j.t} delay={0.25 + i * 0.12}>
-                <div className={`flex items-center gap-3 rounded-xl border p-3 ${i === 0 ? "border-petrol/50 bg-fosfor-acik" : "border-cizgi bg-yuzey"}`}>
-                  <Avatar name={j.c} size={34} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13.5px] font-semibold">{j.t}</p>
-                    <p className="truncate text-[12px] text-soluk">{j.m}</p>
-                  </div>
-                  {j.yeni && <span className="hidden rounded-md bg-fosfor px-1.5 py-0.5 text-[11px] font-bold sm:inline">Yeni</span>}
-                  <span className="rounded-md bg-uyum-acik px-1.5 py-0.5 text-[11px] font-bold text-uyum">
-                    ✓ {j.ok}/{j.all}
-                  </span>
-                </div>
-              </Reveal>
-            ))}
-            <Reveal delay={0.7}>
-              <p className="rounded-lg bg-kagit px-3 py-2 text-[12.5px] leading-snug">
-                <span className="fosfor">CV’ndeki “React ile arayüz bileşenleri” maddesi</span> ilan görevlerinden biriyle örtüşüyor.
-              </p>
-            </Reveal>
-          </div>
-          <div className="hidden rounded-xl border border-cizgi p-4 text-center lg:block">
-            <p className="text-[12px] font-semibold text-soluk">CV puanı</p>
-            <div className="mt-2 flex justify-center">
-              <ScoreRing value={64} size={104} label="genel" />
-            </div>
-            <ul className="mt-3 space-y-1.5 text-left text-[12px]">
-              <li className="border-l-2 border-eksik pl-2">Özet hedefini söylemiyor</li>
-              <li className="border-l-2 border-eksik pl-2">Proje maddelerinde sonuç yok</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Adım 1: CV analizi */
 export function MiniAnaliz() {
   const rows = [
@@ -193,47 +116,45 @@ export function MiniAnaliz() {
   );
 }
 
-/** Adım 2: Ask AI → Fix AI */
+/** Adım 2: Ask AI → Fix AI. Yer baştan ayrılır; içerik belirirken sayfa kaymaz. */
 export function MiniSoru() {
   const { ref, adim } = useSahne([500, 1300, 1900]);
+  const oneri = adim >= 3;
   return (
-    <div ref={ref} className="min-h-[300px] space-y-3 p-6 text-[13.5px]">
+    <div ref={ref} className="space-y-3 p-6 text-[13.5px]">
       <Reveal className="flex gap-2.5">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-petrol text-white">
           <HelpCircle size={16} aria-hidden />
         </span>
         <p className="rounded-2xl rounded-tl-sm bg-kagit px-4 py-2.5">Muhasebe stajında hangi kayıt işlemlerini yaptın?</p>
       </Reveal>
-      <div className="flex justify-end">
-        <AnimatePresence mode="wait" initial={false}>
-          {adim === 1 && (
-            <motion.p key="y" exit={{ opacity: 0 }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl rounded-tr-sm bg-petrol px-4 py-3 text-white">
-              <Yaziyor />
-            </motion.p>
-          )}
-          {adim >= 2 && (
-            <motion.p key="c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }} className="max-w-[80%] rounded-2xl rounded-tr-sm bg-petrol px-4 py-2.5 text-white">
-              Fatura ve fiş kayıtlarını programa girdim, KDV beyannamesi hazırlığına destek oldum.
-            </motion.p>
-          )}
-        </AnimatePresence>
+      <div className="grid justify-items-end">
+        <span aria-hidden className={`col-start-1 row-start-1 h-fit rounded-2xl rounded-tr-sm bg-petrol px-4 py-3 text-white transition-opacity duration-200 ${adim === 1 ? "opacity-100" : "opacity-0"}`}>
+          <Yaziyor />
+        </span>
+        <motion.p
+          initial={false}
+          animate={adim >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+          transition={{ duration: 0.35, ease: EASE }}
+          className="col-start-1 row-start-1 max-w-[80%] rounded-2xl rounded-tr-sm bg-petrol px-4 py-2.5 text-white"
+        >
+          Fatura ve fiş kayıtlarını programa girdim, KDV beyannamesi hazırlığına destek oldum.
+        </motion.p>
       </div>
-      {adim >= 3 && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}>
-          <div className="rounded-xl border border-cizgi p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-soluk">Önceki</p>
-            <p className="text-soluk line-through decoration-eksik/60">Muhasebe işlemlerine yardımcı oldum</p>
-            <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-petrol">Önerilen</p>
-            <p>
-              <span className="fosfor-anim">Fatura ve fiş kayıtlarını muhasebe programına girdim</span>, KDV beyannamesi hazırlığına destek oldum
-            </p>
-            <div className="mt-3 flex gap-2">
-              <span className="rounded-lg bg-petrol px-3 py-1.5 text-[12px] font-semibold text-white">Kabul et</span>
-              <span className="rounded-lg border border-cizgi px-3 py-1.5 text-[12px] font-semibold">Atla</span>
-            </div>
+      <motion.div initial={false} animate={oneri ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }} transition={{ duration: 0.45, ease: EASE }}>
+        <div className="rounded-xl border border-cizgi p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-soluk">Önceki</p>
+          <p className="text-soluk line-through decoration-eksik/60">Muhasebe işlemlerine yardımcı oldum</p>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-petrol">Önerilen</p>
+          <p>
+            <span className={oneri ? "fosfor-anim" : ""}>Fatura ve fiş kayıtlarını muhasebe programına girdim</span>, KDV beyannamesi hazırlığına destek oldum
+          </p>
+          <div className="mt-3 flex gap-2">
+            <span className="rounded-lg bg-petrol px-3 py-1.5 text-[12px] font-semibold text-white">Kabul et</span>
+            <span className="rounded-lg border border-cizgi px-3 py-1.5 text-[12px] font-semibold">Atla</span>
           </div>
-        </motion.div>
-      )}
+        </div>
+      </motion.div>
     </div>
   );
 }
@@ -279,7 +200,7 @@ export function MiniIlan() {
   );
 }
 
-/** Adım 4: takip panosu. Bir başvuru, işveren mülakata çağırınca kendi sütununa geçer. */
+/** Takip panosu. Bir başvuru, işveren mülakata çağırınca kendi sütununa geçer. Telefonda ilk sütun gizlenir. */
 export function MiniTakip() {
   const { ref, adim } = useSahne([1400]);
   const tasindi = adim >= 1;
@@ -299,9 +220,9 @@ export function MiniTakip() {
   ];
   return (
     <LayoutGroup>
-      <div ref={ref} className="grid grid-cols-3 items-start gap-3 p-5 text-[12px]">
+      <div ref={ref} className="grid min-h-[260px] grid-cols-2 items-start gap-3 p-4 text-[12px] sm:min-h-[232px] sm:grid-cols-3 sm:p-5">
         {cols.map(([h, items]) => (
-          <div key={h} className="rounded-xl bg-kagit p-2.5">
+          <div key={h} className={`rounded-xl bg-kagit p-2.5 ${h === "Kaydedildi" ? "max-sm:hidden" : ""}`}>
             <p className="mb-2 flex items-center justify-between font-semibold text-soluk">
               {h} <span className="rounded-full bg-yuzey px-1.5 tabular-nums">{items.length}</span>
             </p>

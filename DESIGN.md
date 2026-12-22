@@ -24,4 +24,4 @@ CV bir belge, arayüz o belgenin üstünde çalışan bir masa. Fosfor sarısı,
 - Ortak parçalar `src/components/ui.tsx`, `kit.tsx`, `motion.tsx`; ayrıntı `docs/TASARIM.md`.
 
 ## Açılış sayfası
-Yüzen menü, tek düğmeli hero ("Başvuruyorsun, bekliyorsun. Cevap gelmiyor."), kendi kendine oynayan ürün penceresi, adımlar, özellikler, işverenler, güven, SSS. Örnek veriler "(örnek)" etiketli.
+Tek hikâye: "İşe giden yol CV'nden başlar." İlk ekranda CV'deki işaretli satır yola dönüşür ve her meslekten iş yerine çıkar; yol sayfa boyunca dört duraktan geçer, son sahnede bir iş yerinin kapısında biter. Yüzen menü, tek ana düğme ("Ücretsiz başla"), meslek seçilen eşleşme örneği, özellikler, işverenler, güven, SSS. Örnek veriler "(örnek)" etiketli. Ayrıntı: `src/features/genel/acilis/README.md`.
