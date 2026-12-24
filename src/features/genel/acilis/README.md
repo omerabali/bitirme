@@ -1,48 +1,51 @@
 # Açılış sayfası
 
-Hikâye tek cümle: **İşe giden yol CV'nden başlar.** Sayfa bir gün sürer:
+Tek yer, tek gece: **CV'ni akşam kur, sabah başvur.** Sayfa üç ayrı bölüm değildir; aynı meydan, aynı cadde ve aynı insanlar baştan sona ekrandadır. Değişen ışık, ilerleyen kameradır.
 
-1. **Gece.** Kamera CV'ye çok yakındadır. Kalem bir satırı işaretler, satır ışıldar, ışık sayfadan taşıp yola dönüşür.
-2. **Işıklar yanar.** Kamera yolla birlikte geri çekilir; yolun ulaştığı her iş yeri sayfadan yükselir ve ışığı yanar.
-3. **Gün doğar.** Sahne gündüze döner, meslek etiketleri ve ilan kartı gelir. Kaydırınca mezun aynı yolda dört durağı geçer.
-4. **Akşam olur.** Son sahnede güneş batar; mezun ışığı yanan kapıda karşılanır.
+1. **Akşam.** Meydanda ayakta duran boş kâğıda ustalar CV'yi kurar: önce kim olduğun, sonra ne yaptığın. İlanın şartını karşılayan satır sarıya boyanır.
+2. **Gece.** Işıklar söner, sarı satır yanar. Çizgi kâğıttan caddeye iner, geçtiği yerde uyan ilanların ışığı yanar.
+3. **Sabah.** Aynı çizgi yola boyanmıştır. Kamera aynı caddeden meydana döner, üç kapıda durur: eşleşme, eksik şart, ilana özel sürüm.
+4. **Meydan.** Kâğıt yine boştur, bu kez sıra ziyaretçidedir. Yol sahneden çıkıp sayfada sürer: işverenin kapısı, sorular, altbilgi.
 
 ## Dosyalar
 
 | Dosya | İş |
 |---|---|
-| `Giris.tsx` | İlk ekran: başlık, meslek etiketleri, ilan kartı, düğmeler (günün saati, durdur, yeniden izle, geç) |
-| `GirisSahnesi.tsx` | Film, saat geçişi, derinlik (fareyle yatan binalar), seçilen iş yerinin tepkisi. Süreler dosyanın başında |
-| `kamera.ts` | Kameranın pozları: "resmin şu noktası karenin şurasında, bu kadar yakın". Geniş ve dar ekran ayrı |
-| `saat.ts` | 0 gece · 0.5 gün doğumu/batımı · 1 gündüz; girişte ve son sahnede ortak |
-| `Duraklar.tsx` | "Nasıl çalışır": yolun çizimi, mezunun yürüyüşü, dört durak |
-| `Eslesme.tsx` | "Mesleğini seç": CV satırı ile ilan şartını bağlayan örnek |
-| `Bolumler.tsx` | Özellikler, işverenler, güven, SSS, son sahne (`Varis`) |
-| `veri.ts` | Örnek meslekler, CV satırları, ilan şartları. Hepsi "(örnek)" |
-| `yurutme.ts` | Giriş sahnesi ile yürüyüş arasındaki haberleşme |
-| `gorsel/` | Resimler ve katmanlar; ölçüler `gorsel/index.ts` içinde |
+| `../Landing.tsx` | Sayfanın iskeleti: oturuma göre değişen üst satır, hikâye, devamı, altbilgi |
+| `Hikaye.tsx` | On bir durağın yazıları, meslek seçimi, saat çubuğu. Hepsi gerçek HTML |
+| `Kartlar.tsx` | Üç kart: eşleşme, eksik şart (ekle / yok / geri al), ana CV ile ilana özel sürüm |
+| `Devami.tsx` | Sayfada süren yol, işveren kapısı, sık sorulanlar (`src/mocks/genel.ts` → `FAQ`) |
+| `yol.ts` | Kaydırma planı: durakların boyu, saati, gün bölümleri. Testi `yol.test.ts` |
+| `sahneleme.ts` | Kaydırmayı sahneye çevirir; yazıları açar, saati işler, kendi oynatır |
+| `veri.ts` | Örnek kişiler, CV satırları, ilan şartları, başvurular. Hepsi "(örnek)" |
+| `varlik.ts` | Modellerin ve hazır karelerin adresi (`public/acilis`) |
+| `mahalle/` | 3B sahne (three.js) |
 
-## Film nasıl çalışıyor
+### `mahalle/`
 
-Video dosyası yoktur. Aynı sahnenin gece, gün doğumu ve gündüz resimleri piksel piksel örtüşür; üstlerinden kesilen katmanlar tarayıcıda oynar.
+| Dosya | İş |
+|---|---|
+| `index.ts` | Yükler, her karede ışığı, çizgiyi, yolcuları ve kamerayı kurar |
+| `isik.ts` | Günün saatleri (akşam, gün batımı, gece, şafak, sabah) ve ortak ışık hesabı |
+| `malzeme.ts` | Yüzeyler: ışığı pişirilmiş maket, ışığı canlı meydan, sarı çizgi, gökyüzü |
+| `kamera.ts` | Durakların kamera pozları; dar ekranda uzaklık sahnenin sığacağı ene göre bulunur |
+| `yollar.ts` | Mahallenin planı: cadde, ara sokaklar, arsalar, yol eğrileri |
+| `sokak.ts`, `isyeri.ts` | Evler, ağaçlar, arabalar, kaldırımdakiler; altı iş yeri ve çatıları |
+| `meydan.ts`, `kagit.ts`, `kukla.ts` | Ustaların ne zaman nerede olduğu, kâğıt ve satırlar, kuklaların duruşu |
+| `maket.ts`, `yazitipi.ts` | Model paketini okur; kâğıttaki yazı tipleri |
 
-- Kamera yalnızca `transform` kullanır. Yazılar (başlık, işaretli satır, etiketler, kart) gerçek HTML'dir.
-- Gece ile gündüz, gün doğumu resmi tam görünürken altta yer değiştirir (`data-vakit`). Yazıların rengi ayrı bir işaretle döner (`data-isik`).
-- Binaların arkasındaki zemin resimlerinde iç kenarlar kapatılmıştır; bina yatınca altından eski hâli görünmez.
-- Şu durumlarda film oynamaz ya da hızla sonuna gider: "hareketi azalt" açık, resimlerden biri gelmedi, ilk 700 ms'de 12 kareden az çizilebildi, kullanıcı kaydırdı ya da "Geç"e bastı. JavaScript kapalıysa ışıkları yanmış gece sahnesi durur.
+## Nasıl çalışıyor
 
-## Görseller
-
-Higgsfield'da üretildi (Seedream 5.5 ve Nano Banana 3), sonra sayfa rengine eşitlenip kesildi:
-
-- `mahalle-*`, `safak-*`, `gece-mahalle-*`: bütün sahnenin üç saati, 2720×1536. `safak-*` iki yandan 160 piksel daha geniştir. `gece-cv-*`: filmin ilk karesi, boş CV.
-- `bina-*` ve `gece-<iş yeri>`: iş yerlerinin gündüz ve gece katmanları. `gece-yol`, `kalem`: filmin parçaları. `kisi-*`: kendi başına kıpırdayan çalışanlar ve vincin yükü.
-- `yer-*`: meslek sekmelerindeki tekil iş yerleri. `adim-*`: durakların yanındaki nesneler. `yuruyen`: mezunun dört karelik yürüyüşü.
-- `varis-*`, `varis-aksam-*`, `varis-gece-*`: son sahnenin üç saati.
+- **Video yoktur.** Sahne tarayıcıda çizilir. Her şey tek bir sayıya, `konum`a (0 … 10) bağlıdır; sayfa geri kaydırılınca kurulum, gece ve yol da geri sarar.
+- **Aynı mahalle üç kez görünür, üç kez modellenmez.** Evlerin ışığı Blender'da bir kez pişirildi; gölgelendirici onu saatin rengine çevirir. Gün batarken gölge yerden çatılara tırmanır, sabah ışık ufuktan gelir.
+- **CV'deki yazılar gerçek cümlelerdir.** Seçilen kişinin satırları tuvale çizilip kâğıda konur; sarı satır her zaman ilanın ilk şartını karşılayan satırdır.
+- **Yükleme.** İlk ekranda hazır kare (`kare-0.webp`) durur, sahne hazır olunca yerini alır. İş yerleri en son iner. Kart yetişmezse sahne kendiliğinden daha az nokta çizer.
+- **3B açılamazsa** duraklar hazır karelerle (`kare-0 … 10`, telefon için `-dar`) gösterilir. "Hareketi azalt" açıksa sahne duraktan durağa geçer, arada oynamaz.
 
 ## Değiştirirken
 
-- **Yeni meslek:** `veri.ts`'e satır ekle. Girişteki etiket için iş yerinin resimde olması gerekir (`Giris.tsx` → `YER`, `YOL`); resimde yoksa mesleği yalnızca `Eslesme.tsx`'te göster.
-- **Ana resim değişirse** üç saat birlikte yenilenmeli, katmanlar yeniden kesilmeli, `gorsel/index.ts` ile `YER`, `YOL`, `ANA`, `KOL`, `RESIM_YOLU` koordinatları güncellenmeli.
-- **Gökyüzü renkleri** resimlerin zemin rengidir (gece `#0E1B29`, gündüz `#F4F6F8`); biri değişirse öbürü de değişmeli.
-- **Fosfor sarısı** yalnızca "CV satırı ilan şartını karşılıyor" ve ondan çıkan yol için kullanılır (`DESIGN.md`).
+- **Metin, kişi, ilan:** `Hikaye.tsx` ve `veri.ts`. `npm test` satırların şartlarla tuttuğunu denetler. CV'ye satır uydurulmaz: her sarı satır kişinin CV'sinde olmalıdır.
+- **Süre:** `yol.ts` → `BOYLAR` (kaydırma), `OKUMA` ve `GIDIS` (kendi oynarken saniye).
+- **Kamera:** `mahalle/kamera.ts`. İlk durağın uzaklığı değişirse `acilis.module.css` → `.giris` içindeki `--yari` da değişmeli; başlık kâğıda göre hizalanır.
+- **Sahne değişince** `public/acilis/kare-*.webp` dosyaları yeniden çekilmeli.
+- **Modeller** Blender'da Python ile üretildi. `.bin` paketinde bir başlık (JSON) ve sıkıştırılmış köşeler vardır; biçimi `maket.ts` okur.

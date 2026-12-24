@@ -1,154 +1,141 @@
-// Açılış sayfasındaki örnek veriler. Kişiler, kurumlar ve ilanlar gerçek değildir; hepsi "(örnek)" etiketiyle gösterilir.
-import anaokulu from "./gorsel/yer-anaokulu.webp";
-import firin from "./gorsel/yer-firin.webp";
-import klinik from "./gorsel/yer-klinik.webp";
-import kuafor from "./gorsel/yer-kuafor.webp";
-import ofis from "./gorsel/yer-ofis.webp";
-import santiye from "./gorsel/yer-santiye.webp";
-import servis from "./gorsel/yer-servis.webp";
+// Açılıştaki örnek kişiler ve ilanlar. Hiçbiri gerçek değildir; ekranda "(örnek)" yazar.
+import type { CvBilgisi } from "./mahalle/kagit";
+import type { IsYeriAdi } from "./mahalle/isyeri";
 
-export type Sart = {
-  metin: string;
-  /** Şartı karşılayan CV satırının sırası; bilgi CV'de yoksa null */
-  satir: number | null;
-};
-
-export type Meslek = {
-  id: "klinik" | "firin" | "servis" | "anaokulu" | "santiye" | "ofis" | "kuafor";
-  /** Resimdeki etikette ve sekmede görünen kısa ad */
-  ad: string;
-  gorsel: { src: string; width: number; height: number };
-  ilan: string;
-  kurum: string;
-  yer: string;
+/** İlanın bir şartı ve onu karşılayan CV satırının sırası; bilgi CV'de yoksa null */
+export type Sart = [metin: string, satir: number | null];
+export type Kisi = {
+  meslek: string;
   aday: string;
+  /** "Elif’in" */
+  nin: string;
   bolum: string;
-  /** Mahalle resmindeki işaretli satıra sığan kısa metin (en çok 30 harf) */
+  ilan: string;
+  /** Haritadaki kısa adı */
   kisa: string;
-  cv: string[];
-  sartlar: Sart[];
+  kurum: string;
+  sehir: string;
+  cv: [string, string, string, string];
+  sart: Sart[];
+  /** Eksik şart adayda varsa kendi ekleyeceği satır */
+  ekle: string;
 };
 
-export const MESLEKLER: Meslek[] = [
-  {
-    id: "klinik",
-    ad: "Ebe",
-    gorsel: klinik,
+export const KISILER: Record<IsYeriAdi, Kisi> = {
+  klinik: {
+    meslek: "Ebe",
+    aday: "Elif Demir",
+    nin: "Elif’in",
+    bolum: "Ebelik, 4. sınıf",
     ilan: "Ebelik Stajı (Doğumhane)",
-    kurum: "Çankaya Doğum Merkezi (örnek)",
-    yer: "Ankara · Staj",
-    aday: "Elif Demir (örnek)",
-    bolum: "Ebelik · 4. sınıf",
-    kisa: "Doğumhanede 240 saat staj",
+    kisa: "Ebelik Stajı",
+    kurum: "Çankaya Doğum Merkezi",
+    sehir: "Ankara",
     cv: ["Doğumhanede 240 saat klinik staj yaptım", "Gebe okulunda emzirme eğitimi anlattım", "NST çekimi ve takibinde görev aldım", "Öğrenci kulübünde sağlık standı kurdum"],
-    sartlar: [
-      { metin: "Doğumhane staj deneyimi", satir: 0 },
-      { metin: "Gebe eğitimi verebilmek", satir: 1 },
-      { metin: "Canlandırma sertifikası", satir: null },
-    ],
+    sart: [["Doğumhane staj deneyimi", 0], ["Gebe eğitimi verebilmek", 1], ["Canlandırma sertifikası", null]],
+    ekle: "Yenidoğan canlandırma sertifikam var",
   },
-  {
-    id: "firin",
-    ad: "Pastacı",
-    gorsel: firin,
+  firin: {
+    meslek: "Pastacı",
+    aday: "Mert Kaya",
+    nin: "Mert’in",
+    bolum: "Aşçılık, 2. sınıf",
     ilan: "Fırın ve Pastane Stajyeri",
-    kurum: "Moda Fırın (örnek)",
-    yer: "İstanbul · Staj",
-    aday: "Mert Kaya (örnek)",
-    bolum: "Aşçılık · 2. sınıf",
-    kisa: "Otel mutfağında çalıştım",
+    kisa: "Fırın ve Pastane Stajyeri",
+    kurum: "Moda Fırın",
+    sehir: "İstanbul",
     cv: ["Otel mutfağında kahvaltı ürünleri hazırladım", "Okul kantininde kasada durdum", "Hijyen eğitimi belgesi aldım", "Son kullanma tarihlerini her gün takip ettim"],
-    sartlar: [
-      { metin: "Mutfak stajı ya da deneyimi", satir: 0 },
-      { metin: "Hijyen eğitimi belgesi", satir: 2 },
-      { metin: "Sabah vardiyasına uygunluk", satir: null },
-    ],
+    sart: [["Mutfak stajı ya da deneyimi", 0], ["Hijyen eğitimi belgesi", 2], ["Sabah vardiyasına uygunluk", null]],
+    ekle: "Sabah vardiyasında çalışabilirim",
   },
-  {
-    id: "servis",
-    ad: "Oto teknisyeni",
-    gorsel: servis,
+  servis: {
+    meslek: "Oto teknisyeni",
+    aday: "Baran Koç",
+    nin: "Baran’ın",
+    bolum: "Otomotiv, 2. sınıf",
     ilan: "Otomotiv Teknisyeni Stajyeri",
-    kurum: "Bursa Oto Servis (örnek)",
-    yer: "Bursa · Staj",
-    aday: "Baran Koç (örnek)",
-    bolum: "Otomotiv Teknolojisi · 2. sınıf",
-    kisa: "OBD ile arıza kodu okudum",
-    cv: ["Yetkili serviste periyodik bakıma yardım ettim", "OBD cihazıyla arıza kodu okudum", "Fren balatası değişiminde çalıştım", "Yedek parça sayımını tuttum"],
-    sartlar: [
-      { metin: "Arıza tespit cihazı kullanabilmek", satir: 1 },
-      { metin: "Periyodik bakım deneyimi", satir: 0 },
-      { metin: "B sınıfı ehliyet", satir: null },
-    ],
+    kisa: "Oto Teknisyeni Stajyeri",
+    kurum: "Bursa Oto Servis",
+    sehir: "Bursa",
+    cv: ["Yetkili serviste periyodik bakım yaptım", "OBD cihazıyla arıza kodu okudum", "Fren balatası değişiminde çalıştım", "Yedek parça sayımını tuttum"],
+    sart: [["Arıza tespit cihazı kullanabilmek", 1], ["Periyodik bakım deneyimi", 0], ["B sınıfı ehliyet", null]],
+    ekle: "B sınıfı ehliyetim var",
   },
-  {
-    id: "anaokulu",
-    ad: "Öğretmen",
-    gorsel: anaokulu,
+  anaokulu: {
+    meslek: "Öğretmen",
+    aday: "Zeynep Aydın",
+    nin: "Zeynep’in",
+    bolum: "Okul Öncesi, 4. sınıf",
     ilan: "Okul Öncesi Öğretmenliği Stajı",
-    kurum: "Çankaya Eğitim Kurumları (örnek)",
-    yer: "Ankara · Staj",
-    aday: "Zeynep Aydın (örnek)",
-    bolum: "Okul Öncesi Öğretmenliği · 4. sınıf",
-    kisa: "Anasınıfında 14 hafta uygulama",
+    kisa: "Okul Öncesi Stajı",
+    kurum: "Çankaya Eğitim Kurumları",
+    sehir: "Ankara",
     cv: ["Anasınıfında 14 hafta uygulama yaptım", "Drama ve müzik etkinliği planladım", "Kütüphanede masal saati düzenledim", "İlk yardım sertifikamı yeniledim"],
-    sartlar: [
-      { metin: "Sınıf içi uygulama deneyimi", satir: 0 },
-      { metin: "Drama ya da müzik etkinliği", satir: 1 },
-      { metin: "İlk yardım sertifikası", satir: 3 },
-    ],
+    sart: [["Sınıf içi uygulama deneyimi", 0], ["Drama ya da müzik etkinliği", 1], ["İlk yardım sertifikası", 3]],
+    ekle: "",
   },
-  {
-    id: "santiye",
-    ad: "İnşaat mühendisi",
-    gorsel: santiye,
+  santiye: {
+    meslek: "İnşaat mühendisi",
+    aday: "Can Öztürk",
+    nin: "Can’ın",
+    bolum: "İnşaat Müh., 3. sınıf",
     ilan: "İnşaat Mühendisi Stajyeri (Saha)",
-    kurum: "Marmara Yapı İnşaat (örnek)",
-    yer: "Kocaeli · Staj",
-    aday: "Can Öztürk (örnek)",
-    bolum: "İnşaat Mühendisliği · 3. sınıf",
-    kisa: "Şantiyede donatı kontrolü",
+    kisa: "Saha Stajyeri",
+    kurum: "Marmara Yapı İnşaat",
+    sehir: "Kocaeli",
     cv: ["Şantiyede donatı kontrolüne katıldım", "Beton numunesi alımında görev aldım", "AutoCAD ile kalıp planı çizdim", "Metraj tablosunu Excel’de tuttum"],
-    sartlar: [
-      { metin: "Saha stajı", satir: 0 },
-      { metin: "AutoCAD bilgisi", satir: 2 },
-      { metin: "İş güvenliği eğitimi", satir: null },
-    ],
+    sart: [["Saha stajı", 0], ["AutoCAD bilgisi", 2], ["İş güvenliği eğitimi", null]],
+    ekle: "İş güvenliği eğitimi aldım",
   },
-  {
-    id: "ofis",
-    ad: "Veri analisti",
-    gorsel: ofis,
-    ilan: "Veri Analizi Stajyeri",
-    kurum: "Kuzey Yazılım (örnek)",
-    yer: "Uzaktan · Staj",
-    aday: "Ece Aksoy (örnek)",
-    bolum: "İstatistik · 4. sınıf",
-    kisa: "SQL ile satış raporu",
-    cv: ["SQL ile satış raporu hazırladım", "Anket verisini Python ile temizledim", "Power BI’da haftalık pano kurdum", "İngilizce iki makale özetledim"],
-    sartlar: [
-      { metin: "SQL sorgusu yazabilmek", satir: 0 },
-      { metin: "Raporlama aracı deneyimi", satir: 2 },
-      { metin: "İngilizce okuyabilmek", satir: 3 },
-    ],
-  },
-  {
-    id: "kuafor",
-    ad: "Kuaför",
-    gorsel: kuafor,
+  kuafor: {
+    meslek: "Kuaför",
+    aday: "Selin Yıldız",
+    nin: "Selin’in",
+    bolum: "Güzellik Hizmetleri",
     ilan: "Kuaför Kalfası",
-    kurum: "Alsancak Saç Tasarım (örnek)",
-    yer: "İzmir · Tam zamanlı",
-    aday: "Selin Yıldız (örnek)",
-    bolum: "Güzellik Hizmetleri · Mezun",
-    kisa: "Bir yıl fön ve boya yaptım",
+    kisa: "Kuaför Kalfası",
+    kurum: "Alsancak Saç Tasarım",
+    sehir: "İzmir",
     cv: ["Kalfalık belgemi aldım", "Salonda bir yıl fön ve boya yaptım", "Randevu defterini ben tuttum", "Saç bakım seminerine katıldım"],
-    sartlar: [
-      { metin: "Boya uygulaması deneyimi", satir: 1 },
-      { metin: "Kalfalık belgesi", satir: 0 },
-      { metin: "Hafta sonu çalışabilmek", satir: null },
-    ],
+    sart: [["Boya uygulaması deneyimi", 1], ["Kalfalık belgesi", 0], ["Hafta sonu çalışabilmek", null]],
+    ekle: "Hafta sonu çalışabilirim",
   },
-];
+};
 
-export const karsilanan = (m: Meslek) => m.sartlar.filter((s) => s.satir !== null).length;
+/** Meslek düğmelerinin sırası */
+export const SECENEKLER: IsYeriAdi[] = ["klinik", "firin", "servis", "anaokulu", "santiye", "kuafor"];
+/** Mahalledeki sıra; seçilen kişi ilk durağa geçer, yerine ilk duraktaki gelir */
+export function mahalleSirasi(kim: IsYeriAdi): IsYeriAdi[] {
+  const s: IsYeriAdi[] = ["klinik", "firin", "servis", "anaokulu", "kuafor", "santiye"];
+  const i = s.indexOf(kim);
+  if (i > 0) [s[0], s[i]] = [s[i], s[0]];
+  return s;
+}
+
+export const tutan = (k: Kisi) => k.sart.filter(([, s]) => s !== null).length;
+/** "3 şartın 2’si" */
+export const kacSart = (n: number) => `3 şartın ${["hiçbiri", "1’i", "2’si", "3’ü"][n]}`;
+/** İlanın ilk şartını karşılayan satır: hikâyenin sarı satırı */
+export const sariSatir = (k: Kisi) => k.cv[k.sart[0][1] as number];
+/** Meydandaki kâğıda yazılanlar; sarı satır hep ikinci sırada durur */
+export function kagittaki(k: Kisi): CvBilgisi {
+  const sari = sariSatir(k);
+  const [ilk, ...kalan] = k.cv.filter((s) => s !== sari);
+  return { aday: k.aday, bolum: k.bolum, satirlar: [ilk, sari, ...kalan] };
+}
+/** İlana özel sürümün satır sırası: şartı karşılayanlar öne geçer */
+export function ilanSirasi(k: Kisi) {
+  const once = k.sart.flatMap(([, s]) => (s === null ? [] : [s]));
+  return [...once, ...[0, 1, 2, 3].filter((n) => !once.includes(n))];
+}
+
+/** İşveren bölümü: aynı ilana gelen üç başvuru. Boş satır "CV’de yok" demektir */
+export const BASVURULAR = {
+  ilan: "Fırın ve Pastane Stajyeri",
+  sart: ["Mutfak stajı ya da deneyimi", "Hijyen eğitimi belgesi", "Sabah vardiyasına uygunluk"],
+  aday: [
+    { ad: "Mert Kaya", bolum: "Aşçılık, 2. sınıf", satir: ["Otel mutfağında kahvaltı ürünleri hazırladım", "Hijyen eğitimi belgesi aldım", ""] },
+    { ad: "Derya Acar", bolum: "Gıda Teknolojisi, 1. sınıf", satir: ["Okul yemekhanesinde servis hattında çalıştım", "", "Sabah 6’da işe başlayabilirim"] },
+    { ad: "Onur Tekin", bolum: "Pastacılık kursu", satir: ["Mahalle pastanesinde bir yaz çıraklık yaptım", "Hijyen eğitimi belgesi aldım", "Üç ay sabah vardiyasında çalıştım"] },
+  ],
+};

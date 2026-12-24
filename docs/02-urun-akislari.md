@@ -59,7 +59,7 @@ Aşağıdaki kurallar her ekran için geçerlidir; ekran tablolarında yalnızca
 | Başlık | Açıklama |
 |---|---|
 | Nereden gelir | Doğrudan adres, paylaşılan bağlantı, çıkış sonrası |
-| Ne görür | Başlık “Başvuruyorsun, bekliyorsun. Cevap gelmiyor.”, ürün penceresi (CV analizi, Ask AI, ilan ve gerekçe, başvuru takibi sahneleri), dört adım, özellikler, işveren bandı, gizlilik, SSS, kapanış çağrısı |
+| Ne görür | Başlık “CV’ni akşam kur, sabah başvur.”; kaydırdıkça ilerleyen 3B mahalle: CV’nin kurulması, eşleşen satır, uyan ilanlar, üç kapıda eşleşme / eksik şart / ilana özel sürüm; ardından işveren bölümü ve SSS |
 | İşlemler | Ücretsiz başla → kayıt; Giriş yap → giriş; İşverenler için → kayıt (işveren seçili) |
 | Sonraki adım | Kayıt veya giriş. Giriş yapmış kullanıcı için başlıktaki düğme “Panoma git” olur (v0.2) |
 | Veri | Okuma yok (metinler sabit) |
