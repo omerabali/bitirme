@@ -61,23 +61,36 @@ export function saatYaz({ parca, u }: Yer) {
 
 /** Günün üç bölümü: yazı renkleri ve alttaki saat çubuğu buna göre değişir */
 export type Vakit = "aksam" | "gece" | "sabah";
-export const vakitBul = (konum: number): Vakit => (konum < 3.58 ? "aksam" : konum < 5.3 ? "gece" : "sabah");
+/** Sahnenin karardığı ve ağardığı konum */
+const GUN_DONUMU = [3.43, 5.31];
+export const vakitBul = (konum: number): Vakit => (konum < GUN_DONUMU[0] ? "aksam" : konum < GUN_DONUMU[1] ? "gece" : "sabah");
 /** Saat çubuğunun üç parçasının başladığı yer (0 … 1) */
-export const VAKIT_BASI = [3.58, 5.3].map((k) => {
+export const VAKIT_BASI = GUN_DONUMU.map((k) => {
   const p = PLAN.find((q) => !q.bekler && q.durak === Math.floor(k))!;
   return (p.bas + (p.son - p.bas) * (k % 1)) / BOY;
 });
 
 /** Sahnenin ortalama rengi: yazıların arkasındaki hafif perde bu renktedir, sahneyle birlikte döner */
 const TONLAR: [konum: number, r: number, g: number, b: number][] = [
-  [3.05, 247, 213, 120],
-  [3.4, 214, 140, 98],
-  [3.62, 74, 56, 74],
-  [3.86, 12, 24, 40],
-  [5.1, 12, 24, 40],
-  [5.3, 214, 172, 150],
-  [5.62, 246, 222, 190],
-  [6, 238, 241, 243],
+  [0, 243, 232, 222],
+  [1, 242, 231, 222],
+  [2, 236, 223, 220],
+  [3, 236, 218, 219],
+  [3.2, 230, 211, 215],
+  [3.38, 192, 176, 188],
+  [3.46, 84, 92, 122],
+  [3.62, 48, 62, 95],
+  [3.9, 36, 49, 78],
+  [5, 38, 53, 84],
+  [5.14, 46, 60, 92],
+  [5.27, 88, 91, 114],
+  [5.36, 200, 184, 188],
+  [5.5, 233, 215, 209],
+  [6, 235, 219, 213],
+  [6.7, 237, 235, 233],
+  [7, 235, 236, 236],
+  [9, 235, 236, 236],
+  [10, 240, 238, 236],
 ];
 export function ton(konum: number) {
   const j = TONLAR.findIndex((t) => t[0] > konum);

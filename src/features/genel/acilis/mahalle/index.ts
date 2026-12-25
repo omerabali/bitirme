@@ -1,6 +1,6 @@
 // Sahnenin tamamı. `ciz` her karede konumla çağrılır; ışık, çizgi, ustalar, yolcular ve kamera ondan hesaplanır.
 import { DepthTexture, LinearSRGBColorSpace, Matrix4, Mesh, NearestFilter, OrthographicCamera, PerspectiveCamera, Scene, UnsignedIntType, Vector3, WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from "three";
-import { GUNES, ORTAK, saatiKur, SAATLER } from "./isik";
+import { GUNES, ORTAK, saatiKur, SAATLER, type Saat } from "./isik";
 import { GOLGE } from "./malzeme";
 import { dokuOku, paketOku } from "./maket";
 import { Kukla, kuklaGeometrisi } from "./kukla";
@@ -25,6 +25,18 @@ export type Kare = {
   ekran: Ekran;
 };
 
+/**
+ * Günün akışı: [başladığı konum, bittiği konum, hangi saatten, hangi saate, nasıl].
+ * yavas: her yer birlikte döner; batim: gölge yerden çatılara tırmanır; dogum: ışık ufuktan bize gelir.
+ */
+const { aksam, alaca, gece, safak, sabah } = SAATLER;
+const GUN: [number, number, Saat, Saat, "yavas" | "batim" | "dogum"][] = [
+  [0.8, 3, aksam, alaca, "yavas"],
+  [3.12, 3.94, alaca, gece, "batim"],
+  [5.06, 5.62, gece, safak, "dogum"],
+  [5.62, 6.9, safak, sabah, "dogum"],
+];
+
 /** Yolcuların duraklardaki yeri (z); sırası gelen kapısına sapar */
 const DURUS = [70, 9, -26, -60, MEYDAN + 12];
 
@@ -33,27 +45,29 @@ type Secenek = {
   kok: string;
   uzanti: string;
   cv: CvBilgisi;
-  ilk: IsYeriAdi;
+  /** İş yerlerinin mahalledeki sırası; sabah ilk üçünde durulur */
+  sira: IsYeriAdi[];
 };
 
-export async function mahalleKur(tual: HTMLCanvasElement, { kok, uzanti, cv, ilk }: Secenek) {
+export async function mahalleKur(tual: HTMLCanvasElement, { kok, uzanti, cv, sira }: Secenek) {
   const R = new WebGLRenderer({ canvas: tual, antialias: true, powerPreference: "high-performance" });
   R.outputColorSpace = LinearSRGBColorSpace;
   const paket = (ad: string) => paketOku(`${kok}${ad}${uzanti}`);
   const doku = (ad: string) => dokuOku(`${kok}${ad}.webp`);
   const evNo = [0, 1, 2, 3, 4, 5];
-  const [esya, evler, takim, iskele, evDoku, evGolge] = await Promise.all([
+  const [esya, evler, takim, iskele, portre, evDoku, evGolge] = await Promise.all([
     paket("esya"),
     paket("evler"),
     paket("takim"),
     paket("iskele"),
+    doku("portre"),
     Promise.all(evNo.map((i) => doku(`ev${i}`))),
     Promise.all(evNo.map((i) => doku(`ev${i}_golge`))),
     yazitipiBekle(),
   ]);
 
   const sahne = new Scene();
-  const K = new PerspectiveCamera(30, 1, 3, 520);
+  const K = new PerspectiveCamera(30, 1, 3, 900);
   ORTAK.uYol.value = eksenDokusu();
 
   // güneşten bakan derinlik kamerası, yalnızca meydanı görür
@@ -71,7 +85,7 @@ export async function mahalleKur(tual: HTMLCanvasElement, { kok, uzanti, cv, ilk
 
   const sokak = sokakKur(sahne, { esya, evler, takim, evDoku, evGolge });
   const isyeri = new IsYerleri(sahne);
-  const meydan = new Meydan(sahne, takim, iskele);
+  const meydan = new Meydan(sahne, takim, iskele, portre);
   meydan.kagit.yaz(cv);
 
   // sabahın yolcuları: üçü kapısına sapar, sonuncusu (ziyaretçi) meydana varır
@@ -85,7 +99,7 @@ export async function mahalleKur(tual: HTMLCanvasElement, { kok, uzanti, cv, ilk
     kadro.forEach((y) => (y.grup.visible = false));
     yolcu = [...isyeri.sira.slice(0, 3).map((id) => ISCI[id]), "mezun" as const].map((ad) => kadro.get(ad)!);
   };
-  isyeri.sec(ilk);
+  isyeri.sec(sira);
   yolcuKur();
 
   const golgeli: Mesh[] = [];
@@ -113,30 +127,17 @@ export async function mahalleKur(tual: HTMLCanvasElement, { kok, uzanti, cv, ilk
   let nokta = 1.75;
 
   function isikKur(k: number, sis: [number, number]) {
-    const { aksam, batis, gece, safak, sabah } = SAATLER;
-    if (k < 3.5) {
-      const p = sinir(0, (k - 3.04) / 0.46, 1);
-      saatiKur(aksam, batis, { esik: -4 + 34 * p, y: 1, z: 0, yumusak: 4 + 5 * p }, [0.05, 0.02, 0]);
-    } else if (k < 5) {
-      const p = sinir(0, (k - 3.5) / 0.44, 1);
-      saatiKur(batis, gece, { esik: -7 + 48 * p, y: 1, z: 0, yumusak: 7 + 6 * p }, [0, 0, 0]);
-    } else if (k < 5.58) {
-      const p = sinir(0, (k - 5.08) / 0.5, 1);
-      saatiKur(gece, safak, { esik: -420 + 720 * p, y: -2.4, z: 1, yumusak: 90 }, [0.3, 0.13, 0.03]);
-    } else {
-      const p = sinir(0, (k - 5.58) / 0.62, 1);
-      saatiKur(safak, sabah, { esik: -430 + 760 * p, y: -2.4, z: 1, yumusak: 130 }, [0, 0, 0]);
-    }
-    ORTAK.uSis.value.forEach((s) => s.set(...sis));
-    const ust = sokak.gok.uniforms.uUst.value;
-    const [a, b] = k < 3.5 ? ["#e9b23f", "#6b4a63"] : k < 5 ? ["#6b4a63", "#060d18"] : k < 5.58 ? ["#060d18", "#93a6cf"] : ["#93a6cf", "#c7dbed"];
-    ust[0].setStyle(a, LinearSRGBColorSpace);
-    ust[1].setStyle(b, LinearSRGBColorSpace);
+    const [bas, son, a, b, gecis] = GUN.findLast((g) => k >= g[0]) ?? GUN[0];
+    const p = sinir(0, (k - bas) / (son - bas), 1);
+    if (gecis === "yavas") saatiKur(a, b, { esik: 2 * p - 1, y: 0, z: 0, yumusak: 1 }, [0, 0, 0]);
+    else if (gecis === "batim") saatiKur(a, b, { esik: -8 + 52 * p, y: 1, z: 0, yumusak: 8 + 5 * p }, [0, 0, 0]);
+    else saatiKur(a, b, { esik: -430 + 760 * p, y: -2.4, z: 1, yumusak: 110 }, [0.16, 0.07, 0.02]);
+    ORTAK.uSis.value.set(...sis);
   }
 
   function cizgiKur(k: number) {
     // gece çizgi kâğıttan caddeye iner ve bize doğru gelir; sabah aynı yer boyalı yol olur
-    const inis = k < 3.3 ? 0 : k < 8.6 ? yum(3.36, 3.92, k) : 1;
+    const inis = k < 3.4 ? 0 : k < 8.6 ? yum(3.5, 3.96, k) : 1;
     const bas = MEYDAN + 14.7;
     const uc = k < 3.9 ? -1e3 : k < 5 ? bas + (26 - bas) * (0.16 * yum(3.9, 4, k) + 0.84 * yum(4, 4.95, k)) : k < 5.9 ? 26 + 150 * yum(5, 5.9, k) : 1e3;
     ORTAK.uHat.value.set(uc, 1);
@@ -159,16 +160,17 @@ export async function mahalleKur(tual: HTMLCanvasElement, { kok, uzanti, cv, ilk
     ORTAK.uGoz.value.copy(K.position);
     ORTAK.uZaman.value = zaman;
 
-    const sabah = k > 5.6;
-    const satir = yum(3.24, 3.75, k) * (1 - yum(5.3, 5.8, k));
+    const sabahOldu = k > 5.6;
+    const satir = yum(3.44, 3.82, k) * (1 - yum(5.3, 5.8, k));
     ORTAK.uSatirI.value = satir;
     const { x, y, yari } = meydan.kagit.sari;
     ORTAK.uSatir.value.set(x, y, MEYDAN + 0.2, yari);
     const meydanda = k < 4.6 || k > 9;
-    meydan.guncelle(Math.min(k, 4), zaman, sabah, satir, inis);
+    meydan.guncelle(Math.min(k, 4), hemen ? 9 : dt, zaman, sabahOldu, satir, inis);
+    ORTAK.uLamba.value = yum(2.1, 2.9, k) * (1 - yum(3.36, 3.72, k));
     meydan.grup.visible = true;
 
-    const dal = [0, 1, 2].map((n) => (sabah ? 1 : yum(isyeri.ayrim[n] - 3, isyeri.ayrim[n] + 13, uc)));
+    const dal = isyeri.sira.map((_, n) => (sabahOldu ? 1 : yum(isyeri.ayrim[n] - 3, isyeri.ayrim[n] + 13, uc)));
     const acik = [0, 1, 2].map((n) => 1 - yum(0.1, 0.42, Math.abs(k - n - 7)));
     isyeri.guncelle(zaman, dt, hemen, acik, dal, dal.map((d) => yum(0.75, 1, d) * (1 - yum(5.4, 5.9, k))), k > 6.4 && k < 9.7);
     sokak.guncelle(zaman, k > 5.35, K.position.z);
@@ -221,10 +223,11 @@ export async function mahalleKur(tual: HTMLCanvasElement, { kok, uzanti, cv, ilk
     ciz,
     /** İş yerleri de yerleşince biter */
     isler,
-    /** Kâğıda kimin CV'si yazılacak, ilk durakta hangi iş yeri duracak */
-    sec(id: IsYeriAdi, cv: CvBilgisi) {
-      meydan.kagit.yaz(cv);
-      isyeri.sec(id);
+    /** Kâğıttaki CV'yi başka birininkine çevirir */
+    cevir: (cv: CvBilgisi) => meydan.kagit.cevir(cv),
+    /** İş yerlerinin mahalledeki sırası */
+    sec(sira: IsYeriAdi[]) {
+      isyeri.sec(sira);
       yolcuKur();
     },
     /** Sabahki boş kâğıda ziyaretçinin adı */

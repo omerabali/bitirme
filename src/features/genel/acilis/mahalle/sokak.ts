@@ -1,7 +1,7 @@
 // Mahalle: zemin, cadde, evler, ağaçlar, arabalar ve kaldırımdakiler. Yerleşim tohumludur, her açılışta aynı çıkar.
 import { CircleGeometry, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type Material, type Scene, type ShaderMaterial, type Texture } from "three";
 import { cizgiMalzemesi, evMalzemesi, gokMalzemesi, lekeMalzemesi, parlamaMalzemesi, renkliMalzeme, zeminMalzemesi } from "./malzeme";
-import { tuvalDokusu, type Parca } from "./maket";
+import { renkle, tuvalDokusu, type Parca } from "./maket";
 import { Kalabalik, kuklaGeometrisi, KUKLALAR } from "./kukla";
 import { cadde, DURAK, Egri, eksen, MEYDAN, SOKAK } from "./yollar";
 
@@ -82,8 +82,8 @@ export function sokakKur(sahne: Scene, v: SokakVarlik) {
   };
 
   // zemin, kaldırımlar, asfalt
-  koy(yatay(900, 900), zeminMalzemesi("#e9eef2"), 0, 0, -0.09, -60);
-  const kaldirim = zeminMalzemesi("#f8fafb");
+  koy(yatay(900, 900), zeminMalzemesi("#e0e7ed"), 0, 0, -0.09, -60);
+  const kaldirim = zeminMalzemesi("#f3f6f8");
   const asfalt = zeminMalzemesi("#d2dbe2");
   koy(new Egri(cadde(160, MEYDAN + 13.5)).serit(12.6), kaldirim, 0, 0, -0.06);
   for (const z of SOKAK) koy(yatay(260, 10.4), kaldirim, 0, 0, -0.06, z);
@@ -141,6 +141,8 @@ export function sokakKur(sahne: Scene, v: SokakVarlik) {
           ev[t].push([x, z, 0.94 + rs() * 0.1]);
         }
   }
+  // iş yerlerinin yanı boş kalmaz: her birinin bahçesine komşu bir ev bakar
+  DURAK.forEach((d, i) => [-1, 1].forEach((y, j) => ev[[3, 0, 2, 5, 1, 0][i * 2 + j]].push([y * 32.4, d - 2.6, 0.98])));
   ev.forEach((L, t) => {
     L.sort((a, b) => a[1] - b[1]);
     const p = v.evler[`ev${t}`];
@@ -162,13 +164,15 @@ export function sokakKur(sahne: Scene, v: SokakVarlik) {
     }
   for (const d of DURAK)
     for (const s of [-1, 1]) {
-      agac[0].push([s * 27, d + 4, 1, 1.05], [s * 33.5, d - 5, 2, 1.15], [s * 35, d + 9, 0, 0.95]);
-      agac[1].push([s * 8.2, d - 7.5, 0, 0.8], [s * 29.5, d - 9, 1, 1.05], [s * 25.2, d - 8.4, 0, 0.85]);
+      agac[0].push([s * 24.2, d + 6.6, 1, 0.95], [s * 30.4, d + 8.8, 2, 1.05], [s * 24, d - 7.8, 0, 0.9]);
+      agac[1].push([s * 8.2, d - 7.5, 0, 0.8], [s * 36.4, d + 8.2, 1, 1.05], [s * 16.5, d - 9.2, 0, 0.8]);
     }
   for (let i = 0; i < 15; i++) {
     const a = (i / 15) * 6.283 + 0.2;
     if (Math.abs(Math.sin(a)) > 0.35 || Math.cos(a) > 0) agac[i % 3 ? 0 : 1].push([Math.sin(a) * 23.2, MEYDAN - Math.cos(a) * 23.2, i, 0.9 + rs() * 0.3]);
   }
+  // ağaçlar adaçayı yeşili: arduvaz gölgede maviye kaçmaz
+  for (const a of [v.esya.agac0, v.esya.agac1]) renkle(a, (r, g, b) => (b > r + 0.03 ? [r * 1.16 + 0.03, g * 0.98, b * 0.74] : [r, g, b]));
   const renkli = renkliMalzeme(true);
   sahne.add(dizi(v.esya.agac0, renkli, agac[0]), dizi(v.esya.agac1, renkli, agac[1]));
   const lamba: Kopya[] = [];

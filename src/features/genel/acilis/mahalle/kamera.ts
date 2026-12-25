@@ -21,7 +21,7 @@ export type Ekran = {
 type Kare = [number, number, number, number, number, number, number, number, number, number, number];
 
 /** Durakta görünmesi gereken en ve boy (metre); dar ekranda uzaklığı bunlar belirler */
-const SIGAN: [number, number][] = [[12.4, 16], [12.6, 14.6], [12.8, 14.6], [14.4, 14.6], [12, 14.4], [46, 74], [70, 60], [16.5, 14], [16.5, 14], [16.5, 14], [13.4, 16.5]];
+const SIGAN: [number, number][] = [[12.4, 16], [12.6, 14.6], [12.8, 14.6], [15.6, 14.6], [12, 14.4], [56, 74], [66, 58], [16.5, 14], [16.5, 14], [16.5, 14], [13.4, 16.5]];
 
 function durak(i: number, s: Ekran): Kare {
   const { w, h, dar, yigin } = s;
@@ -30,20 +30,20 @@ function durak(i: number, s: Ekran): Kare {
   const genis = dar ? 1 : sinir(1, 1.7 / oran, 1.5);
   const isYeri = (n: number, a: number, e: number): Kare => {
     const [x, d] = ARSA[n];
-    return [x - 0.2 * k, 0.6, DURAK[d] + 2.3, a, e, 39 * genis, 0.165 * k, -0.015 * k, 26, 56 * genis, 116 * genis];
+    return [x - 0.2 * k, 0.8, DURAK[d] + 1.2, a, e, 41 * genis, 0.165 * k, 0.05 * k, 28, 70 * genis, 210 * genis];
   };
   const P: Kare = (
     [
-      () => [0, 5.3, MEYDAN + 0.8, 0, 3.6, ILK.uzaklik * genis, yigin ? 0.17 : 0, 0, ILK.aci, 40, 150],
-      () => [0, 5, MEYDAN + 0.8, -9, 4.2, 34.8 * genis, 0.17 * k, 0, 30, 40, 150],
-      () => [0, 5.5, MEYDAN + 0.8, 7, 4.6, 34 * genis, 0.17 * k, 0, 30, 40, 150],
-      () => [0, 5.3, MEYDAN + 0.8, -3, 4, 35.5 * genis, 0.17 * k, 0, 30, 40, 150],
-      () => [0.4, 5.6, MEYDAN + 1.5, -25, 5.5, 32 * genis, 0.17 * k, 0, 32, 50, 210],
-      () => [-1, 0, -47, 8, 33, 116 * genis, 0.1 * k, -0.01 * k, 36, 130, 320],
-      () => [0, -0.4, 20.2, 0, 18.5, 105 * genis, 0.09 * k, 0, 45.6, 140, 330],
-      () => isYeri(0, 21, 42),
-      () => isYeri(1, -23, 41),
-      () => isYeri(2, 25, 41),
+      () => [0, 5.1, MEYDAN + 0.8, 0, 10, ILK.uzaklik * genis, yigin ? 0.17 : 0, 0, ILK.aci, 60, 210],
+      () => [0, 4.8, MEYDAN + 0.8, -10, 10.5, 35.4 * genis, 0.17 * k, 0, 30, 60, 210],
+      () => [0, 5.2, MEYDAN + 0.8, 8, 11, 34.6 * genis, 0.17 * k, 0, 30, 60, 210],
+      () => [0, 5, MEYDAN + 0.8, -4, 10, 36 * genis, 0.17 * k, 0, 30, 60, 210],
+      () => [0.4, 5.3, MEYDAN + 1.5, -25, 9, 33 * genis, 0.17 * k, 0, 32, 60, 230],
+      () => [-1, 0, -43, 8, 32, 131 * genis, 0.12 * k, -0.035 * k, 36, 140, 340],
+      () => [0, -0.4, 12, 0, 21, 112 * genis, 0.1 * k, 0, 36, 140, 340],
+      () => isYeri(0, 21, 30),
+      () => isYeri(1, -23, 30),
+      () => isYeri(2, 24, 30),
       () => [0, 5.7, MEYDAN + 2, -13, 11, 38 * genis, 0.17 * k, -0.02 * k, 30, 90, 260],
     ] as (() => Kare)[]
   )[i]();
@@ -92,7 +92,7 @@ export function kameraKur(K: PerspectiveCamera, k: number, s: Ekran, mx: number,
   K.fov = fov;
   K.aspect = s.w / s.h;
   K.near = 3;
-  K.far = 520;
+  K.far = 900;
   K.setViewOffset(s.w, s.h, -kx * s.w, -ky * s.h, s.w, s.h);
   K.updateProjectionMatrix();
   K.updateMatrixWorld();

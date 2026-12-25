@@ -1,18 +1,17 @@
-// Günün saatleri. Aynı mahalle akşam sarı, gece lacivert, sabah beyaz görünür; değişen yalnızca ışıktır.
-// Sahne iki saat arasında geçerken ışık bir cephe gibi ilerler: akşam gölge yerden çatılara tırmanır, sabah güneş ufuktan bize gelir.
-import { Color, Vector2, Vector3, Vector4, type IUniform, type Texture } from "three";
+// Günün saatleri. Mahalle her saatte aynı beyaz maket, gölgesi her saatte aynı arduvaz mavisidir; değişen yalnızca ışığın
+// sıcaklığı ve gücüdür. Akşam ile sabah birbirinin aynasıdır, gece ikisinin arasında aynı renklerin koyusudur.
+// Sarı bu renklere karışmaz: yalnızca CV'deki satır ve ondan çıkan yol sarıdır.
+import { Color, Vector3, Vector4, Vector2, type IUniform, type Texture } from "three";
 
 export type Saat = {
-  /** Evlerin ve zeminin gölge ve ışık rengi (ekran rengi) */
+  /** Maketin gölgede ve ışıkta aldığı renk (ekran rengi) */
   golge: string;
   isik: string;
-  /** Bu renk ikilisi ne kadar baskın: 0 maketin kendi beyazı, 1 tek renk */
-  baski: number;
-  /** Pencere, tente gibi renkli yerlerin kendi rengini koruma payı */
+  /** Ağaç, pencere, tente gibi renkli yerlerin kendi rengini koruma payı */
   kroma: number;
-  /** Ufkun sol ve sağ rengi, sisin başı ve sonu (metre) */
+  /** Ufkun sol ve sağ rengi, göğün tepesi */
   ufuk: [string, string];
-  sis: [number, number];
+  tepe: string;
   /** Meydandaki nesnelere vuran ışık (doğrusal renk): güneş, gök, yerden yansıyan */
   gunes: [number, number, number];
   gok: [number, number, number];
@@ -22,11 +21,11 @@ export type Saat = {
 };
 
 export const SAATLER = {
-  aksam: { golge: "#c98d24", isik: "#ffe08a", baski: 1, kroma: 0.1, ufuk: ["#fbd769", "#e3ae3a"], sis: [38, 132], gunes: [2.75, 2.5, 2.05], gok: [0.6, 0.53, 0.38], yer: [0.6, 0.42, 0.16], gece: 0 },
-  batis: { golge: "#4b3350", isik: "#e79a5c", baski: 1, kroma: 0.2, ufuk: ["#f0a35c", "#a0606a"], sis: [44, 190], gunes: [0.95, 0.46, 0.22], gok: [0.24, 0.19, 0.25], yer: [0.16, 0.09, 0.07], gece: 0.45 },
-  gece: { golge: "#040a13", isik: "#263b55", baski: 1, kroma: 0.35, ufuk: ["#101f33", "#0b1626"], sis: [70, 290], gunes: [0.05, 0.075, 0.125], gok: [0.03, 0.045, 0.078], yer: [0.012, 0.018, 0.03], gece: 1 },
-  safak: { golge: "#51648f", isik: "#ffd9a6", baski: 0.86, kroma: 0.55, ufuk: ["#ffd79a", "#f3a98c"], sis: [140, 330], gunes: [2.1, 1.35, 0.72], gok: [0.34, 0.36, 0.52], yer: [0.3, 0.22, 0.18], gece: 0.12 },
-  sabah: { golge: "#8fa3b4", isik: "#ffffff", baski: 0, kroma: 1, ufuk: ["#f4ece0", "#eef1f3"], sis: [140, 330], gunes: [2.35, 2.2, 1.98], gok: [0.6, 0.68, 0.78], yer: [0.34, 0.36, 0.38], gece: 0 },
+  aksam: { golge: "#7383a6", isik: "#fff2de", kroma: 0.8, ufuk: ["#ffe3bd", "#f6d8c6"], tepe: "#b9cce4", gunes: [2.75, 2.35, 1.82], gok: [0.5, 0.58, 0.78], yer: [0.52, 0.46, 0.42], gece: 0 },
+  alaca: { golge: "#56658f", isik: "#efd9db", kroma: 0.72, ufuk: ["#fbc8a8", "#d6b7c6"], tepe: "#8a9cc8", gunes: [1.25, 0.88, 0.8], gok: [0.42, 0.46, 0.7], yer: [0.32, 0.28, 0.34], gece: 0.3 },
+  gece: { golge: "#0a1426", isik: "#33496f", kroma: 0.5, ufuk: ["#20304f", "#17243d"], tepe: "#0b1529", gunes: [0.07, 0.1, 0.18], gok: [0.045, 0.062, 0.115], yer: [0.016, 0.022, 0.04], gece: 1 },
+  safak: { golge: "#5d6d97", isik: "#f6dcd2", kroma: 0.72, ufuk: ["#ffd2ab", "#f1bfb4"], tepe: "#9fb1d8", gunes: [1.9, 1.35, 1.05], gok: [0.42, 0.47, 0.7], yer: [0.36, 0.3, 0.3], gece: 0.1 },
+  sabah: { golge: "#7a8dac", isik: "#fff8ee", kroma: 0.85, ufuk: ["#ffeccf", "#efe3e0"], tepe: "#bfd3e8", gunes: [2.6, 2.4, 2.08], gok: [0.56, 0.65, 0.82], yer: [0.46, 0.45, 0.45], gece: 0 },
 } satisfies Record<string, Saat>;
 
 /** Güneşe doğru yön: sol önden ve yukarıdan. Evlerin pişirilmiş gölgesiyle aynı taraf */
@@ -41,9 +40,11 @@ export const ORTAK = {
   uIsikR: { value: [new Color(), new Color()] },
   uUfukA: { value: [new Color(), new Color()] },
   uUfukB: { value: [new Color(), new Color()] },
-  /** x: baskı, y: kroma, z: gece */
-  uAy: { value: [new Vector4(), new Vector4()] },
-  uSis: { value: [new Vector2(), new Vector2()] },
+  uTepe: { value: [new Color(), new Color()] },
+  /** x: kroma, y: gece */
+  uAy: { value: [new Vector2(), new Vector2()] },
+  /** Sisin başı ve sonu (metre); kamera belirler */
+  uSis: { value: new Vector2(100, 300) },
   uGunR: { value: [new Vector3(), new Vector3()] },
   uGok: { value: [new Vector3(), new Vector3()] },
   uYer: { value: [new Vector3(), new Vector3()] },
@@ -54,11 +55,15 @@ export const ORTAK = {
   /** Caddenin ekseni (z → x), çizginin ulaştığı z ve ışığının gücü */
   uYol: { value: null as Texture | null },
   uHat: { value: new Vector2(-1e3, 1) },
-  uDal: { value: [new Vector4(), new Vector4(), new Vector4()] },
-  uDalI: { value: new Vector3() },
+  uDal: { value: Array.from({ length: 6 }, () => new Vector4()) },
+  uDalI: { value: [0, 0, 0, 0, 0, 0] },
   /** Kâğıttaki sarı satırın ortası, yarı boyu ve parlaması */
   uSatir: { value: new Vector4(0, 0, 0, 1) },
   uSatirI: { value: 0 },
+  /** Ustaların iki projektörü (yer ve güç); gece başlarken söner */
+  uProj: { value: [new Vector4(), new Vector4()] },
+  /** Evlerin akşam yanan pencereleri; onlar da gece söner */
+  uLamba: { value: 0 },
   uZaman: { value: 0 },
 } satisfies Record<string, IUniform>;
 
@@ -69,8 +74,8 @@ export function saatiKur(a: Saat, b: Saat, cephe: { esik: number; y: number; z: 
     ORTAK.uIsikR.value[i].copy(renk(s.isik));
     ORTAK.uUfukA.value[i].copy(renk(s.ufuk[0]));
     ORTAK.uUfukB.value[i].copy(renk(s.ufuk[1]));
-    ORTAK.uAy.value[i].set(s.baski, s.kroma, s.gece, 0);
-    ORTAK.uSis.value[i].set(...s.sis);
+    ORTAK.uTepe.value[i].copy(renk(s.tepe));
+    ORTAK.uAy.value[i].set(s.kroma, s.gece);
     ORTAK.uGunR.value[i].set(...s.gunes);
     ORTAK.uGok.value[i].set(...s.gok);
     ORTAK.uYer.value[i].set(...s.yer);
@@ -81,10 +86,10 @@ export function saatiKur(a: Saat, b: Saat, cephe: { esik: number; y: number; z: 
 
 /** Her parça gölgelendiricisinin başına eklenen kısım */
 export const GLSL_ORTAK = /* glsl */ `
-uniform vec3 uGoz, uGolgeR[2], uIsikR[2], uUfukA[2], uUfukB[2], uGunR[2], uGok[2], uYer[2], uGunes, uBant, uDalI;
-uniform vec4 uAy[2], uEsik, uDal[3], uSatir;
-uniform vec2 uSis[2], uHat;
-uniform float uSatirI, uZaman;
+uniform vec3 uGoz, uGolgeR[2], uIsikR[2], uUfukA[2], uUfukB[2], uGunR[2], uGok[2], uYer[2], uGunes, uBant;
+uniform vec4 uEsik, uDal[6], uSatir, uProj[2];
+uniform vec2 uAy[2], uSis, uHat;
+uniform float uSatirI, uZaman, uLamba, uDalI[6];
 uniform sampler2D uYol;
 varying vec3 vW;
 
@@ -97,11 +102,14 @@ vec3 yuzeyYonu() {
   vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
   return dot(n, uGoz - vW) < 0.0 ? -n : n;
 }
+/** Yıldızlar, pencereler ve yanan çizgi: 0 gündüz, 1 gece */
+float gecePayi(float m) { return mix(uAy[0].y, uAy[1].y, m); }
 /** Maket rengini saatin gölge ve ışık rengine çevirir */
-vec3 boya(vec3 c, vec3 golge, vec3 isik, vec4 ay) {
-  float l = dot(c, vec3(0.3, 0.59, 0.11));
-  vec3 g = mix(golge, isik, clamp(l * l * 0.55 + l * 0.45, 0.0, 1.0)) * mix(vec3(1.0), c / max(l, 0.03), ay.y);
-  return mix(c, g, ay.x);
+vec3 boya(vec3 c, vec3 golge, vec3 isik, float kroma) {
+  float l = dot(c, vec3(0.3, 0.59, 0.11)), koyu = smoothstep(0.1, 0.5, l);
+  // koyu renkler koyu kalır, maviler gölgenin mavisiyle ikiye katlanmaz; yoksa petrol gök mavisine döner
+  kroma *= mix(0.37, 1.0, koyu) * (1.0 - 0.5 * clamp((c.b - c.r) / max(l, 0.03), 0.0, 1.0));
+  return mix(golge, isik, clamp(l * l * 0.55 + l * 0.45, 0.0, 1.0)) * mix(0.54, 1.0, koyu) * mix(vec3(1.0), c / max(l, 0.03), kroma);
 }
 float parcaUzaklik(vec2 p, vec4 s) {
   vec2 a = p - s.xy, b = s.zw - s.xy;
@@ -113,7 +121,7 @@ vec3 cizgiIsigi(vec3 n) {
   float acik = smoothstep(uHat.x + 5.0, uHat.x - 8.0, vW.z) * smoothstep(-107.0, -97.0, vW.z);
   float egim = 0.3 + 0.7 * max(0.0, dot(n, normalize(vec3(-d, 1.6 - vW.y, 0.0))));
   float i = acik * egim / (1.0 + d * d * 0.045 + vW.y * vW.y * 0.09);
-  for (int k = 0; k < 3; k++) {
+  for (int k = 0; k < 6; k++) {
     float r = parcaUzaklik(vW.xz, uDal[k]);
     i += uDalI[k] * 0.8 / (1.0 + r * r * 0.16 + vW.y * vW.y * 0.2);
   }
@@ -122,21 +130,39 @@ vec3 cizgiIsigi(vec3 n) {
   i += uSatirI * (0.25 + 0.75 * max(0.0, dot(n, normalize(s)))) * 1.5 / (1.0 + r2 * 0.035);
   return vec3(1.0, 0.66, 0.2) * i;
 }
+/** Projektörlerin kâğıda ve meydana vuran sıcak ışığı */
+vec3 projektor(vec3 n) {
+  float i = 0.0;
+  for (int k = 0; k < 2; k++) {
+    if (uProj[k].w < 0.004) continue;
+    vec3 d = uProj[k].xyz - vW, y = normalize(vec3(0.0, 6.2, -113.0) - uProj[k].xyz);
+    float r2 = dot(d, d);
+    d /= sqrt(r2);
+    i += uProj[k].w * max(0.0, dot(n, d)) * smoothstep(0.32, 0.86, dot(-d, y)) / (1.0 + r2 * 0.008);
+  }
+  return vec3(1.0, 0.84, 0.6) * i;
+}
+/** Ufkun kendisi hangi saatte? Uzaktaki sis onunla döner, yoksa göğün altında çizgi kalır */
+float ufukPayi() {
+  float x = clamp(0.5 + 0.5 * (uEsik.x - (26.0 * uEsik.y - 330.0 * uEsik.z)) / uEsik.w, 0.0, 1.0);
+  return x * x * (3.0 - 2.0 * x);
+}
 vec3 ufuk(int i) {
   float x = normalize(vW - uGoz).x;
   return i == 0 ? mix(uUfukA[0], uUfukB[0], smoothstep(-0.55, 0.55, x)) : mix(uUfukA[1], uUfukB[1], smoothstep(-0.55, 0.55, x));
 }
 vec3 pusla(vec3 c, float m) {
-  vec2 s = mix(uSis[0], uSis[1], m);
+  m = ufukPayi();
   float kum = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))) - 0.5;
-  return mix(c, mix(ufuk(0), ufuk(1), m), smoothstep(s.x, s.y, distance(vW.xz, uGoz.xz))) + kum / 220.0;
+  return mix(c, mix(ufuk(0), ufuk(1), m), smoothstep(uSis.x, uSis.y, distance(vW.xz, uGoz.xz))) + kum / 220.0;
 }
 /** Işığı Blender'da pişirilmiş yüzeyler: evler, iş yerleri, yollar */
 vec3 maketRengi(vec3 c, vec3 n) {
   float m = saatPayi();
-  vec3 r = mix(boya(c, uGolgeR[0], uIsikR[0], uAy[0]), boya(c, uGolgeR[1], uIsikR[1], uAy[1]), m);
-  float gece = mix(uAy[0].z, uAy[1].z, m);
+  vec3 r = mix(boya(c, uGolgeR[0], uIsikR[0], uAy[0].x), boya(c, uGolgeR[1], uIsikR[1], uAy[1].x), m);
+  float gece = gecePayi(m);
   if (gece > 0.004) r += c * cizgiIsigi(n) * gece;
+  r += c * projektor(n) * 0.5;
   return r + uBant * c * 4.0 * m * (1.0 - m);
 }
 `;
@@ -169,8 +195,9 @@ vec3 canliRenk(vec3 yuzey, vec3 n, float ao, float parlak) {
   vec3 gun = mix(uGunR[0], uGunR[1], m), gok = mix(uGok[0], uGok[1], m), yer = mix(uYer[0], uYer[1], m);
   vec3 a = yuzey * yuzey;
   vec3 c = a * (mix(yer, gok, n.y * 0.5 + 0.5) * ao + gun * 0.42 * max(0.0, mix(nl, nl * 0.62 + 0.38, 0.4)) * mix(0.16, 1.0, g) * mix(1.0, ao, 0.4));
-  float gece = mix(uAy[0].z, uAy[1].z, m);
+  float gece = gecePayi(m);
   if (gece > 0.004) c += a * cizgiIsigi(n) * gece * mix(0.6, 1.0, ao) * 0.85;
+  c += a * projektor(n) * mix(0.5, 1.0, ao);
   vec3 y = normalize(normalize(uGoz - vW) + uGunes);
   c += gun * g * parlak * pow(max(dot(n, y), 0.0), 34.0);
   c += uBant * a * 4.0 * m * (1.0 - m) * 0.5;

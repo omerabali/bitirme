@@ -21,7 +21,7 @@ export type Parcalar = {
 };
 export type Olay = {
   /** Görünen söz; yoldayken -1 */
-  soz: (i: number) => void;
+  soz: (i: number, konum: number) => void;
   durak: (i: number) => void;
   vakit: (v: Vakit) => void;
   oynuyor: (b: boolean) => void;
@@ -50,7 +50,7 @@ export class Sahneleme {
   constructor(
     private p: Parcalar,
     private olay: Olay,
-    private kisi: { id: IsYeriAdi; cv: CvBilgisi },
+    private icerik: { cv: CvBilgisi; sira: IsYeriAdi[] },
     varlik: { kok: string; uzanti: string },
   ) {
     p.bolum.style.height = `calc(${BOY} * 100svh + 100svh)`;
@@ -88,12 +88,14 @@ export class Sahneleme {
     try {
       const { mahalleKur } = await import("./mahalle");
       const tual = document.createElement("canvas");
-      const m = await mahalleKur(tual, { ...varlik, cv: this.kisi.cv, ilk: this.kisi.id });
+      const m = await mahalleKur(tual, { ...varlik, ...this.icerik });
       if (this.bitti) return m.kapat();
       this.p.tual.replaceChildren(tual);
       this.mahalle = m;
       if (this.ad_) m.ad(this.ad_);
-      m.sec(this.kisi.id, this.kisi.cv);
+      // indirme sürerken seçim değişmiş olabilir
+      m.sec(this.icerik.sira);
+      m.cevir(this.icerik.cv);
       this.olc();
       this.kareCiz(0);
       this.olay.sahne("canli");
@@ -112,11 +114,17 @@ export class Sahneleme {
     this.p.tual.replaceChildren();
   }
 
-  /** Kimin CV'si kurulacak */
-  sec(id: IsYeriAdi, cv: CvBilgisi) {
-    if (this.kisi.id === id) return;
-    this.kisi = { id, cv };
-    this.mahalle?.sec(id, cv);
+  /** Kâğıtta kimin CV'si duracak */
+  goster(cv: CvBilgisi) {
+    if (this.icerik.cv.aday === cv.aday) return;
+    this.icerik.cv = cv;
+    this.mahalle?.cevir(cv);
+  }
+  /** İş yerleri mahallede hangi sırayla duracak */
+  sec(sira: IsYeriAdi[]) {
+    if (this.icerik.sira.join() === sira.join()) return;
+    this.icerik.sira = sira;
+    this.mahalle?.sec(sira);
   }
   private ad_ = "";
   /** Sabahki boş kâğıda ziyaretçinin adı */
@@ -166,7 +174,7 @@ export class Sahneleme {
 
   private kare = (an: number) => {
     const gecen = (an - this.son) / 1000;
-    const dt = Math.min(0.05, gecen);
+    const dt = Math.min(0.1, gecen);
     this.son = an;
     if (this.oynat_ !== null) {
       const p = PLAN.find((q) => this.oynat_! < q.son - 1e-4);
@@ -201,7 +209,7 @@ export class Sahneleme {
 
     // söz durağa varırken açılır, ayrılırken kapanır
     const soz = parca.bekler || u < 0.1 ? parca.durak : u > 0.88 ? parca.durak + 1 : -1;
-    if (soz !== simdi.soz) this.olay.soz((simdi.soz = soz));
+    if (soz !== simdi.soz) this.olay.soz((simdi.soz = soz), konum);
     const durak = parca.bekler || u < 0.5 ? parca.durak : parca.durak + 1;
     if (durak !== simdi.durak) this.olay.durak((simdi.durak = durak));
     const vakit = vakitBul(konum);
@@ -232,7 +240,9 @@ export class Sahneleme {
         const [x, t] = this.mahalle!.igne(n, ekran);
         const en = (g.firstElementChild as HTMLElement).offsetWidth;
         g.style.translate = `${x.toFixed(1)}px ${t.toFixed(1)}px`;
-        g.style.setProperty("--kay", `${sinir(30 - x, 0, Math.max(30 - x, ekran.w - x - en + 5)).toFixed(1)}px`);
+        // caddenin solundakiler sola, sağındakiler sağa açılır; ekranın dışına taşmaz
+        const sol = n % 2 ? x - 18 : x + 18 - en;
+        g.style.setProperty("--kay", `${(sinir(10, sol, ekran.w - en - 10) - x).toFixed(1)}px`);
       });
     if (soz === 2 && this.mahalle && !ekran.dar) {
       const [x, t] = this.mahalle.soran(ekran);

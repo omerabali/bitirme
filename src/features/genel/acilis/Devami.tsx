@@ -8,6 +8,7 @@ import { EASE } from "@/components/motion";
 import { FAQ } from "@/mocks/genel";
 import s from "./acilis.module.css";
 import { SartSatiri } from "./Kartlar";
+import { Portre } from "./Portre";
 import { BASVURULAR } from "./veri";
 
 function Isveren({ kapi }: { kapi: React.RefObject<HTMLDivElement | null> }) {
@@ -23,10 +24,11 @@ function Isveren({ kapi }: { kapi: React.RefObject<HTMLDivElement | null> }) {
       </div>
       <div className={s.kapi} ref={kapi}>
         <h3>{BASVURULAR.ilan}</h3>
-        <p>3 başvuru (örnek)</p>
+        <p>3 başvuru</p>
         <div className={s.adaylar} role="group" aria-label="Başvuranlar">
           {BASVURULAR.aday.map((a, i) => (
             <button key={a.ad} type="button" aria-pressed={i === n} onClick={() => setN(i)}>
+              <Portre no={a.portre} />
               {a.ad}
               <small>{a.bolum}</small>
             </button>

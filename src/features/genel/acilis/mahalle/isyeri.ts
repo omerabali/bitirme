@@ -1,4 +1,4 @@
-// Altı iş yeri. İlk üçünün kapısına sarı çizgiden bir yol ayrılır; sırası gelince çatısı açılır.
+// Altı iş yeri. Her birinin kapısına çizgiden bir yol ayrılır; sabah ilk üçünde durulur ve çatısı açılır.
 import { Group, Mesh, type Scene, type ShaderMaterial, type Texture } from "three";
 import { cizgiMalzemesi, isYeriMalzemesi, lekeMalzemesi, parlamaMalzemesi, renkliMalzeme, zeminMalzemesi } from "./malzeme";
 import type { Parca } from "./maket";
@@ -8,7 +8,7 @@ import { ag, yatay } from "./sokak";
 import { ARSA, cadde, DURAK, Egri, eksen, kose, RAD, yum, type Nokta } from "./yollar";
 
 export type IsYeriAdi = "klinik" | "firin" | "servis" | "anaokulu" | "kuafor" | "santiye";
-export const IS_YERLERI: IsYeriAdi[] = ["klinik", "firin", "servis", "anaokulu", "kuafor", "santiye"];
+export const IS_YERLERI: IsYeriAdi[] = ["anaokulu", "firin", "servis", "santiye", "kuafor", "klinik"];
 /** Ön cephedeki kapının x'i */
 const KAPI: Record<IsYeriAdi, number> = { klinik: -3.85, firin: 0.8, servis: 4.35, kuafor: 0, santiye: 0.55, anaokulu: 0 };
 /** O işe giren kukla */
@@ -30,7 +30,7 @@ type Yer = { grup: Group; kisiler: { k: Kukla; poz: Poz }[]; cati?: Mesh; catiY:
 
 export class IsYerleri {
   sira: IsYeriAdi[] = [...IS_YERLERI];
-  /** İlk üç kapıya giden yollar: caddenin başından kapı önüne */
+  /** Kapılara giden yollar: caddenin başından kapı önüne */
   yol: Egri[] = [];
   /** Yolun caddeden ayrıldığı z */
   ayrim: number[] = [];
@@ -104,11 +104,9 @@ export class IsYerleri {
     this.yerles();
   }
 
-  /** Bu iş yerini ilk durağa alır */
-  sec(id: IsYeriAdi) {
-    this.sira = [...IS_YERLERI];
-    const i = this.sira.indexOf(id);
-    if (i > 0) [this.sira[0], this.sira[i]] = [this.sira[i], this.sira[0]];
+  /** Hangi arsada hangi iş yeri duracak */
+  sec(sira: IsYeriAdi[]) {
+    this.sira = sira;
     this.yerles();
   }
   private yerles() {
@@ -126,7 +124,7 @@ export class IsYerleri {
     });
     this.yol = [];
     this.ayrim = [];
-    this.dal = [0, 1, 2].map((i) => {
+    this.dal = this.sira.map((_, i) => {
       const [x, d, r] = ARSA[i];
       const c = Math.cos(r * RAD);
       const s = Math.sin(r * RAD);
@@ -160,7 +158,7 @@ export class IsYerleri {
     return [x, 4.4, DURAK[d] + 1];
   }
   /**
-   * `acik`: ilk üç iş yerinin çatı açıklığı, `dal`: kapıya giden çizginin boyu, `isik`: gece içerinin aydınlığı
+   * İş yeri sırasıyla `acik`: çatı açıklığı, `dal`: kapıya giden çizginin sarı kısmı, `isik`: gece içerinin aydınlığı
    */
   guncelle(zaman: number, dt: number, hemen: boolean, acik: number[], dal: number[], isik: number[], yakin: boolean) {
     this.sira.forEach((id, n) => {
@@ -187,10 +185,10 @@ export class IsYerleri {
     });
     this.dal.forEach((d, n) => {
       for (const o of [d.cizgi, d.isik]) {
-        o.visible = dal[n] > 0.001;
         (o.material as ShaderMaterial).uniforms.uIle.value = dal[n];
       }
-      ORTAK.uDalI.value.setComponent(n, dal[n]);
+      d.isik.visible = dal[n] > 0.001;
+      ORTAK.uDalI.value[n] = dal[n];
     });
     this.buyukKol.rotation.y = 0.5 + Math.sin(zaman * 0.1) * 0.25;
   }

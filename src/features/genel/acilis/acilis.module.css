@@ -1,12 +1,15 @@
-/* Açılış sayfası. Tek yer, tek gece: renkler `data-vakit` ile sahnenin ışığını izler (akşam, gece, sabah).
-   Sarı yalnızca "bu satır bu şartı karşılıyor" ve o satırdan çıkan yol için kullanılır. */
+/* Açılış sayfası. Tek yer, tek gece: yazı renkleri `data-vakit` ile sahnenin ışığını izler, geri kalan her şey
+   (kart, düğme, alan, iğne) her saatte aynı beyaz kâğıttandır ve gölgesi sahnenin arduvaz gölgesidir.
+   Sarı yalnızca "bu satır bu şartı karşılıyor", o satırdan çıkan yol ve yolun saati için kullanılır. */
 .sayfa {
   --sari: #ffd42e;
   --petrol: var(--color-petrol, #1f4e5f);
   --murekkep: var(--color-murekkep, #13232e);
-  --zemin: #e3eaef;
+  --zemin: #e9ebea;
   --eksik: #a4461a;
   --ayrac: #d3dce2;
+  --kart: #fff;
+  --kartgolge: 0 26px 44px -28px rgba(30, 46, 82, 0.6), 0 0 0 1px rgba(30, 46, 82, 0.05);
   --baslik: var(--font-display);
   --govde: var(--font-sans);
   --kenar: max(20px, 4.6vw);
@@ -22,27 +25,23 @@
 .sayfa,
 .sayfa[data-vakit="aksam"] {
   --yazi: var(--murekkep);
-  --ikincil: #3c4448;
+  --ikincil: #3c4a5a;
   --dug: var(--murekkep);
   --dugyazi: #fff;
   --ince: rgba(19, 35, 46, 0.36);
-  --ray: rgba(255, 255, 255, 0.55);
-  --dolgu: #fff;
+  --ray: rgba(255, 255, 255, 0.62);
 }
 .sayfa[data-vakit="gece"] {
   --yazi: #f4f7fa;
   --ikincil: #c9d5de;
-  --dug: var(--sari);
+  --dug: #fff;
   --dugyazi: var(--murekkep);
   --ince: rgba(255, 255, 255, 0.4);
-  --ray: rgba(255, 255, 255, 0.18);
-  --dolgu: var(--sari);
+  --ray: rgba(255, 255, 255, 0.2);
 }
 .sayfa[data-vakit="sabah"] {
   --yazi: var(--murekkep);
-  --ikincil: #3f505c;
-  --ray: rgba(158, 176, 189, 0.5);
-  --dolgu: var(--sari);
+  --ikincil: #3c4a5a;
 }
 .sayfa :is(h1, h2, h3) {
   margin: 0;
@@ -99,12 +98,9 @@
   flex: none;
 }
 .hayalet {
-  background: none;
-  color: var(--yazi) !important;
-  box-shadow: inset 0 0 0 2px var(--ince);
-}
-.hayalet:hover {
-  box-shadow: inset 0 0 0 2px currentColor;
+  background: var(--kart);
+  color: var(--murekkep) !important;
+  box-shadow: var(--kartgolge);
 }
 .koyu {
   background: var(--murekkep);
@@ -114,6 +110,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--u) * 12);
+}
+
+/* mahallelinin yüzü */
+.portre {
+  display: block;
+  flex: none;
+  width: calc(var(--u) * var(--p, 36));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d9e2ec 0 40% / 880% 110% no-repeat;
 }
 
 /* ---------- Üst satır ---------- */
@@ -134,8 +140,9 @@
 .ust nav > * {
   pointer-events: auto;
 }
+/* tam opak değil: arkasındaki 3B tuvali tamamen örterse bazı tarayıcılar tuvalin altını da çizmiyor */
 .sayfa[data-altta] .ust {
-  background: var(--zemin);
+  background: color-mix(in srgb, var(--zemin) 99%, transparent);
 }
 .marka {
   font: 800 calc(var(--u) * 23) / 1 var(--baslik);
@@ -172,7 +179,7 @@
   height: 1900svh;
 }
 .sahne {
-  --ton: 247, 213, 120;
+  --ton: 243, 232, 222;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -229,7 +236,7 @@
   inset: auto 0 0;
   height: 130px;
   pointer-events: none;
-  background: linear-gradient(0deg, var(--zemin) 4%, rgba(227, 234, 239, 0));
+  background: linear-gradient(0deg, var(--zemin) 4%, rgba(233, 235, 234, 0));
   opacity: var(--son, 0);
   mask-image: linear-gradient(90deg, #000 calc(var(--yolx, 80%) - 150px), transparent calc(var(--yolx, 80%) - 60px), transparent calc(var(--yolx, 80%) + 60px), #000 calc(var(--yolx, 80%) + 150px));
 }
@@ -336,7 +343,16 @@
   width: clamp(226px, 50cqw - var(--yari) * 1.41 - var(--kenar) - 14px, 400px);
 }
 .giris .alt p {
+  position: relative;
   color: var(--ikincil);
+}
+/* paragrafın arkası, evlerin pencerelerine karışmasın */
+.giris .alt p::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -46px -70px -40px calc(var(--kenar) * -1);
+  background: radial-gradient(closest-side, rgba(var(--ton), 0.92) 30%, rgba(var(--ton), 0));
 }
 .giris .dugmeler {
   flex-direction: column;
@@ -355,34 +371,39 @@
   font-size: calc(var(--u) * 15);
   font-weight: 600;
 }
-.secim small {
-  color: var(--ikincil);
-  font-size: calc(var(--u) * 14);
-  font-weight: 400;
-}
 .secim div {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: calc(var(--u) * 8);
-  max-width: calc(var(--u) * 400);
+  width: min(calc(var(--u) * 410), 100%);
   margin-top: calc(var(--u) * 10);
 }
 .secim button {
-  min-height: calc(var(--u) * 40);
-  padding: 0 calc(var(--u) * 15);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 11);
+  min-height: calc(var(--u) * 50);
+  padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 7);
   border: 0;
-  border-radius: calc(var(--u) * 11);
-  background: rgba(255, 255, 255, 0.66);
+  border-radius: calc(var(--u) * 14);
+  background: var(--kart);
+  box-shadow: var(--kartgolge);
   font-size: calc(var(--u) * 15.5);
   font-weight: 600;
-  transition: background 0.2s, color 0.2s;
+  line-height: 1.15;
+  text-align: left;
+  transition: transform 0.2s var(--cik);
 }
 .secim button:hover {
-  background: #fff;
+  transform: translateY(-2px);
+}
+/* kâğıtta şu an duran kişi; seçilen kişi koyulaşır ve kâğıt onda kalır */
+.secim button[data-simdi] {
+  box-shadow: inset 0 0 0 2px var(--murekkep), var(--kartgolge);
 }
 .secim button[aria-pressed="true"] {
   background: var(--murekkep);
-  color: var(--sari);
+  color: #fff;
 }
 
 /* 20.20: soru meydandaki ustadan, cevap senden */
@@ -405,7 +426,7 @@
   visibility: hidden;
   scale: 0.6;
   transform-origin: 0 100%;
-  box-shadow: 0 14px 26px -16px rgba(96, 62, 0, 0.55);
+  box-shadow: var(--kartgolge);
   transition: scale 0.5s var(--cik), opacity 0.2s, visibility 0.2s;
 }
 .ustada::after {
@@ -443,7 +464,7 @@
   background: #fff;
   color: var(--murekkep);
   line-height: 1.4;
-  box-shadow: 0 14px 26px -18px rgba(96, 62, 0, 0.55);
+  box-shadow: var(--kartgolge);
 }
 .alanKutu b {
   font-weight: 500;
@@ -486,54 +507,39 @@
   left: -1px;
   bottom: 0;
   width: 2px;
-  height: var(--sap, calc(var(--u) * 40));
-  background: linear-gradient(var(--sari), rgba(255, 212, 46, 0.2));
+  height: var(--sap, calc(var(--u) * 26));
+  background: linear-gradient(#fff, rgba(255, 255, 255, 0.25));
 }
 .igne > div {
   position: absolute;
-  left: calc(var(--u) * -17 + var(--kay, 0px));
-  bottom: var(--sap, calc(var(--u) * 40));
-  padding: calc(var(--u) * 10) calc(var(--u) * 15) calc(var(--u) * 12);
-  border-radius: calc(var(--u) * 12);
-  background: #fff;
+  left: var(--kay, 0);
+  bottom: var(--sap, calc(var(--u) * 26));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 calc(var(--u) * 10);
+  align-items: center;
+  padding: calc(var(--u) * 7) calc(var(--u) * 16) calc(var(--u) * 7) calc(var(--u) * 7);
+  border-radius: calc(var(--u) * 14);
+  background: var(--kart);
   color: var(--murekkep);
   white-space: nowrap;
 }
-.igne small {
-  display: block;
-  color: #55656f;
-  font-size: calc(var(--u) * 13.5);
-  line-height: 1.3;
+.igne .portre {
+  --p: 42;
+  grid-row: 1 / 3;
 }
 .igne b {
-  display: block;
+  align-self: end;
   font-size: clamp(14.5px, 1.08vw, 17px);
   font-weight: 650;
-  line-height: 1.25;
+  line-height: 1.2;
 }
-.uc {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 4);
-  margin-top: calc(var(--u) * 7) !important;
+.igne small {
+  align-self: start;
   color: #4d5e6a;
   font-size: calc(var(--u) * 14);
-  line-height: 1;
+  line-height: 1.3;
 }
-.uc i {
-  width: calc(var(--u) * 17);
-  height: calc(var(--u) * 7);
-  border-radius: calc(var(--u) * 4);
-  background: var(--sari);
-}
-.uc i[data-yok] {
-  background: none;
-  box-shadow: inset 0 0 0 1.5px #aab7c1;
-}
-.uc span {
-  margin-left: calc(var(--u) * 5);
-}
-.sayfa .igne p,
 .sayfa .soru {
   text-wrap: nowrap;
 }
@@ -542,25 +548,36 @@
 .kart,
 .kapi {
   border-radius: calc(var(--u) * 16);
-  background: #fff;
+  background: var(--kart);
   color: var(--murekkep);
+  box-shadow: var(--kartgolge);
 }
 .kart {
-  width: min(calc(var(--u) * 396), 100%);
+  width: min(calc(var(--u) * 410), 100%);
   margin-top: 1.35em;
-  padding: calc(var(--u) * 19) calc(var(--u) * 22) calc(var(--u) * 17);
-  box-shadow: 0 30px 50px -30px rgba(23, 48, 66, 0.55), 0 0 0 1px rgba(23, 48, 66, 0.06);
+  padding: calc(var(--u) * 16) calc(var(--u) * 20) calc(var(--u) * 17);
+}
+.kartBasi {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 13);
+}
+.kartBasi .portre {
+  --p: 50;
 }
 .kart h3 {
-  font-size: calc(var(--u) * 20);
+  font-size: calc(var(--u) * 19);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
-.kart .kurum {
-  margin-top: calc(var(--u) * 3);
-  color: #55656f;
+.kartBasi p {
+  margin-top: calc(var(--u) * 2);
+  color: #4d5e6a;
   font-size: calc(var(--u) * 14.5);
   line-height: 1.35;
+}
+.kartBasi + .sekme {
+  margin-top: calc(var(--u) * 14);
 }
 .kart ul {
   margin-top: calc(var(--u) * 4);
@@ -627,9 +644,6 @@
   border-top: 1px solid var(--ayrac);
   font-size: calc(var(--u) * 15);
   font-weight: 650;
-}
-.satirlar + .sonuc {
-  display: block;
 }
 .ikili,
 .sekme {
@@ -801,10 +815,9 @@
 .hat i {
   position: absolute;
   inset: 0;
-  background: var(--dolgu);
+  background: var(--sari);
   transform: scaleX(var(--o, 0));
   transform-origin: 0 50%;
-  transition: background 0.35s;
 }
 .hat span {
   position: relative;
@@ -861,7 +874,6 @@
   width: min(560px, 100%);
   padding: 26px 28px 24px;
   border-radius: 20px;
-  box-shadow: 0 40px 60px -40px rgba(23, 48, 66, 0.6);
 }
 .kapi h3 {
   font-size: 23px;
@@ -878,6 +890,10 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-top: 18px;
+}
+.adaylar .portre {
+  width: 44px;
+  margin-bottom: 9px;
 }
 .adaylar button {
   padding: 12px 13px 13px;
@@ -1144,8 +1160,13 @@
     gap: 7px;
   }
   .secim button {
-    padding: 0 12px;
+    min-height: 46px;
+    padding: 0 10px 0 6px;
+    gap: 9px;
     font-size: 15px;
+  }
+  .secim .portre {
+    --p: 34;
   }
   .alanKutu > p {
     min-height: 0;
@@ -1174,17 +1195,18 @@
     font-size: 13px;
   }
   .igne > div {
-    padding: 7px 10px 8px;
+    gap: 0 7px;
+    padding: 5px 9px 5px 5px;
+    border-radius: 11px;
+  }
+  .igne .portre {
+    --p: 28;
   }
   .igne b {
-    font-size: 13.5px;
+    font-size: 13px;
   }
-  .igne small,
-  .uc {
-    font-size: 12.5px;
-  }
-  .satirlar + .sonuc span {
-    display: none;
+  .igne small {
+    font-size: 12px;
   }
   .isveren,
   .sss {

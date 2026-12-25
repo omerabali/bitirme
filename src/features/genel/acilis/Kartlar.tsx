@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { EASE } from "@/components/motion";
 import s from "./acilis.module.css";
+import { Portre } from "./Portre";
 import { ilanSirasi, kacSart, tutan, type Kisi } from "./veri";
 
 /** Bir şart ve CV'deki karşılığı; karşılık yoksa açıkça "CV'de yok" */
@@ -16,13 +17,21 @@ export function SartSatiri({ sart, satir }: { sart: string; satir: string }) {
   );
 }
 
+/** Kartın başı: kimden söz ettiğimiz hep yüzüyle durur */
+const Bas = ({ kisi, baslik, alt }: { kisi: Kisi; baslik: string; alt: string }) => (
+  <div className={s.kartBasi}>
+    <Portre no={kisi.portre} />
+    <div>
+      <h3>{baslik}</h3>
+      <p>{alt}</p>
+    </div>
+  </div>
+);
+
 export function EslesmeKarti({ kisi }: { kisi: Kisi }) {
   return (
     <div className={s.kart}>
-      <h3>{kisi.ilan}</h3>
-      <p className={s.kurum}>
-        {kisi.kurum} (örnek), {kisi.sehir}
-      </p>
+      <Bas kisi={kisi} baslik={kisi.ilan} alt={kisi.yer} />
       <ul>
         {kisi.sart.map(([m, n]) => (
           <SartSatiri key={m} sart={m} satir={n === null ? "" : kisi.cv[n]} />
@@ -47,10 +56,7 @@ export function EksikKarti({ kisi }: { kisi: Kisi }) {
   if (!eksik) return null;
   return (
     <div className={s.kart} ref={kutu}>
-      <h3>{kisi.ilan}</h3>
-      <p className={s.kurum}>
-        {kisi.aday} (örnek), {kisi.bolum}
-      </p>
+      <Bas kisi={kisi} baslik={kisi.aday} alt={kisi.ilan} />
       <ul>
         <SartSatiri key={cevap} sart={eksik[0]} satir={cevap === "var" ? kisi.ekle : ""} />
       </ul>
@@ -89,6 +95,7 @@ export function SurumKarti({ kisi, acik }: { kisi: Kisi; acik: boolean }) {
   const uyan = new Set(kisi.sart.map(([, n]) => n));
   return (
     <div className={s.kart}>
+      <Bas kisi={kisi} baslik={kisi.aday} alt={kisi.ilan} />
       <div className={s.sekme} role="group" aria-label="CV sürümü">
         <button type="button" aria-pressed={!ozel} onClick={() => setElle(false)}>
           Ana CV
@@ -104,9 +111,6 @@ export function SurumKarti({ kisi, acik }: { kisi: Kisi; acik: boolean }) {
           </motion.li>
         ))}
       </ul>
-      <p className={s.sonuc}>
-        {kisi.aday} (örnek)<span>, {kisi.ilan}</span>
-      </p>
     </div>
   );
 }

@@ -46,6 +46,17 @@ export const dokuOku = (url: string) =>
     ),
   );
 
+/** Köşe renklerini değiştirir (0 … 1) */
+export function renkle(p: Parca, f: (r: number, g: number, b: number) => [number, number, number]) {
+  const a = p.geo.attributes.renk as BufferAttribute;
+  const v = a.array as Uint8Array;
+  for (let i = 0; i < v.length; i += 4) {
+    const c = f(v[i] / 255, v[i + 1] / 255, v[i + 2] / 255);
+    for (let j = 0; j < 3; j++) v[i + j] = Math.max(0, Math.min(255, Math.round(c[j] * 255)));
+  }
+  a.needsUpdate = true;
+}
+
 /** Tarayıcı tuvaline çizilen doku (yazılar, gölge lekeleri) */
 export function tuvalDokusu(en: number, boy: number, ciz: (c: CanvasRenderingContext2D, en: number, boy: number) => void) {
   const t = document.createElement("canvas");

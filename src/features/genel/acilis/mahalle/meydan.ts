@@ -1,8 +1,9 @@
 // Meydan: kâğıt, iskele, ustalar ve CV'nin sahibi. Hepsinin nerede olduğu yalnızca `t`ye (kaydırmanın yerine) bağlıdır;
 // sayfa geri kaydırılınca kurulum da geri sarar.
-import { BoxGeometry, BufferAttribute, Group, Mesh, type BufferGeometry, type Scene } from "three";
-import { canliMalzeme } from "./malzeme";
-import type { Parca } from "./maket";
+import { BoxGeometry, BufferAttribute, CylinderGeometry, Group, Mesh, PlaneGeometry, type BufferGeometry, type Scene, type Texture } from "three";
+import { ORTAK } from "./isik";
+import { canliMalzeme, parlamaMalzemesi } from "./malzeme";
+import { renkle, type Parca } from "./maket";
 import { Kagit, canliAg, donat, KAGIT, KALKIS } from "./kagit";
 import { Kukla, kuklaGeometrisi, type KuklaAdi, type Poz } from "./kukla";
 import { ara, MEYDAN, RAD, sinir, yum } from "./yollar";
@@ -15,6 +16,8 @@ const DISK = Array.from({ length: 7 }, (_, i): An => {
   const t = 0.04 + (0.36 * i) / 6;
   return [t, -9.32 + 5.1 * yum(0.04, 0.4, t), 4.72, 0, 90, "it"];
 });
+/** Projektörün yeri: kâğıdın iki yanında [x, y, z] */
+const LAMBA: [number, number, number] = [7.75, 4.2, 2.2];
 /** Askıdaki iki boyacının x payı */
 const BOYACI = [-1.15, 1.05];
 
@@ -71,7 +74,7 @@ export function anaGore(k: Kukla, L: An[], t: number, zaman: number, dx = 0) {
 
 export class Meydan {
   readonly grup = new Group();
-  readonly kagit = new Kagit();
+  readonly kagit: Kagit;
   readonly kuklalar: { rol: Rol; k: Kukla }[];
   readonly sahip: Kukla;
   private iskele: [Mesh, Mesh];
@@ -79,14 +82,24 @@ export class Meydan {
   private rulo: Mesh[];
   private halat: Mesh[];
   private askiIp: Mesh[];
+  private lamba: { parla: { value: number }; hale: Mesh }[];
   /** Soru balonunun çıktığı yer */
   readonly soran: Kukla;
 
-  constructor(sahne: Scene, takim: Record<string, Parca>, iskele: Record<string, Parca>) {
+  constructor(sahne: Scene, takim: Record<string, Parca>, iskele: Record<string, Parca>, portre: Texture) {
+    this.kagit = new Kagit(portre);
     this.grup.position.set(0, 0, MEYDAN);
     sahne.add(this.grup);
     this.grup.add(this.kagit.grup);
 
+    // iskele huş renginde: maketin beyazından kopmaz
+    Object.values(iskele).forEach((p) =>
+      renkle(p, (r, g, b) => {
+        if (r < b + 0.06) return [r, g, b];
+        const l = Math.min(1.12, 0.62 + (0.3 * r + 0.59 * g + 0.11 * b) * 0.75);
+        return [0.93 * l * 0.72 + r * 0.28, 0.83 * l * 0.72 + g * 0.28, 0.67 * l * 0.72 + b * 0.28];
+      }),
+    );
     const mat = canliMalzeme({ tur: "duz" });
     const esya = (ad: string, x = 0, y = 0, z = 0, r = 0, o = 1) => {
       const p = iskele[ad];
@@ -100,6 +113,23 @@ export class Meydan {
     };
     this.iskele = [esya("iskele_sol"), esya("iskele_sag")];
     this.grup.add(...this.iskele);
+    // akşam işi aydınlatan iki projektör, alçak kulelerin üstünde
+    this.lamba = [-1, 1].map((y, n) => {
+      const parla = { value: 0 };
+      const ayak = canliAg(donat(new CylinderGeometry(0.05, 0.05, 1.1, 8), [0.24, 0.31, 0.38]), mat);
+      ayak.position.set(y * LAMBA[0], LAMBA[1] - 0.6, LAMBA[2]);
+      const govde = canliAg(
+        donat(new CylinderGeometry(0.42, 0.26, 0.5, 20).rotateX(Math.PI / 2), [0.24, 0.31, 0.38]),
+        canliMalzeme({ tur: "duz", uni: { uParla: parla }, tanim: "uniform float uParla;", parca: "float on = step(0.24, vY.z); c = mix(c, vec3(0.93, 0.92, 0.88), on); isima = vec3(1.0, 0.86, 0.62) * on * uParla;" }),
+      );
+      govde.position.set(y * LAMBA[0], LAMBA[1], LAMBA[2]);
+      govde.rotation.set(-0.24, -y * 1.9, 0, "YXZ");
+      const hale = new Mesh(donat(new PlaneGeometry(4.6, 4.6)), parlamaMalzemesi("lamba"));
+      hale.position.set(y * (LAMBA[0] - 0.3), LAMBA[1] + 0.05, LAMBA[2] + 0.3);
+      hale.renderOrder = 8;
+      this.iskele[n].add(ayak, govde, hale);
+      return { parla, hale };
+    });
     const merdiven = esya("merdiven", -7.75, 0, 3.02, 0, 0.66);
     merdiven.rotation.x = -0.16;
     this.iskele[0].add(merdiven);
@@ -111,7 +141,7 @@ export class Meydan {
     this.grup.add(this.aski);
     this.rulo = [esya("rulo"), esya("rulo")];
     this.grup.add(...this.rulo);
-    const ip = donat(new BoxGeometry(0.05, 1, 0.05), [0.62, 0.45, 0.28]);
+    const ip = donat(new BoxGeometry(0.05, 1, 0.05), [0.66, 0.6, 0.55]);
     this.halat = [canliAg(ip, mat), canliAg(ip, mat)];
     this.askiIp = [canliAg(ip, mat), canliAg(ip, mat)];
     this.grup.add(...this.halat, ...this.askiIp);
@@ -125,15 +155,23 @@ export class Meydan {
   }
 
   /** `t`: 0 boş kâğıt, 3 bitmiş CV, 3.7 herkes evine gitmiş */
-  guncelle(t: number, zaman: number, sabah: boolean, isik: number, inis: number) {
+  guncelle(t: number, dt: number, zaman: number, sabah: boolean, isik: number, inis: number) {
     const { kagit } = this;
-    kagit.guncelle(t, sabah, isik, inis);
+    kagit.guncelle(t, dt, sabah, isik, inis);
     const s = sabah ? 0 : t;
 
     // iskele iş bitince iki yana çekilir
     const ac = yum(2.42, 2.8, s) * 5.9;
     this.iskele[0].position.x = -ac;
     this.iskele[1].position.x = ac;
+    // projektörler hava kararırken yanar, iş bitince önce soldaki sonra sağdaki söner
+    this.lamba.forEach(({ parla, hale }, n) => {
+      const guc = yum(1.88 + n * 0.12, 2.2 + n * 0.12, s) * (1 - yum(3.3 + n * 0.12, 3.35 + n * 0.12, s));
+      parla.value = guc;
+      hale.visible = guc > 0.01;
+      (hale.material as ReturnType<typeof parlamaMalzemesi>).uniforms.uGuc.value = guc * 0.6;
+      ORTAK.uProj.value[n].set((n ? 1 : -1) * (LAMBA[0] + ac), LAMBA[1], MEYDAN + LAMBA[2] + 0.4, guc * 1.5);
+    });
 
     // askı: yerde bekler, yükselir, boyayı izler, iner
     const cik = yum(1.5, 1.82, s) - yum(2.64, 2.86, s);

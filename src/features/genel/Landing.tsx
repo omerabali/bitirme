@@ -80,7 +80,7 @@ export function Landing() {
           <a href="#sss">Sorular</a>
           <Link href="/giris">Giriş yap</Link>
         </nav>
-        <p>Sayfadaki kişiler, kurumlar ve ilanlar örnektir.</p>
+        <p>Kişiler ve ilanlar temsilîdir.</p>
       </footer>
     </div>
   );

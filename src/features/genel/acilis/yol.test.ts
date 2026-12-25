@@ -36,13 +36,17 @@ describe("açılış: kaydırma planı", () => {
     expect([0, 4, 5, 6, 10].map(vakitBul)).toEqual(["aksam", "gece", "gece", "sabah", "sabah"]);
     expect(VAKIT_BASI[0]).toBeGreaterThan(0);
     expect(VAKIT_BASI[1]).toBeGreaterThan(VAKIT_BASI[0]);
-    expect(ton(0)).toBe("247,213,120");
-    expect(ton(4.5)).toBe("12,24,40");
-    expect(ton(10)).toBe("238,241,243");
+  });
+
+  it("yazının arkasındaki perde akşam ve sabah aynı açıklıkta, gece koyudur", () => {
+    const isik = (k: number) => ton(k).split(",").reduce((a, x) => a + Number(x), 0) / 3;
+    [0, 1, 2, 3, 6, 7, 8, 9, 10].forEach((k) => expect(isik(k)).toBeGreaterThan(215));
+    [4, 5].forEach((k) => expect(isik(k)).toBeLessThan(70));
+    expect(Math.abs(isik(0) - isik(10))).toBeLessThan(10);
   });
 });
 
-describe("açılış: örnek kişiler", () => {
+describe("açılış: kişiler ve ilanlar", () => {
   it.each(SECENEKLER)("%s: şartların dayandığı satırlar gerçekten CV'dedir", (id) => {
     const k = KISILER[id];
     k.sart.forEach(([, s]) => s !== null && expect(k.cv[s]).toBeTruthy());
@@ -62,7 +66,12 @@ describe("açılış: örnek kişiler", () => {
   });
 
   it("sabahki ikinci durakta her zaman eksik bir şart gösterilebilir", () => {
-    SECENEKLER.forEach((id) => expect(KISILER[mahalleSirasi(id)[1]].ekle).not.toBe(""));
+    [null, ...SECENEKLER].forEach((id) => expect(KISILER[mahalleSirasi(id)[1]].ekle).not.toBe(""));
+  });
+
+  it("hikâyede hep başka bir meslek vardır: altı kişi, altı yüz, sabah üç ayrı kapı", () => {
+    expect(new Set(SECENEKLER.map((id) => KISILER[id].portre)).size).toBe(6);
+    expect(mahalleSirasi(null)).toEqual(["anaokulu", "firin", "servis", "santiye", "kuafor", "klinik"]);
   });
 
   it("başvurularda her şartın karşılığı ya bir satırdır ya boştur", () => {

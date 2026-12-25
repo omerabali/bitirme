@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import s from "./acilis.module.css";
 import { EksikKarti, EslesmeKarti, SurumKarti } from "./Kartlar";
+import { Portre } from "./Portre";
 import type { IsYeriAdi } from "./mahalle/isyeri";
 import { DAR, Sahneleme } from "./sahneleme";
 import { kare, VARLIK } from "./varlik";
@@ -44,8 +45,15 @@ function useYazim(metin: string, calis: boolean) {
   return n.metin === metin ? metin.slice(0, n.adet) : "";
 }
 
+/** Kâğıttaki CV her durakta bu aralıkla başka bir mesleğe döner (milisaniye) */
+const DONUS: Record<number, number> = { 1: 2600, 2: 5200, 3: 3600, 4: 3600 };
+/** Sayfa açılırken kâğıtta duran kişi ve mahalledeki sıra */
+const ILK = { cv: kagittaki(KISILER[SECENEKLER[0]]), sira: mahalleSirasi(null) };
+
 export function Hikaye({ basla, onVakit, onDurak, onCikis }: Props) {
-  const [kim, setKim] = useState<IsYeriAdi>("klinik");
+  // ziyaretçi birini seçene kadar CV kendiliğinden meslekten mesleğe döner
+  const [secilen, setSecilen] = useState<IsYeriAdi | null>(null);
+  const [donen, setDonen] = useState(0);
   const [aktif, setAktif] = useState(0);
   const [durak, setDurak] = useState(0);
   const [vakit, setVakit] = useState<Vakit>("aksam");
@@ -70,14 +78,18 @@ export function Hikaye({ basla, onVakit, onDurak, onCikis }: Props) {
     const m = new Sahneleme(
       { bolum: bolum.current!, sahne: k, tual: tual.current!, sozler: hep("article"), tik: tik.current!, vakitler: hep("[data-vakit]"), igneler: hep("[data-igne]"), soru: soru.current! },
       {
-        soz: setAktif,
+        soz: (i, konum) => {
+          setAktif(i);
+          // duraktan ayrılırken kâğıt sıradaki kişiye geçer
+          if (i < 0 && konum > 1 && konum < 4) setDonen((n) => n + 1);
+        },
         durak: (i) => (setDurak(i), haber.current.onDurak(i)),
         vakit: (v) => (setVakit(v), haber.current.onVakit(v)),
         oynuyor: setOynuyor,
         sahne: setSahneDurumu,
         cikis: (x, en, egim) => haber.current.onCikis(x, en, egim),
       },
-      { id: "klinik", cv: kagittaki(KISILER.klinik) },
+      { ...ILK },
       VARLIK,
     );
     motor.current = m;
@@ -87,17 +99,26 @@ export function Hikaye({ basla, onVakit, onDurak, onCikis }: Props) {
     };
   }, []);
 
-  const sira = mahalleSirasi(kim);
+  useEffect(() => {
+    if (secilen || !DONUS[aktif] || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const z = setInterval(() => setDonen((n) => n + 1), DONUS[aktif]);
+    return () => clearInterval(z);
+  }, [aktif, secilen]);
+
+  // hazır karelerde kâğıt hep ilk kişinindir
+  const kim = secilen ?? SECENEKLER[sahneDurumu === "kareler" ? 0 : donen % SECENEKLER.length];
   const kisi = KISILER[kim];
+  const sira = mahalleSirasi(secilen);
+  // gece mahalleye inen satır, sabah ilk kapıyı açan kişinindir
+  const kagitta = durak > 4 ? sira[0] : kim;
+  useEffect(() => motor.current?.goster(kagittaki(KISILER[kagitta])), [kagitta]);
+  useEffect(() => motor.current?.sec(mahalleSirasi(secilen)), [secilen]);
+
   const cevap = useYazim(`${sariSatir(kisi)}.`, aktif === 2);
   const [gorulen, setGorulen] = useState(false);
   if (aktif === 9 && !gorulen) setGorulen(true);
 
   const an = (i: number, ek = "") => ({ className: `${s.an} ${ek} ${aktif === i ? s.ac : ""}`, inert: aktif !== i });
-  const sec = (id: IsYeriAdi) => {
-    setKim(id);
-    motor.current?.sec(id, kagittaki(KISILER[id]));
-  };
 
   return (
     <section ref={bolum} id="hikaye" className={s.hikaye} aria-label="Bir CV’nin akşamdan sabaha hikâyesi">
@@ -117,20 +138,16 @@ export function Hikaye({ basla, onVakit, onDurak, onCikis }: Props) {
         <i className={s.perdelik} aria-hidden />
         <i className={s.esik} aria-hidden />
 
-        <ul className={s.igneler} data-acik={(aktif === 5 && sahneDurumu === "canli") || undefined} aria-label="Uyan örnek ilanlar">
-          {sira.slice(0, 3).map((id, n) => {
+        <ul className={s.igneler} data-acik={(aktif === 5 && sahneDurumu === "canli") || undefined} aria-label="Uyan ilanlar">
+          {sira.map((id, n) => {
             const k = KISILER[id];
             return (
-              <li key={id} data-igne className={s.igne} style={{ transitionDelay: `${0.15 + (2 - n) * 0.25}s` }}>
+              // anahtar sıradır: iğnenin mahalledeki yeri sabit kalır, içindeki ilan değişir
+              <li key={n} data-igne className={s.igne} style={{ transitionDelay: `${0.12 + [5, 3, 1, 4, 2, 0][n] * 0.13}s` }}>
                 <div>
-                  <small>{k.aday.split(" ")[0]} için</small>
+                  <Portre no={k.portre} />
                   <b>{k.kisa}</b>
-                  <p className={s.uc}>
-                    {[0, 1, 2].map((j) => (
-                      <i key={j} data-yok={j >= tutan(k) || undefined} />
-                    ))}
-                    <span>{kacSart(tutan(k))}</span>
-                  </p>
+                  <small>{kacSart(tutan(k))}</small>
                 </div>
               </li>
             );
@@ -150,7 +167,7 @@ export function Hikaye({ basla, onVakit, onDurak, onCikis }: Props) {
             </span>
           </h1>
           <div className={s.alt}>
-            <p>Ebe de olsan pastacı da, CV’ni satır satır kur. Hangi ilanın hangi şartını karşıladığını başvurmadan gör.</p>
+            <p>Mesleğin ne olursa olsun, CV’ni satır satır kur. Hangi ilanın hangi şartını karşıladığını başvurmadan gör.</p>
             <div className={s.dugmeler}>
               <Link className={s.dug} href={basla.href}>
                 {basla.yazi}
@@ -169,12 +186,11 @@ export function Hikaye({ basla, onVakit, onDurak, onCikis }: Props) {
           </h2>
           <p>Adın, şehrin, okulun. Boş sayfaya bakmazsın, adım adım kısa bir form doldurursun.</p>
           <fieldset className={s.secim}>
-            <legend>
-              Kimin CV’sini kuralım? <small>(örnek kişiler)</small>
-            </legend>
+            <legend>Kimin CV’sini kuralım?</legend>
             <div>
               {SECENEKLER.map((id) => (
-                <button key={id} type="button" aria-pressed={kim === id} onClick={() => sec(id)}>
+                <button key={id} type="button" aria-pressed={secilen === id} data-simdi={kim === id || undefined} onClick={() => setSecilen(secilen === id ? null : id)}>
+                  <Portre no={KISILER[id].portre} />
                   {KISILER[id].meslek}
                 </button>
               ))}
